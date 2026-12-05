@@ -1,0 +1,29 @@
+# FirmSift stack. Phase 0: Postgres only. Later services join behind profiles so the
+# default `make up` stays inside the 6 GB WSL memory budget (docs/adr/0001-environment-and-tooling.md).
+name: firmsift
+
+services:
+  postgres:
+    image: postgres:17.12-alpine3.24
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-firmsift}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-firmsift}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # Phase 1+: api, worker (unblob/Ghidra, network-isolated for firmware jobs)
+  # Phase 10: n8n            -> profiles: ["n8n"]
+  # Phase 11: prometheus, grafana -> profiles: ["ops"]
+
+volumes:
+  pgdata:

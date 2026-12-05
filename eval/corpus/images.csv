@@ -1,0 +1,2 @@
+name,url,sha256,size,hash_source,source,licence
+openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin,https://downloads.openwrt.org/releases/19.07.10/targets/ath79/generic/openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin,2631b76f02d610607f9f37b4d005640280234c9f9bfea510c214da8d82cb2460,4456747,https://downloads.openwrt.org/releases/19.07.10/targets/ath79/generic/sha256sums,OpenWrt project release 19.07.10 (ath79/generic),"Free software, mostly GPL-2.0; freely downloadable"

@@ -1,0 +1,43 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Firmware and extracted content: never committed (docs/legal.md)
+*.bin
+*.img
+*.trx
+*.chk
+*.ubi
+*.ubifs
+*.squashfs
+*.jffs2
+*.itb
+*.uimage
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+firmsift-data/
+*_extract/
+eval/corpus/images/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node (console, Phase 9)
+node_modules/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

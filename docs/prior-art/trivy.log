@@ -1,0 +1,5 @@
+2026-12-05T14:45:28Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-05T14:45:28Z	INFO	[secret] Secret scanning is enabled
+2026-12-05T14:45:28Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-05T14:45:28Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-05T14:45:28Z	INFO	Number of language-specific files	num=0

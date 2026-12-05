@@ -1,0 +1,71 @@
+"""Runtime settings, read from the environment (see ``.env.example``).
+
+Nothing here is secret except the database URL, which comes from ``.env`` (git-ignored).
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+# Pinned by digest so a re-tagged image can't change what runs on firmware (ADR 0004).
+UNBLOB_IMAGE = (
+    "ghcr.io/onekey-sec/unblob:26.11.26"
+    "@sha256:6d80501604a3c7ab1f780e9a3c755419e85ea2d5211777d54f2241e8ed613bb9"
+)
+
+MIB = 1 << 20
+GIB = 1 << 30
+
+
+def _env(name: str, default: str) -> str:
+    value = os.environ.get(name, "").strip()
+    return value or default
+
+
+def _env_int(name: str, default: int) -> int:
+    return int(_env(name, str(default)))
+
+
+def _default_database_url() -> str:
+    """Build the URL from the same POSTGRES_* variables Compose uses."""
+    user = _env("POSTGRES_USER", "firmsift")
+    password = os.environ.get("POSTGRES_PASSWORD", "")
+    db = _env("POSTGRES_DB", "firmsift")
+    port = _env("POSTGRES_PORT", "5432")
+    auth = f"{user}:{password}" if password else user
+    return f"postgresql://{auth}@127.0.0.1:{port}/{db}"
+
+
+def _url_hosts() -> frozenset[str]:
+    raw = _env("FIRMSIFT_URL_HOSTS", "downloads.openwrt.org")
+    return frozenset(h.strip().lower() for h in raw.split(",") if h.strip())
+
+
+@dataclass(frozen=True)
+class Settings:
+    # repr=False: the URL holds the Postgres password; keep it out of logs and test output.
+    database_url: str = field(
+        default_factory=lambda: _env("FIRMSIFT_DATABASE_URL", "") or _default_database_url(),
+        repr=False,
+    )
+    data_dir: Path = field(
+        default_factory=lambda: Path(_env("FIRMSIFT_DATA", str(Path.home() / "firmsift-data")))
+    )
+    max_image_bytes: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_MAX_IMAGE_BYTES", 512 * MIB)
+    )
+    url_hosts: frozenset[str] = field(default_factory=_url_hosts)
+    unblob_image: str = field(default_factory=lambda: _env("FIRMSIFT_UNBLOB_IMAGE", UNBLOB_IMAGE))
+    sandbox_memory: str = field(default_factory=lambda: _env("FIRMSIFT_SANDBOX_MEMORY", "2g"))
+    sandbox_cpus: str = field(default_factory=lambda: _env("FIRMSIFT_SANDBOX_CPUS", "2"))
+    unpack_timeout_s: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_UNPACK_TIMEOUT_S", 600)
+    )
+    walk_timeout_s: int = field(default_factory=lambda: _env_int("FIRMSIFT_WALK_TIMEOUT_S", 300))
+
+    @property
+    def store_dir(self) -> Path:
+        """Content-addressed store of submitted images (``<sha256>``, mode 0444)."""
+        return self.data_dir / "store"

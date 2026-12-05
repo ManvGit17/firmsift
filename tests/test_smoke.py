@@ -17,6 +17,9 @@ SUBPACKAGES = [
     "triage",
     "schemas",
     "corpus",
+    "config",
+    "streams",
+    "store",
 ]
 
 

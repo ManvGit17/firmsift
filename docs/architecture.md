@@ -63,3 +63,42 @@ flowchart LR
 | **Docker's disk image stays on C:** (user decision 2026-12-05). EMBA is not installed: it was covered from its source in Phase 0. | Phase 0 used ~10 GB, leaving 49 GB free on C:. The rest of the project is estimated at ~20–25 GB steady, ~30 GB peak. Trivy and cve-bin-tool data (~3.5 GB) can be removed after Phase 0. |
 
 
+## Phase 1 as built: intake and sandboxed unpacking
+
+```mermaid
+flowchart LR
+  C[client / n8n] -->|POST /jobs: upload, or url + sha256| API[FastAPI intake<br/>127.0.0.1:8000]
+  API -->|stream + SHA-256| ST[(~/firmsift-data/store/&lt;sha256&gt;<br/>0444)]
+  API -->|status=queued| PG[(Postgres: jobs, job_files)]
+  W[worker, 1 job at a time] -->|claim: FOR UPDATE SKIP LOCKED| PG
+  W -->|url jobs: https + host allowlist + SHA-256| ST
+  W -->|docker run, sandboxed| UB[unblob 26.11.26<br/>by digest]
+  ST -->|bind mount, read-only| UB
+  UB -->|extract| V[(volume firmsift-job-&lt;id&gt;)]
+  V -->|read-only| WK[walker: python3 -I walk.py<br/>same image, sandboxed]
+  WK -->|JSON inventory| W
+  W -->|files + summary, or error_code| PG
+```
+
+| Piece | Code |
+|---|---|
+| API (`/jobs`, `/jobs/{id}`, `/jobs/{id}/files`, `/healthz`) | `firmsift/intake/api.py` |
+| Image store, URL fetch with SSRF guard | `firmsift/intake/store.py`, `firmsift/intake/fetch.py` |
+| Schema, migrations, job repository and queue | `firmsift/store/` |
+| The one `docker run` builder with every isolation flag | `firmsift/unpack/sandbox.py` |
+| unblob and walker steps | `firmsift/unpack/unblob.py`, `firmsift/unpack/walk.py` |
+| Worker loop | `firmsift/unpack/worker.py` |
+
+Job states: `queued → (fetching) → unpacking → walking → succeeded | failed`. A failed job carries an `error_code`:
+
+| `error_code` | Meaning |
+|---|---|
+| `no_rootfs` | unblob recognised no root filesystem (junk, truncated, unsupported) |
+| `unpack_timeout`, `unpack_oom`, `unpack_error` | unblob hit a limit or exited non-zero |
+| `walk_timeout`, `walk_oom`, `walk_error` | the same for the walker |
+| `fetch_failed`, `hash_mismatch` | URL job download failed, or its bytes did not match the given SHA-256 |
+| `image_missing` | the stored image disappeared |
+| `worker_restarted` | the worker stopped mid-job |
+| `internal_error` | a bug: the job still ends cleanly |
+
+Decisions and residual risks: [ADR 0004](adr/0004-intake-and-sandbox.md).

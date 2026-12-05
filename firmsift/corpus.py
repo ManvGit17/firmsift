@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import os
 import sys
 import urllib.request
@@ -18,9 +17,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+from firmsift.streams import SizeLimitError, copy_hashing, sha256_file
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CORPUS = REPO_ROOT / "eval" / "corpus" / "images.csv"
-CHUNK = 1 << 20
 
 Opener = Callable[[str], IO[bytes]]
 
@@ -41,7 +41,8 @@ class CorpusImage:
 
 
 def data_dir() -> Path:
-    return Path(os.environ.get("FIRMSIFT_DATA", Path.home() / "firmsift-data")) / "images"
+    # An empty FIRMSIFT_DATA (as in .env.example) means "use the default".
+    return Path(os.environ.get("FIRMSIFT_DATA") or Path.home() / "firmsift-data") / "images"
 
 
 def load_corpus(path: Path) -> list[CorpusImage]:
@@ -68,14 +69,6 @@ def load_corpus(path: Path) -> list[CorpusImage]:
     return images
 
 
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        while chunk := fh.read(CHUNK):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _urlopen(url: str) -> IO[bytes]:
     if not url.startswith("https://"):
         raise CorpusError(f"refusing non-https URL {url!r}")
@@ -97,19 +90,17 @@ def fetch(image: CorpusImage, dest_dir: Path, opener: Opener = _urlopen) -> Path
         return dest
 
     part = dest.with_name(dest.name + ".part")
-    digest = hashlib.sha256()
-    written = 0
     try:
         with opener(image.url) as response, part.open("wb") as out:
-            while chunk := response.read(CHUNK):
-                written += len(chunk)
-                if written > image.size:
-                    raise CorpusError(f"{image.name}: download exceeds expected {image.size} bytes")
-                digest.update(chunk)
-                out.write(chunk)
+            try:
+                sha256, written = copy_hashing(response, out, image.size)
+            except SizeLimitError:
+                raise CorpusError(
+                    f"{image.name}: download exceeds expected {image.size} bytes"
+                ) from None
         if written != image.size:
             raise CorpusError(f"{image.name}: got {written} bytes, expected {image.size}")
-        if digest.hexdigest() != image.sha256:
+        if sha256 != image.sha256:
             raise CorpusError(f"{image.name}: SHA-256 mismatch, download discarded")
         part.chmod(0o444)
         part.replace(dest)

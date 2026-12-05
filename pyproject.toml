@@ -5,7 +5,13 @@ description = "Firmware CVE triage: unpack, build an SBOM, match CVEs, then keep
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.2",
+    "psycopg[binary]>=3.3.9",
+    "pydantic>=2.14.4",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
+]
 
 [project.scripts]
 firmsift = "firmsift.__main__:main"
@@ -25,8 +31,14 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PTH", "N", "C4", "PL"]
 ignore = ["PLR2004"]
 
+[tool.ruff.lint.pylint]
+max-args = 8
+
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S603", "S607"]  # tests call the docker CLI with fixed argv
+# The walker runs inside the sandbox on bytes paths: os.* is deliberate (lstat, O_NOFOLLOW),
+# and the classification tables read better as one function each.
+"firmsift/unpack/walk.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -36,9 +48,14 @@ files = ["firmsift", "tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+markers = [
+    "db: needs Postgres (make up)",
+    "docker: needs Docker and the pinned unblob image",
+]
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.0",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",

@@ -11,6 +11,23 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.12-alpine3.24
+        env:
+          POSTGRES_USER: firmsift
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: firmsift
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U firmsift -d firmsift"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      FIRMSIFT_DATABASE_URL: postgresql://firmsift:ci-only-not-a-secret@127.0.0.1:5432/firmsift
+      # Postgres/Docker/sample tests must run here; a skip is a failure (tests/conftest.py).
+      FIRMSIFT_REQUIRE_INTEGRATION: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -18,4 +35,8 @@ jobs:
           python-version: "3.12"
           enable-cache: true
       - run: uv sync --locked
+      - name: Pull the pinned unblob image (by digest)
+        run: make pull-unblob
+      - name: Fetch the SHA-256-verified sample image (OpenWrt 19.07.10, public release)
+        run: make fetch-sample
       - run: make check

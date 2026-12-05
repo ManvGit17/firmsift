@@ -5,8 +5,12 @@ SHELL := /bin/bash
 UV ?= uv
 COMPOSE ?= docker compose
 SAMPLE ?= openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
+UNBLOB_IMAGE ?= ghcr.io/onekey-sec/unblob:26.11.26@sha256:6d80501604a3c7ab1f780e9a3c755419e85ea2d5211777d54f2241e8ed613bb9
+# Load .env (git-ignored) into the environment of a recipe line, when it exists.
+ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
-.PHONY: help sync lint format typecheck test check up down fetch-sample
+.PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
+	pull-unblob migrate api worker clean-jobs
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -25,8 +29,11 @@ format: ## Apply ruff formatting and safe fixes
 typecheck: ## mypy --strict
 	$(UV) run mypy
 
-test: ## pytest
-	$(UV) run pytest
+test: ## pytest, including Postgres/Docker tests (they skip if those are missing)
+	$(ENV) $(UV) run pytest
+
+test-unit: ## pytest without Postgres or Docker
+	$(UV) run pytest -m "not db and not docker"
 
 check: lint typecheck test ## Everything CI runs
 
@@ -37,4 +44,19 @@ down: ## Stop the stack (volumes kept)
 	$(COMPOSE) down
 
 fetch-sample: ## Download + SHA-256-verify the Phase 0 sample image into $$FIRMSIFT_DATA/images
-	$(UV) run python -m firmsift.corpus --only $(SAMPLE)
+	$(ENV) $(UV) run python -m firmsift.corpus --only $(SAMPLE)
+
+pull-unblob: ## Pull the pinned unblob image (by digest)
+	docker pull $(UNBLOB_IMAGE)
+
+migrate: ## Apply database migrations
+	$(ENV) $(UV) run firmsift migrate
+
+api: migrate ## Run the intake API on 127.0.0.1:8000
+	$(ENV) $(UV) run firmsift api
+
+worker: migrate ## Run the sandboxed unpack worker (one job at a time)
+	$(ENV) $(UV) run firmsift worker
+
+clean-jobs: ## Delete every job's extracted-tree volume (database rows are kept)
+	docker volume ls -q --filter label=firmsift.job | xargs -r docker volume rm

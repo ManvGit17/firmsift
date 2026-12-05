@@ -1,0 +1,152 @@
+"""FastAPI intake: submit an image, track its job, list what was extracted.
+
+This is the API n8n calls (Phase 10). It binds to 127.0.0.1 and has no authentication
+yet (ADR 0004). It never touches image content beyond streaming and hashing it; unpacking
+happens in the worker's sandbox.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable, Iterator
+from typing import Annotated, cast
+from uuid import UUID
+
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+
+from firmsift import __version__
+from firmsift.config import MIB, Settings
+from firmsift.intake.fetch import validate_url
+from firmsift.intake.store import IntakeError, put_stream
+from firmsift.schemas import FileKind, FilePage, Job, JobSource
+from firmsift.store import jobs
+from firmsift.store.db import Conn, connect
+from firmsift.streams import is_sha256
+
+ConnFactory = Callable[[], Conn]
+
+
+def get_settings(request: Request) -> Settings:
+    return cast(Settings, request.app.state.settings)
+
+
+def get_conn(request: Request) -> Iterator[Conn]:
+    factory = cast(ConnFactory, request.app.state.conn_factory)
+    conn = factory()
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+DbConn = Annotated[Conn, Depends(get_conn)]
+AppSettings = Annotated[Settings, Depends(get_settings)]
+
+
+async def _intake_error(_: Request, exc: Exception) -> Response:
+    err = cast(IntakeError, exc)
+    return JSONResponse(status_code=err.status, content={"detail": err.message})
+
+
+def create_app(
+    settings: Settings | None = None, conn_factory: ConnFactory | None = None
+) -> FastAPI:
+    settings = settings or Settings()
+    app = FastAPI(
+        title="FirmSift intake",
+        version=__version__,
+        summary="Submit firmware images for sandboxed unpacking and inventory.",
+    )
+    app.state.settings = settings
+    app.state.conn_factory = conn_factory or (lambda: connect(settings.database_url))
+    app.add_exception_handler(IntakeError, _intake_error)
+
+    @app.middleware("http")
+    async def reject_oversized(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        # Refuse before the body is read when the declared size is already too large.
+        # A body without Content-Length is still capped while it is copied (put_stream).
+        declared = request.headers.get("content-length", "")
+        if declared.isdigit() and int(declared) > settings.max_image_bytes + MIB:
+            return JSONResponse(
+                status_code=413,
+                content={"detail": f"image exceeds the {settings.max_image_bytes}-byte limit"},
+            )
+        return await call_next(request)
+
+    app.get("/healthz")(healthz)
+    app.post("/jobs", status_code=201)(submit)
+    app.get("/jobs")(list_jobs)
+    app.get("/jobs/{job_id}")(get_job)
+    app.get("/jobs/{job_id}/files")(list_files)
+    return app
+
+
+def healthz(conn: DbConn) -> dict[str, str]:
+    conn.execute("SELECT 1")
+    return {"status": "ok"}
+
+
+def submit(
+    *,
+    conn: DbConn,
+    settings: AppSettings,
+    file: Annotated[UploadFile | None, File(description="the firmware image")] = None,
+    url: Annotated[str | None, Form(description="https URL to fetch instead")] = None,
+    sha256: Annotated[str | None, Form(description="expected SHA-256; required with url")] = None,
+) -> Job:
+    """Submit an image by upload (multipart ``file``) or by ``url`` + ``sha256``.
+
+    The job is queued; poll ``GET /jobs/{id}`` until it is ``succeeded`` or ``failed``.
+    """
+    if (file is None) == (url is None):
+        raise IntakeError(400, "give exactly one of 'file' or 'url'")
+    expected = sha256.strip().lower() if sha256 else None
+    if expected is not None and not is_sha256(expected):
+        raise IntakeError(400, "sha256 must be 64 hex characters")
+
+    if url is not None:
+        if expected is None:
+            raise IntakeError(400, "'sha256' is required with 'url'")
+        validate_url(url, settings.url_hosts)
+        return jobs.create_job(conn, source=JobSource.URL, sha256=expected, size=None, url=url)
+
+    if file is None:  # unreachable: checked above; narrows the type
+        raise IntakeError(400, "no file")
+    stored = put_stream(file.file, settings.store_dir, settings.max_image_bytes, expected)
+    return jobs.create_job(
+        conn,
+        source=JobSource.UPLOAD,
+        sha256=stored.sha256,
+        size=stored.size,
+        original_name=file.filename or None,
+    )
+
+
+def list_jobs(*, conn: DbConn, limit: Annotated[int, Query(ge=1, le=500)] = 50) -> list[Job]:
+    return jobs.list_jobs(conn, limit)
+
+
+def get_job(*, conn: DbConn, job_id: UUID) -> Job:
+    job = jobs.get_job(conn, job_id)
+    if job is None:
+        raise HTTPException(404, "job not found")
+    return job
+
+
+def list_files(
+    *,
+    conn: DbConn,
+    job_id: UUID,
+    kind: FileKind | None = None,
+    rootfs_only: bool = False,
+    limit: Annotated[int, Query(ge=1, le=5000)] = 500,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> FilePage:
+    """The inventory of a finished job, optionally filtered by kind or to root filesystems."""
+    if jobs.get_job(conn, job_id) is None:
+        raise HTTPException(404, "job not found")
+    return jobs.list_files(
+        conn, job_id, kind=kind, rootfs_only=rootfs_only, limit=limit, offset=offset
+    )

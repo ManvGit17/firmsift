@@ -102,3 +102,42 @@ Job states: `queued → (fetching) → unpacking → walking → succeeded | fai
 | `internal_error` | a bug: the job still ends cleanly |
 
 Decisions and residual risks: [ADR 0004](adr/0004-intake-and-sandbox.md).
+
+
+## Phase 2 as built: component identification and the SBOM
+
+```mermaid
+flowchart LR
+  W[worker] -->|after walking: status identifying| SC[scanner: python3 -I scan.py<br/>unblob image, sandboxed]
+  V[(volume firmsift-job-&lt;id&gt;)] -->|read-only| SC
+  SC -->|JSON evidence: os-release, opkg/dpkg DB,<br/>module dirs, version banners| W
+  W --> RES[resolve: catalog.toml + versions.py<br/>+ ELF interpreter from job_files]
+  RES --> CDX[CycloneDX 1.6<br/>strict schema validation]
+  RES -->|components| PG[(Postgres: components, sboms)]
+  CDX --> PG
+  PG --> API[GET /jobs/id/components<br/>GET /jobs/id/sbom]
+```
+
+| Piece | Code |
+|---|---|
+| Sandbox-side evidence collector | `firmsift/identify/scan.py` |
+| The stage: sandbox spec, `build`, `identify` | `firmsift/identify/stage.py` |
+| OpenWrt version parsing (release suffix, snapshots, kernel and kmod) | `firmsift/identify/versions.py` |
+| Reviewed source-package → upstream/CPE map | `firmsift/identify/catalog.toml`, `catalog.py` |
+| Evidence → components, confidence, CPE provenance | `firmsift/identify/resolve.py` |
+| SBOM document and validation | `firmsift/identify/cyclonedx.py` |
+| CLI: `firmsift sbom <image>`, `firmsift identify <job>` | `firmsift/__main__.py` |
+| Hand-check scoring | `eval/sbom_check.py`, `eval/groundtruth/` |
+
+Job states: `queued → (fetching) → unpacking → walking → identifying → succeeded | failed`.
+
+New `error_code` values:
+
+| `error_code` | Meaning |
+|---|---|
+| `identify_timeout`, `identify_oom`, `identify_error` | the scanner hit a limit or crashed |
+| `sbom_invalid` | the built document failed CycloneDX schema validation (a bug) |
+
+Finding zero components is not a failure: the job gets an empty SBOM and a coverage warning.
+
+Decisions, the confidence scale and limitations: [ADR 0005](adr/0005-identification-and-sbom.md). Hand-check: [sbom-handcheck.md](sbom-handcheck.md).

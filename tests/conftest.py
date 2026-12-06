@@ -27,6 +27,7 @@ from firmsift.unpack.sandbox import docker_available, image_present, volume_remo
 
 REQUIRE_INTEGRATION = os.environ.get("FIRMSIFT_REQUIRE_INTEGRATION") == "1"
 SAMPLE_NAME = "openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin"
+NEWER_NAME = "openwrt-24.10.8-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin"
 
 
 def unavailable(reason: str) -> NoReturn:
@@ -107,10 +108,20 @@ def job_volumes(conn: Conn) -> Iterator[None]:
         volume_remove(volume_name(row["id"]))
 
 
-@pytest.fixture(scope="session")
-def sample_image() -> Path:
-    (entry,) = [i for i in load_corpus(DEFAULT_CORPUS) if i.name == SAMPLE_NAME]
+def corpus_image(name: str) -> Path:
+    (entry,) = [i for i in load_corpus(DEFAULT_CORPUS) if i.name == name]
     path = data_dir() / entry.name
     if not path.is_file():
-        unavailable(f"sample image missing; run `make fetch-sample` ({path})")
+        unavailable(f"corpus image missing; run `make fetch-corpus` ({path})")
     return path
+
+
+@pytest.fixture(scope="session")
+def sample_image() -> Path:
+    return corpus_image(SAMPLE_NAME)
+
+
+@pytest.fixture(scope="session")
+def newer_image() -> Path:
+    """The same device on OpenWrt 24.10.8: newer version scheme and CPE-ID control fields."""
+    return corpus_image(NEWER_NAME)

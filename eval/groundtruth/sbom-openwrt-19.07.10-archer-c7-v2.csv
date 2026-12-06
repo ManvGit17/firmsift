@@ -1,0 +1,11 @@
+component,version,cpe,evidence
+openwrt,19.07.10,o:openwrt:openwrt,"usr/lib/os-release VERSION_ID=19.07.10; etc/openwrt_release DISTRIB_RELEASE='19.07.10'"
+linux,4.14.275,o:linux:linux_kernel,"opkg kernel 4.14.275-1-01989c4e…; lib/modules/4.14.275; 'Linux version 4.14.275' in the LZMA kernel image"
+busybox,1.30.1,a:busybox:busybox,"opkg busybox 1.30.1-6; 'BusyBox v1.30.1' in bin/busybox"
+dnsmasq,2.80,a:thekelleys:dnsmasq,"opkg dnsmasq 2.80-16.3 (16.3 is OpenWrt's package release)"
+dropbear,2019.78,a:dropbear_ssh_project:dropbear_ssh,"opkg dropbear 2019.78-2"
+musl,1.1.24,a:musl-libc:musl,"opkg libc/libpthread 1.1.24-2 (Source: package/libs/toolchain); ELF interpreter /lib/ld-musl-mips-sf.so.1"
+hostapd,2.9,a:w1.fi:hostapd,"opkg wpad-basic/hostapd-common 2019-08-08-ca8c2bd2-8 (git snapshot); 'hostapd v2.9' in usr/sbin/wpad"
+wpa_supplicant,2.9,a:w1.fi:wpa_supplicant,"opkg wpad-basic 2019-08-08-ca8c2bd2-8; 'wpa_supplicant v2.9' in usr/sbin/wpad"
+iptables,1.8.3,a:netfilter:iptables,"opkg iptables, ip6tables, libip4tc2, libip6tc2, libxtables12 1.8.3-1"
+lua,5.1.5,a:lua:lua,"opkg lua, liblua5.1.5 5.1.5-3; 'Lua 5.1.5' in usr/bin/lua and usr/lib/liblua.so.5.1.5"

@@ -172,6 +172,10 @@ def volume_remove(name: str) -> bool:
     return _docker("volume", "rm", "-f", name).returncode == 0
 
 
+def volume_exists(name: str) -> bool:
+    return _docker("volume", "inspect", name).returncode == 0
+
+
 def docker_available() -> bool:
     try:
         return _docker("info", "--format", "{{.ServerVersion}}", timeout=20).returncode == 0

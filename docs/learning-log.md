@@ -41,3 +41,24 @@
 3. Why does the walker use `lstat` and `O_NOFOLLOW`, and what could go wrong with `os.walk(followlinks=True)` on an extracted tree containing `tmp/escape -> /etc/passwd`?
 4. The URL intake uses a host allowlist rather than "block private IP addresses". What attack defeats the IP-blocking approach?
 5. The sample's peak memory dropped from 585 MB (Phase 0) to 190 MB (Phase 1) on the same image. What changed, and why does it matter on this machine?
+
+## Phase 2: component identification and the SBOM (2026-12-05)
+
+**Summary in plain English**
+1. An SBOM (software bill of materials) is the ingredient list of a firmware image: each component, its version, and a name that vulnerability databases understand. CycloneDX is a standard JSON format for it.
+2. OpenWrt keeps a package database (`usr/lib/opkg/status` plus one `.control` file per package). It is the best evidence of what is installed, but its names and versions are OpenWrt's, not upstream's.
+3. So FirmSift translates. It strips OpenWrt's package release (`dnsmasq 2.80-16.3` → `2.80`), groups binary packages by source (five iptables packages → one `iptables 1.8.3`), and looks up the NVD product name in a reviewed catalog.
+4. A CPE is NVD's name for a product (`a:thekelleys:dnsmasq:2.80`), and CVE matching works on it. A PURL names a package in an ecosystem. OpenWrt has no PURL type, so FirmSift uses `pkg:generic`.
+5. Newer OpenWrt (24.10) writes a `CPE-ID` into the package metadata. FirmSift prefers it, but not blindly: the `wpad` package says "hostapd" while also containing wpa_supplicant, a separate NVD product.
+6. Some packages are git snapshots (`2019-08-08-ca8c2bd2`), not releases. A snapshot taken after 2.9 may already contain later fixes, so FirmSift doesn't claim a version unless the binary prints one.
+7. Version strings inside binaries ("banners", like `BusyBox v1.30.1`) are a second, independent source. When they agree with the package DB, confidence is 1.0. Package DB alone gives 0.9. A banner standing in for a snapshot gives 0.5. No version at all gives 0.3.
+8. All of this is read from the extracted tree by a small script inside the same sandbox as Phase 1. The host only sees validated JSON evidence.
+9. On the 10 hand-checked components of OpenWrt 19.07.10, FirmSift gets 10/10 right and Syft gets 1/10. Syft kept OpenWrt's version suffixes and found no matching CPE for OpenWrt itself, the kernel, musl, Dropbear, hostapd, wpa_supplicant or iptables CPEs.
+10. Unknown is not "any". A component with no version gets CPE version `*`, and Grype reads `*` as "every version", so it reports every LuCI CVE. Phase 3 must treat this as "needs review".
+
+**Quiz for Manit**
+1. Why is "package DB says `2019-08-08-ca8c2bd2`, binary says `hostapd v2.9`" reported as 2.9 at confidence 0.5, rather than 2.9 at 1.0 or no version at all?
+2. What is the difference between a CPE and a PURL, and which one does CVE matching in NVD need?
+3. `libc 1.1.24-2` is an OpenWrt package. What evidence makes FirmSift call it musl and not glibc, and why does that matter for CVEs?
+4. The 24.10.8 `wpad` package carries `CPE-ID: cpe:/a:w1.fi:hostapd`. Why doesn't FirmSift use it for the wpa_supplicant component?
+5. Give two reasons a version found in a firmware image can be wrong or misleading, even when the string is really there.

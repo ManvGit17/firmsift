@@ -8,6 +8,10 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make check`: ruff lint + format check, mypy --strict, pytest (the same as CI)
 - `make up` / `make down`: the Compose stack (needs `.env` from `.env.example`)
 - `make fetch-sample`: download + SHA-256-verify the sample image into `~/firmsift-data/images`
+- `make fetch-corpus`: the same for every image in `eval/corpus/images.csv`
+- `make sbom IMAGE=<path|corpus name> [OUT=file] [FRESH=1]`: unpack + identify an image, write its CycloneDX SBOM (needs `make up`)
+- `make identify JOB=<id>`: re-run identification on a finished job's kept volume (e.g. after a `catalog.toml` change)
+- `uv run python eval/sbom_check.py <sbom>`: score an SBOM against the hand-checked truth
 
 ## Rules (PLAN.md section 7)
 

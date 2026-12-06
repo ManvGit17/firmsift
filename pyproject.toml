@@ -6,6 +6,7 @@ readme = "README.md"
 license = "Apache-2.0"
 requires-python = "==3.12.*"
 dependencies = [
+    "cyclonedx-python-lib[json-validation]>=11.14.0",
     "fastapi>=0.165.2",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
@@ -39,6 +40,8 @@ max-args = 8
 # The walker runs inside the sandbox on bytes paths: os.* is deliberate (lstat, O_NOFOLLOW),
 # and the classification tables read better as one function each.
 "firmsift/unpack/walk.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
+# The identification scanner runs in the same sandbox under the same rules.
+"firmsift/identify/scan.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
 
 [tool.mypy]
 python_version = "3.12"

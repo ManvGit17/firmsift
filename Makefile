@@ -10,7 +10,7 @@ UNBLOB_IMAGE ?= ghcr.io/onekey-sec/unblob:26.11.26@sha256:6d80501604a3c7ab1f780e
 ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
-	pull-unblob migrate api worker clean-jobs
+	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -46,6 +46,9 @@ down: ## Stop the stack (volumes kept)
 fetch-sample: ## Download + SHA-256-verify the Phase 0 sample image into $$FIRMSIFT_DATA/images
 	$(ENV) $(UV) run python -m firmsift.corpus --only $(SAMPLE)
 
+fetch-corpus: ## Download + SHA-256-verify every image in eval/corpus/images.csv
+	$(ENV) $(UV) run python -m firmsift.corpus
+
 pull-unblob: ## Pull the pinned unblob image (by digest)
 	docker pull $(UNBLOB_IMAGE)
 
@@ -60,3 +63,11 @@ worker: migrate ## Run the sandboxed unpack worker (one job at a time)
 
 clean-jobs: ## Delete every job's extracted-tree volume (database rows are kept)
 	docker volume ls -q --filter label=firmsift.job | xargs -r docker volume rm
+
+sbom: ## CycloneDX SBOM of an image: make sbom IMAGE=<path|corpus name> [OUT=file] [FRESH=1]
+	@test -n "$(IMAGE)" || { echo "usage: make sbom IMAGE=<path or corpus image name>"; exit 2; }
+	$(ENV) $(UV) run firmsift sbom "$(IMAGE)" $(if $(OUT),--out "$(OUT)") $(if $(FRESH),--fresh)
+
+identify: ## Re-run identification on a finished job: make identify JOB=<job id>
+	@test -n "$(JOB)" || { echo "usage: make identify JOB=<job id>"; exit 2; }
+	$(ENV) $(UV) run firmsift identify "$(JOB)"

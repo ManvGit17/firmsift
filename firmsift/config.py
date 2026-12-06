@@ -64,6 +64,9 @@ class Settings:
         default_factory=lambda: _env_int("FIRMSIFT_UNPACK_TIMEOUT_S", 600)
     )
     walk_timeout_s: int = field(default_factory=lambda: _env_int("FIRMSIFT_WALK_TIMEOUT_S", 300))
+    identify_timeout_s: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_IDENTIFY_TIMEOUT_S", 300)
+    )
 
     @property
     def store_dir(self) -> Path:

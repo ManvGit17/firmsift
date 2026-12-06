@@ -37,6 +37,6 @@ jobs:
       - run: uv sync --locked
       - name: Pull the pinned unblob image (by digest)
         run: make pull-unblob
-      - name: Fetch the SHA-256-verified sample image (OpenWrt 19.07.10, public release)
-        run: make fetch-sample
+      - name: Fetch the SHA-256-verified corpus images (OpenWrt 19.07.10 and 24.10.8, public releases)
+        run: make fetch-corpus
       - run: make check

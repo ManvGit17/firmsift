@@ -1,0 +1,240 @@
+# FirmSift component catalog: distribution packages -> upstream projects and CPEs.
+#
+# Every `cpe` / `cpe_aliases` value (part:vendor:product) was looked up in the NVD CPE
+# dictionary (https://services.nvd.nist.gov/rest/json/cpes/2.0?cpeMatchString=...) on the
+# date in [meta]. A product NVD does not know is left without a CPE, never guessed.
+#
+# Matching (firmsift/identify/catalog.py): `sources` are OpenWrt source package names (the
+# last part of a control file's `Source:` path; the source package for dpkg); `packages`
+# narrows to binary package name globs; `interpreter` requires that ELF interpreter on the
+# image. A package may feed more than one component (wpad -> hostapd and wpa_supplicant).
+# `signatures` are firmsift/identify/scan.py banner keys that confirm the version.
+# OpenWrt's own projects (uhttpd, ubus, procd, netifd, ...) have no NVD products; their CVEs
+# are filed against cpe:2.3:o:openwrt:openwrt, which the OS component carries.
+
+[meta]
+nvd_checked = "2026-12-05"
+note = "vendor:product pairs checked against the NVD CPE dictionary API"
+
+[[os]]
+id = "openwrt"
+name = "openwrt"
+cpe = "o:openwrt:openwrt"
+
+# --- kernel ---------------------------------------------------------------------------
+
+[[component]]
+name = "linux"
+type = "operating-system"
+cpe = "o:linux:linux_kernel"
+sources = ["linux"]
+version_rule = "kernel"
+signatures = ["linux", "linux-vermagic"]
+note = "kernel + kmod-* built from the kernel tree"
+
+[[component]]
+name = "linux-backports"
+type = "device-driver"
+cpe = "o:linux:linux_kernel"
+sources = ["mac80211"]
+version_rule = "kmod"
+banner_only = false
+note = "wireless stack from linux backports; its version is the kernel release it was taken from"
+
+# --- C library and toolchain runtime --------------------------------------------------
+
+[[component]]
+name = "musl"
+type = "library"
+cpe = "a:musl-libc:musl"
+sources = ["toolchain"]
+packages = ["libc", "libpthread", "librt"]
+interpreter = "ld-musl"
+
+[[component]]
+name = "uclibc-ng"
+type = "library"
+cpe = "a:uclibc-ng_project:uclibc-ng"
+sources = ["toolchain"]
+packages = ["libc", "libpthread", "librt"]
+interpreter = "ld-uClibc"
+
+[[component]]
+name = "glibc"
+type = "library"
+cpe = "a:gnu:glibc"
+sources = ["toolchain", "glibc"]
+packages = ["libc", "libc6", "libpthread", "librt"]
+interpreter = "ld-linux"
+
+[[component]]
+name = "gcc"
+type = "library"
+cpe = "a:gnu:gcc"
+sources = ["toolchain", "gcc"]
+packages = ["libgcc*", "libstdcpp*", "libatomic*", "libstdc++*"]
+signatures = ["gcc"]
+banner_only = false
+note = "runtime libraries from GCC; compiler CVEs rarely apply to them"
+
+# --- base system ----------------------------------------------------------------------
+
+[[component]]
+name = "busybox"
+cpe = "a:busybox:busybox"
+sources = ["busybox"]
+signatures = ["busybox"]
+
+[[component]]
+name = "dropbear"
+cpe = "a:dropbear_ssh_project:dropbear_ssh"
+sources = ["dropbear"]
+signatures = ["dropbear"]
+
+[[component]]
+name = "dnsmasq"
+cpe = "a:thekelleys:dnsmasq"
+sources = ["dnsmasq"]
+signatures = ["dnsmasq"]
+
+[[component]]
+name = "hostapd"
+cpe = "a:w1.fi:hostapd"
+sources = ["hostapd"]
+packages = ["hostapd*", "wpad*", "eapol-test*"]
+signatures = ["hostapd", "wpa_supplicant"]
+note = "hostapd and wpa_supplicant share the hostap tree and its version string"
+
+[[component]]
+name = "wpa_supplicant"
+cpe = "a:w1.fi:wpa_supplicant"
+sources = ["hostapd"]
+packages = ["wpa-supplicant*", "wpad*", "wpa-cli*", "eapol-test*"]
+signatures = ["wpa_supplicant", "hostapd"]
+note = "hostapd and wpa_supplicant share the hostap tree and its version string"
+
+[[component]]
+name = "ppp"
+cpe = "a:samba:ppp"
+cpe_aliases = ["a:point-to-point_protocol_project:point-to-point_protocol"]
+sources = ["ppp"]
+
+[[component]]
+name = "u-boot"
+cpe = "a:denx:u-boot"
+sources = ["uboot-envtools"]
+note = "only the environment tools (fw_printenv); most U-Boot CVEs are in the bootloader"
+
+[[component]]
+name = "luci"
+cpe = "a:openwrt:luci"
+source_globs = ["feeds/luci/*"]
+note = "LuCI git snapshots map to no LuCI release version"
+
+# --- networking -----------------------------------------------------------------------
+
+[[component]]
+name = "iptables"
+cpe = "a:netfilter:iptables"
+sources = ["iptables"]
+
+[[component]]
+name = "nftables"
+sources = ["nftables"]
+note = "NVD has no product for userspace nftables (nf_tables CVEs are filed against the kernel)"
+
+[[component]]
+name = "libmnl"
+type = "library"
+cpe = "a:netfilter:libmnl"
+sources = ["libmnl"]
+
+[[component]]
+name = "libnftnl"
+type = "library"
+cpe = "a:netfilter:libnftnl"
+sources = ["libnftnl"]
+
+[[component]]
+name = "iw"
+cpe = "a:kernel:iw"
+sources = ["iw"]
+
+[[component]]
+name = "tcpdump"
+cpe = "a:tcpdump:tcpdump"
+sources = ["tcpdump"]
+
+[[component]]
+name = "unbound"
+cpe = "a:nlnetlabs:unbound"
+sources = ["unbound"]
+
+[[component]]
+name = "openvpn"
+cpe = "a:openvpn:openvpn"
+sources = ["openvpn"]
+
+[[component]]
+name = "curl"
+type = "library"
+cpe = "a:haxx:curl"
+cpe_aliases = ["a:haxx:libcurl"]
+sources = ["curl"]
+signatures = ["curl"]
+
+# --- libraries ------------------------------------------------------------------------
+
+[[component]]
+name = "openssl"
+type = "library"
+cpe = "a:openssl:openssl"
+sources = ["openssl"]
+signatures = ["openssl"]
+
+[[component]]
+name = "wolfssl"
+type = "library"
+cpe = "a:wolfssl:wolfssl"
+sources = ["wolfssl"]
+
+[[component]]
+name = "mbedtls"
+type = "library"
+cpe = "a:arm:mbed_tls"
+cpe_aliases = ["a:mbed:mbedtls"]
+sources = ["mbedtls"]
+signatures = ["mbedtls"]
+
+[[component]]
+name = "zlib"
+type = "library"
+cpe = "a:zlib:zlib"
+cpe_aliases = ["a:gnu:zlib"]
+sources = ["zlib"]
+signatures = ["zlib"]
+
+[[component]]
+name = "json-c"
+type = "library"
+cpe = "a:json-c:json-c"
+cpe_aliases = ["a:json-c_project:json-c"]
+sources = ["libjson-c", "json-c"]
+
+[[component]]
+name = "jansson"
+type = "library"
+cpe = "a:jansson_project:jansson"
+sources = ["jansson"]
+
+[[component]]
+name = "lua"
+cpe = "a:lua:lua"
+sources = ["lua"]
+signatures = ["lua"]
+
+[[component]]
+name = "pcre"
+type = "library"
+cpe = "a:pcre:pcre"
+sources = ["pcre"]

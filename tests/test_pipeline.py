@@ -1,21 +1,27 @@
-"""End to end: submit through the API, run the worker (sandboxed unblob + walker), read back.
+"""End to end: submit through the API, run the worker (sandboxed unblob, walker and
+identification scanner), read back the inventory, components and SBOM.
 
-Needs Postgres, Docker with the pinned unblob image, and the Phase 0 sample image
-(``make fetch-sample``).
+Needs Postgres, Docker with the pinned unblob image, and the corpus images
+(``make fetch-corpus``).
 """
 
 from __future__ import annotations
 
+import csv
+import json
 import os
 import subprocess
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
 
 from firmsift.config import Settings
+from firmsift.identify.cyclonedx import validate
 from firmsift.schemas import JobStatus
+from firmsift.store import jobs
 from firmsift.store.db import Conn
 from firmsift.unpack import worker
 from firmsift.unpack.unblob import volume_name
@@ -23,6 +29,10 @@ from firmsift.unpack.unblob import volume_name
 pytestmark = [pytest.mark.db, pytest.mark.docker, pytest.mark.usefixtures("job_volumes")]
 
 SAMPLE_SHA256 = "2631b76f02d610607f9f37b4d005640280234c9f9bfea510c214da8d82cb2460"
+TRUTH = (
+    Path(__file__).resolve().parent.parent
+    / "eval/groundtruth/sbom-openwrt-19.07.10-archer-c7-v2.csv"
+)
 
 
 def submit(client: TestClient, name: str, data: bytes) -> dict[str, Any]:
@@ -88,6 +98,93 @@ def test_sample_unpacks_and_lists_rootfs(
     by_kind = client.get(f"/jobs/{job['id']}/files", params={"kind": "binary"}).json()
     assert by_kind["total"] == summary["counts"]["binary"]
     assert {f["kind"] for f in by_kind["items"]} == {"binary"}
+
+    assert_handcheck(client, job["id"], summary)
+
+
+def assert_handcheck(client: TestClient, job_id: str, summary: dict[str, Any]) -> None:
+    """Phase 2: the SBOM validates and the hand-checked components are exactly right."""
+    r = client.get(f"/jobs/{job_id}/sbom")
+    assert r.status_code == 200
+    validate(r.text)
+    comps = components(client, job_id)
+    with TRUTH.open(newline="", encoding="utf-8") as fh:
+        truth = list(csv.DictReader(fh))
+    assert len(truth) == 10
+    for row in truth:
+        comp = comps[row["component"]]
+        assert comp["version"] == row["version"], row
+        part, vendor, product = row["cpe"].split(":")
+        assert comp["cpe"].startswith(f"cpe:2.3:{part}:{vendor}:{product}:{row['version']}:"), row
+    # Confidence follows the evidence (ADR 0005).
+    assert comps["busybox"]["confidence"] == 1.0  # package DB + banner
+    assert comps["linux"]["confidence"] == 1.0  # package, module dir, kernel banner
+    assert comps["dnsmasq"]["confidence"] == 0.9  # package DB only
+    assert comps["hostapd"]["confidence"] == 0.5  # snapshot; version from the banner
+    assert comps["hostapd"]["version_kind"] == "snapshot"
+    assert "usr/sbin/dnsmasq" in comps["dnsmasq"]["files"]
+    ident = summary["identify"]
+    assert ident["components"] == len(comps)
+    assert ident["unmapped"] == sum(1 for c in comps.values() if c["cpe"] is None)
+    assert ident["version_conflicts"] == 0
+
+
+def components(client: TestClient, job_id: str) -> dict[str, dict[str, Any]]:
+    page = client.get(f"/jobs/{job_id}/components", params={"limit": 5000}).json()
+    return {c["name"]: c for c in page["items"]}
+
+
+def test_newer_release_uses_control_cpes(
+    client: TestClient, conn: Conn, settings: Settings, unblob_image: str, newer_image: Path
+) -> None:
+    job = submit(client, newer_image.name, newer_image.read_bytes())
+    assert worker.run_once(conn, settings) is JobStatus.SUCCEEDED
+    validate(client.get(f"/jobs/{job['id']}/sbom").text)
+    comps = components(client, job["id"])
+    assert comps["openwrt"]["version"] == "24.10.8"
+    expected = {
+        "linux": "6.6.144",
+        "busybox": "1.36.1",
+        "dnsmasq": "2.93",
+        "dropbear": "2024.86",
+        "musl": "1.2.5",
+        "mbedtls": "3.6.6",
+        "json-c": "0.18",
+        "ppp": "2.5.1",
+    }
+    for name, version in expected.items():
+        assert comps[name]["version"] == version, name
+    # 24.10 control files carry CPE-IDs; where the catalog agrees, the firmware's own wins.
+    for name in ("linux", "busybox", "dnsmasq", "dropbear", "mbedtls", "json-c", "ppp"):
+        assert comps[name]["cpe_source"] == "control", name
+    assert comps["musl"]["cpe_source"] == "catalog"  # OpenWrt sets no CPE-ID for libc
+    # wpad carries only hostapd's CPE-ID; wpa_supplicant keeps the catalog's and says so.
+    wpa = comps["wpa_supplicant"]
+    assert (wpa["cpe_source"], wpa["properties"]["firmsift:control-cpe"]) == (
+        "catalog",
+        "a:w1.fi:hostapd",
+    )
+    assert (wpa["version"], wpa["version_kind"]) == ("2.12-devel", "devel")
+
+
+def test_reidentify_kept_volume(
+    client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
+) -> None:
+    job = submit(client, sample_image.name, sample_image.read_bytes())
+    assert worker.run_once(conn, settings) is JobStatus.SUCCEEDED
+    job_id = UUID(job["id"])
+    before = jobs.get_sbom(conn, job_id)
+    stored = jobs.get_job(conn, job_id)
+    assert stored is not None
+    summary = worker.reidentify(conn, stored, settings)
+    after = jobs.get_sbom(conn, job_id)
+    assert before is not None and after is not None
+    assert summary["components"] == len(after["components"])
+    # Same evidence, same catalog: the same components and serial number.
+    assert json.dumps(before["components"], sort_keys=True) == json.dumps(
+        after["components"], sort_keys=True
+    )
+    assert before["serialNumber"] == after["serialNumber"]
 
 
 def test_random_junk_fails_cleanly(

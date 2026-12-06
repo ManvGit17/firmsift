@@ -2,7 +2,7 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 1 done**: intake API, Postgres job queue, unblob in a locked-down container, and an inventory of the extracted filesystem. See [PLAN.md](PLAN.md).
+> Status: **Phase 2 done**: sandboxed unpacking and inventory (Phase 1), plus component identification and a validated CycloneDX 1.6 SBOM with a confidence value for each component. See [PLAN.md](PLAN.md).
 
 ## Where it fits
 
@@ -33,6 +33,20 @@ curl 127.0.0.1:8000/jobs/<id>                                   # queued → unp
 curl '127.0.0.1:8000/jobs/<id>/files?kind=binary&rootfs_only=true'  # binary|library|kernel_module|script|config|cert_key|symlink|other
 make clean-jobs       # delete the extracted-tree volumes
 ```
+
+### SBOM of an image (Phase 2)
+
+```sh
+make fetch-corpus     # every image in eval/corpus/images.csv, SHA-256-verified
+make sbom IMAGE=openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
+                      # unpack + identify, write ~/firmsift-data/sboms/<sha256>.cdx.json
+make identify JOB=<id>  # re-run identification on a finished job's kept tree
+curl '127.0.0.1:8000/jobs/<id>/components?with_cpe=true'
+curl 127.0.0.1:8000/jobs/<id>/sbom                               # application/vnd.cyclonedx+json
+uv run python eval/sbom_check.py <file.cdx.json>                 # score against the hand-checked truth
+```
+
+On the 10 hand-checked components of OpenWrt 19.07.10, `eval/sbom_check.py` scores FirmSift 10/10 and Syft 1/10 ([docs/sbom-handcheck.md](docs/sbom-handcheck.md)). How components, versions and confidence are decided: [ADR 0005](docs/adr/0005-identification-and-sbom.md).
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 

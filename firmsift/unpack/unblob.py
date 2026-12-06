@@ -90,7 +90,8 @@ def walk_spec(job_id: UUID, settings: Settings) -> SandboxSpec:
     )
 
 
-def _check(result: RunResult, step: str) -> None:
+def check_result(result: RunResult, step: str) -> None:
+    """Turn a sandboxed run's timeout, OOM or non-zero exit into a :class:`StageError`."""
     if result.timed_out:
         raise StageError(f"{step}_timeout", f"{step} exceeded its time limit ({result.seconds}s)")
     if result.oom_killed:
@@ -106,13 +107,13 @@ def unpack(job_id: UUID, image_path: Path, settings: Settings) -> RunResult:
     result = run_sandboxed(
         unpack_spec(job_id, image_path, settings), settings.unpack_timeout_s, capture_stdout=False
     )
-    _check(result, "unpack")
+    check_result(result, "unpack")
     return result
 
 
 def walk(job_id: UUID, settings: Settings) -> tuple[WalkOutput, RunResult]:
     result = run_sandboxed(walk_spec(job_id, settings), settings.walk_timeout_s)
-    _check(result, "walk")
+    check_result(result, "walk")
     try:
         return WalkOutput.model_validate(json.loads(result.stdout)), result
     except (ValueError, ValidationError) as exc:

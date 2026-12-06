@@ -1,4 +1,4 @@
-"""The job worker: claim -> (fetch) -> unpack -> walk -> store the inventory.
+"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> store everything.
 
 One job at a time (memory budget, ADR 0001). Every failure ends the job as ``failed`` with
 an ``error_code`` and a message; the loop itself never dies because of a bad image.
@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 from firmsift.config import Settings
+from firmsift.identify.stage import identify
 from firmsift.intake.fetch import fetch_url
 from firmsift.intake.store import IntakeError, store_path
 from firmsift.schemas import Job, JobSource, JobStatus
@@ -100,7 +101,13 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
                 f"no root filesystem found in the image; {_describe_unblob(result.unblob)}; "
                 f"{len(result.files)} file(s) extracted",
             )
-        jobs.finish_ok(conn, job.id, summary, result.files)
+
+        jobs.set_status(conn, job.id, JobStatus.IDENTIFYING)
+        ident = identify(job, result.files, settings)
+        summary["identify"] = ident.summary
+        if gaps := ident.summary.get("coverage_gaps"):
+            warnings.append(f"identification coverage gaps: {len(gaps)}")
+        jobs.finish_ok(conn, job.id, summary, result.files, ident.components, ident.sbom)
         return JobStatus.SUCCEEDED
     except StageError as exc:
         log.info("job %s failed: %s %s", job.id, exc.code, exc.message)
@@ -111,6 +118,20 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
     # The extracted tree of a failed job is not needed; free the space.
     sandbox.volume_remove(volume)
     return JobStatus.FAILED
+
+
+def reidentify(conn: Conn, job: Job, settings: Settings) -> dict[str, Any]:
+    """Re-run only the identify stage on a succeeded job's kept volume.
+
+    Raises :class:`StageError` (the stored components and SBOM are then left as they were).
+    """
+    if job.status is not JobStatus.SUCCEEDED:
+        raise StageError("not_succeeded", f"job {job.id} is {job.status}, not succeeded")
+    if not sandbox.volume_exists(volume_name(job.id)):
+        raise StageError("volume_missing", f"the extracted tree of job {job.id} was removed")
+    ident = identify(job, jobs.all_files(conn, job.id), settings)
+    jobs.replace_identification(conn, job.id, ident.components, ident.sbom, ident.summary)
+    return ident.summary
 
 
 def run_once(conn: Conn, settings: Settings) -> JobStatus | None:

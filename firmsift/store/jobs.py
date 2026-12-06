@@ -3,16 +3,25 @@
 from __future__ import annotations
 
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any
 from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
-from firmsift.schemas import FileKind, FilePage, Job, JobFile, JobSource, JobStatus
+from firmsift.schemas import (
+    Component,
+    ComponentPage,
+    FileKind,
+    FilePage,
+    Job,
+    JobFile,
+    JobSource,
+    JobStatus,
+)
 from firmsift.store.db import Conn
 
-ACTIVE = (JobStatus.FETCHING, JobStatus.UNPACKING, JobStatus.WALKING)
+ACTIVE = (JobStatus.FETCHING, JobStatus.UNPACKING, JobStatus.WALKING, JobStatus.IDENTIFYING)
 
 
 def scrub(value: Any) -> Any:
@@ -57,6 +66,26 @@ def list_jobs(conn: Conn, limit: int = 50) -> list[Job]:
     return [Job.model_validate(r) for r in rows]
 
 
+def claim(conn: Conn, job_id: UUID) -> Job | None:
+    """Mark one specific queued job started (the ``firmsift sbom`` command runs it inline)."""
+    row = conn.execute(
+        "UPDATE jobs SET status = CASE source WHEN 'url' THEN 'fetching' ELSE 'unpacking' END,"
+        " started_at = now() WHERE id = %s AND status = 'queued' RETURNING *",
+        (job_id,),
+    ).fetchone()
+    conn.commit()
+    return None if row is None else Job.model_validate(row)
+
+
+def latest_succeeded(conn: Conn, sha256: str) -> Job | None:
+    row = conn.execute(
+        "SELECT * FROM jobs WHERE sha256 = %s AND status = 'succeeded'"
+        " ORDER BY finished_at DESC LIMIT 1",
+        (sha256,),
+    ).fetchone()
+    return None if row is None else Job.model_validate(row)
+
+
 def claim_next(conn: Conn) -> Job | None:
     """Atomically take the oldest queued job and mark it started."""
     row = conn.execute(
@@ -78,7 +107,15 @@ def set_status(conn: Conn, job_id: UUID, status: JobStatus, *, volume: str | Non
     conn.commit()
 
 
-def finish_ok(conn: Conn, job_id: UUID, summary: dict[str, Any], files: Iterable[JobFile]) -> None:
+def finish_ok(
+    conn: Conn,
+    job_id: UUID,
+    summary: dict[str, Any],
+    files: Iterable[JobFile],
+    components: Sequence[Component] = (),
+    sbom: dict[str, Any] | None = None,
+) -> None:
+    """Store the inventory, the components and the SBOM, and mark the job succeeded."""
     with conn.transaction():
         conn.execute("DELETE FROM job_files WHERE job_id = %s", (job_id,))
         with conn.cursor() as cur:
@@ -103,9 +140,63 @@ def finish_ok(conn: Conn, job_id: UUID, summary: dict[str, Any], files: Iterable
                     for f in files
                 ],
             )
+        _write_identification(conn, job_id, components, sbom)
         conn.execute(
             "UPDATE jobs SET status = 'succeeded', summary = %s, finished_at = now() WHERE id = %s",
             (Jsonb(scrub(summary)), job_id),
+        )
+
+
+def _write_identification(
+    conn: Conn, job_id: UUID, components: Sequence[Component], sbom: dict[str, Any] | None
+) -> None:
+    conn.execute("DELETE FROM components WHERE job_id = %s", (job_id,))
+    conn.execute("DELETE FROM sboms WHERE job_id = %s", (job_id,))
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO components (job_id, bom_ref, name, version, version_kind, type, cpe,"
+            " cpe_source, purl, confidence, methods, packages, files, properties)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            [
+                (
+                    job_id,
+                    scrub(c.bom_ref),
+                    scrub(c.name),
+                    scrub(c.version),
+                    c.version_kind,
+                    c.type,
+                    scrub(c.cpe),
+                    c.cpe_source,
+                    scrub(c.purl),
+                    c.confidence,
+                    Jsonb(scrub([m.model_dump() for m in c.methods])),
+                    scrub(c.packages),
+                    scrub(c.files),
+                    Jsonb(scrub(c.properties)),
+                )
+                for c in components
+            ],
+        )
+    if sbom is not None:
+        conn.execute(
+            "INSERT INTO sboms (job_id, spec_version, document) VALUES (%s, %s, %s)",
+            (job_id, str(sbom.get("specVersion", "")), Jsonb(scrub(sbom))),
+        )
+
+
+def replace_identification(
+    conn: Conn,
+    job_id: UUID,
+    components: Sequence[Component],
+    sbom: dict[str, Any],
+    identify_summary: dict[str, Any],
+) -> None:
+    """Re-identification of a finished job: swap components, SBOM and ``summary.identify``."""
+    with conn.transaction():
+        _write_identification(conn, job_id, components, sbom)
+        conn.execute(
+            "UPDATE jobs SET summary = jsonb_set(summary, '{identify}', %s) WHERE id = %s",
+            (Jsonb(scrub(identify_summary)), job_id),
         )
 
 
@@ -162,3 +253,50 @@ def list_files(
         limit=limit,
         items=[JobFile.model_validate(r) for r in rows],
     )
+
+
+def all_files(conn: Conn, job_id: UUID) -> list[JobFile]:
+    rows = conn.execute(
+        "SELECT path, rootfs, rootfs_path, kind, size, mode, sha256, link_target, flags, detail"
+        " FROM job_files WHERE job_id = %s ORDER BY path",
+        (job_id,),
+    )
+    return [JobFile.model_validate(r) for r in rows]
+
+
+def list_components(
+    conn: Conn,
+    job_id: UUID,
+    *,
+    with_cpe: bool | None = None,
+    limit: int = 500,
+    offset: int = 0,
+) -> ComponentPage:
+    params = (job_id, with_cpe, with_cpe)
+    total_row = conn.execute(
+        "SELECT count(*) AS n FROM components WHERE job_id = %s"
+        " AND (%s::boolean IS NULL OR (cpe IS NOT NULL) = %s)",
+        params,
+    ).fetchone()
+    rows = conn.execute(
+        "SELECT bom_ref, name, version, version_kind, type, cpe, cpe_source, purl, confidence,"
+        " methods, packages, files, properties FROM components WHERE job_id = %s"
+        " AND (%s::boolean IS NULL OR (cpe IS NOT NULL) = %s)"
+        " ORDER BY bom_ref LIMIT %s OFFSET %s",
+        (*params, limit, offset),
+    )
+    return ComponentPage(
+        job_id=job_id,
+        total=0 if total_row is None else int(total_row["n"]),
+        offset=offset,
+        limit=limit,
+        items=[Component.model_validate(r) for r in rows],
+    )
+
+
+def get_sbom(conn: Conn, job_id: UUID) -> dict[str, Any] | None:
+    row = conn.execute("SELECT document FROM sboms WHERE job_id = %s", (job_id,)).fetchone()
+    if row is None:
+        return None
+    document: dict[str, Any] = row["document"]
+    return document

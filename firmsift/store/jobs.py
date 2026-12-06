@@ -12,16 +12,24 @@ from psycopg.types.json import Jsonb
 from firmsift.schemas import (
     Component,
     ComponentPage,
+    CveMatch,
     FileKind,
     FilePage,
     Job,
     JobFile,
     JobSource,
     JobStatus,
+    MatchKind,
 )
 from firmsift.store.db import Conn
 
-ACTIVE = (JobStatus.FETCHING, JobStatus.UNPACKING, JobStatus.WALKING, JobStatus.IDENTIFYING)
+ACTIVE = (
+    JobStatus.FETCHING,
+    JobStatus.UNPACKING,
+    JobStatus.WALKING,
+    JobStatus.IDENTIFYING,
+    JobStatus.MATCHING,
+)
 
 
 def scrub(value: Any) -> Any:
@@ -114,8 +122,9 @@ def finish_ok(
     files: Iterable[JobFile],
     components: Sequence[Component] = (),
     sbom: dict[str, Any] | None = None,
+    matches: Sequence[CveMatch] = (),
 ) -> None:
-    """Store the inventory, the components and the SBOM, and mark the job succeeded."""
+    """Store the inventory, components, SBOM and CVE matches; mark the job succeeded."""
     with conn.transaction():
         conn.execute("DELETE FROM job_files WHERE job_id = %s", (job_id,))
         with conn.cursor() as cur:
@@ -141,6 +150,7 @@ def finish_ok(
                 ],
             )
         _write_identification(conn, job_id, components, sbom)
+        _write_matches(conn, job_id, matches)
         conn.execute(
             "UPDATE jobs SET status = 'succeeded', summary = %s, finished_at = now() WHERE id = %s",
             (Jsonb(scrub(summary)), job_id),
@@ -184,20 +194,71 @@ def _write_identification(
         )
 
 
+def _write_matches(conn: Conn, job_id: UUID, matches: Sequence[CveMatch]) -> None:
+    conn.execute("DELETE FROM cve_matches WHERE job_id = %s", (job_id,))
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO cve_matches (job_id, bom_ref, component, version, cve_id, match_kind,"
+            " criteria, version_range, platform_assumed, cvss_score, severity, cvss_version,"
+            " published, snapshot_id)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            [
+                (
+                    job_id,
+                    scrub(m.bom_ref),
+                    scrub(m.component),
+                    scrub(m.version),
+                    m.cve_id,
+                    m.match_kind,
+                    scrub(m.criteria),
+                    m.version_range,
+                    m.platform_assumed,
+                    m.cvss_score,
+                    m.severity,
+                    m.cvss_version,
+                    m.published,
+                    m.snapshot_id,
+                )
+                for m in matches
+            ],
+        )
+
+
 def replace_identification(
     conn: Conn,
     job_id: UUID,
     components: Sequence[Component],
     sbom: dict[str, Any],
     identify_summary: dict[str, Any],
+    matches: Sequence[CveMatch] = (),
+    cve_summary: dict[str, Any] | None = None,
 ) -> None:
-    """Re-identification of a finished job: swap components, SBOM and ``summary.identify``."""
+    """Re-identification of a finished job: swap components, SBOM, matches and summaries."""
     with conn.transaction():
         _write_identification(conn, job_id, components, sbom)
+        _write_matches(conn, job_id, matches)
         conn.execute(
             "UPDATE jobs SET summary = jsonb_set(summary, '{identify}', %s) WHERE id = %s",
             (Jsonb(scrub(identify_summary)), job_id),
         )
+        if cve_summary is not None:
+            _set_cve_summary(conn, job_id, cve_summary)
+
+
+def _set_cve_summary(conn: Conn, job_id: UUID, cve_summary: dict[str, Any]) -> None:
+    conn.execute(
+        "UPDATE jobs SET summary = jsonb_set(summary, '{cve}', %s) WHERE id = %s",
+        (Jsonb(scrub(cve_summary)), job_id),
+    )
+
+
+def replace_matches(
+    conn: Conn, job_id: UUID, matches: Sequence[CveMatch], cve_summary: dict[str, Any]
+) -> None:
+    """Re-matching of a finished job against another (or a newer) NVD snapshot."""
+    with conn.transaction():
+        _write_matches(conn, job_id, matches)
+        _set_cve_summary(conn, job_id, cve_summary)
 
 
 def finish_failed(
@@ -300,3 +361,45 @@ def get_sbom(conn: Conn, job_id: UUID) -> dict[str, Any] | None:
         return None
     document: dict[str, Any] = row["document"]
     return document
+
+
+_CVE_COLUMNS = (
+    "bom_ref, component, version, cve_id, match_kind, criteria, version_range,"
+    " platform_assumed, cvss_score, severity, cvss_version, published, snapshot_id"
+)
+
+
+def list_cves(
+    conn: Conn,
+    job_id: UUID,
+    *,
+    component: str | None = None,
+    match_kind: MatchKind | None = None,
+    min_score: float | None = None,
+    limit: int = 500,
+    offset: int = 0,
+) -> tuple[int, list[CveMatch]]:
+    """A page of a job's CVE matches (filtered by component name or bom-ref, kind, score)."""
+    where = (
+        " FROM cve_matches WHERE job_id = %s"
+        " AND (%s::text IS NULL OR component = %s OR bom_ref = %s)"
+        " AND (%s::text IS NULL OR match_kind = %s)"
+        " AND (%s::double precision IS NULL OR cvss_score >= %s)"
+    )
+    params = (job_id, component, component, component, match_kind, match_kind, min_score, min_score)
+    total_row = conn.execute("SELECT count(*) AS n" + where, params).fetchone()
+    rows = conn.execute(
+        f"SELECT {_CVE_COLUMNS}{where} ORDER BY bom_ref, cve_id LIMIT %s OFFSET %s",
+        (*params, limit, offset),
+    )
+    total = 0 if total_row is None else int(total_row["n"])
+    return total, [CveMatch.model_validate(r) for r in rows]
+
+
+def all_cves(conn: Conn, job_id: UUID) -> list[CveMatch]:
+    rows = conn.execute(
+        f"SELECT {_CVE_COLUMNS} FROM cve_matches WHERE job_id = %s"  # noqa: S608 - constant
+        " ORDER BY bom_ref, cve_id",
+        (job_id,),
+    )
+    return [CveMatch.model_validate(r) for r in rows]

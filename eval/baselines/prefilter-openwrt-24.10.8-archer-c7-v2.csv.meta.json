@@ -1,0 +1,256 @@
+{
+  "firmsift": {
+    "commit": "751132f7f0e63801c7c1e18dbc8a17bf6721a7f9",
+    "dirty": true,
+    "version": "0.0.1"
+  },
+  "image": {
+    "name": "openwrt-24.10.8-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin",
+    "sha256": "6a1d16dd3cb7c6457edf873e39e724e8dd1ba4ca670b843d37b0d42b31902919"
+  },
+  "nvd_snapshot": {
+    "created": "2026-12-06T06:06:57+00:00",
+    "feeds": [
+      {
+        "gz_size": 2192985,
+        "last_modified": "2026-11-12T03:02:59-05:00",
+        "sha256": "d7bb6863c179cc05f52639ffd008caa533bec69753800ceb7577a3a05f39bb3b",
+        "size": 27134878,
+        "year": 2002
+      },
+      {
+        "gz_size": 728836,
+        "last_modified": "2026-10-21T03:05:30-04:00",
+        "sha256": "e8e7c63f304b544ae8fa5768b8b75b9eed9673475fbc98c6f7626159789a6fc1",
+        "size": 7908123,
+        "year": 2003
+      },
+      {
+        "gz_size": 1490126,
+        "last_modified": "2026-11-25T03:03:53-05:00",
+        "sha256": "7843942c0a5e7135fd485bac364aac430615c9af26431ae6fbe1428209f8eda8",
+        "size": 16381447,
+        "year": 2004
+      },
+      {
+        "gz_size": 2172806,
+        "last_modified": "2026-10-21T03:05:25-04:00",
+        "sha256": "ef0783fd2178dfe857a9c8c7df4dcee5eb1400bdfab01b5fa329f69365a47b6d",
+        "size": 25790311,
+        "year": 2005
+      },
+      {
+        "gz_size": 3500856,
+        "last_modified": "2026-11-24T03:03:01-05:00",
+        "sha256": "117a95ecbf221676eb6647af7b87a029538cf9e0053f2320ba3bf0fb49e327a5",
+        "size": 41239435,
+        "year": 2006
+      },
+      {
+        "gz_size": 3605971,
+        "last_modified": "2026-11-07T03:03:41-05:00",
+        "sha256": "bc27fa84f376dd1077606d2d1dc67a74e06307792daecff0a1d4fa8c7cb98661",
+        "size": 39413386,
+        "year": 2007
+      },
+      {
+        "gz_size": 4185660,
+        "last_modified": "2026-12-02T03:02:51-05:00",
+        "sha256": "35e9ca63dea266cc12fdb277647132a40d867fea77ff41bf4ba992115e3cdf0f",
+        "size": 45541372,
+        "year": 2008
+      },
+      {
+        "gz_size": 4529552,
+        "last_modified": "2026-12-01T03:07:21-05:00",
+        "sha256": "bdce87fbc0946c9ae4158904713a8c99c8730756ca09dfecbce0c83687f505be",
+        "size": 43665295,
+        "year": 2009
+      },
+      {
+        "gz_size": 4360967,
+        "last_modified": "2026-11-19T03:04:52-05:00",
+        "sha256": "0f95897ac8c32a02ba9747932059c07ab9f331418b0d6cadac17d666bd70b406",
+        "size": 47126297,
+        "year": 2010
+      },
+      {
+        "gz_size": 4277081,
+        "last_modified": "2026-11-25T03:03:49-05:00",
+        "sha256": "28862d4e308635993833e2b97b24595eb05412cc8a128d88c53be8821c164cec",
+        "size": 46656431,
+        "year": 2011
+      },
+      {
+        "gz_size": 4873231,
+        "last_modified": "2026-11-28T03:04:20-05:00",
+        "sha256": "7f1d43a5ba8f7f7cd4b8cbc7472da926ff82f6ccce9e619ef6a4c7052bf272bd",
+        "size": 54478810,
+        "year": 2012
+      },
+      {
+        "gz_size": 5803583,
+        "last_modified": "2026-11-18T03:04:48-05:00",
+        "sha256": "90ec137ee814de5f3125421d07620f0027c5130f42c2b8e4657300a585303261",
+        "size": 59700006,
+        "year": 2013
+      },
+      {
+        "gz_size": 4551991,
+        "last_modified": "2026-12-01T03:07:15-05:00",
+        "sha256": "22e532fd6cf4e3ae4b0b171565b3d340367eab95098e1d58aa3259c1f930807c",
+        "size": 55315134,
+        "year": 2014
+      },
+      {
+        "gz_size": 4214842,
+        "last_modified": "2026-12-03T03:05:02-05:00",
+        "sha256": "a9f43f4034476185217a6378bafbb3c5c1d5b0c6be0f66d4174312e876cb68ef",
+        "size": 55308150,
+        "year": 2015
+      },
+      {
+        "gz_size": 5172094,
+        "last_modified": "2026-12-04T03:06:16-05:00",
+        "sha256": "73df3371c04e5a8dd4020438338e3008d791e53bd92a641271a484c4bb895107",
+        "size": 70303273,
+        "year": 2016
+      },
+      {
+        "gz_size": 7711086,
+        "last_modified": "2026-12-03T03:04:48-05:00",
+        "sha256": "f62ab2d1da183274f96e52e9b8947f7ac297397339bceeec554d3b59484a7cb5",
+        "size": 101852483,
+        "year": 2017
+      },
+      {
+        "gz_size": 8275302,
+        "last_modified": "2026-12-04T03:06:05-05:00",
+        "sha256": "da6ac680d63bf23bd3acf70afe4ddaac824d95585920715501cc65be1002a9c8",
+        "size": 108768481,
+        "year": 2018
+      },
+      {
+        "gz_size": 10203791,
+        "last_modified": "2026-12-03T03:04:23-05:00",
+        "sha256": "6315f6e35cdf04da17c65568d56e132d51688e1804ed6e9074fd690932026f43",
+        "size": 126158216,
+        "year": 2019
+      },
+      {
+        "gz_size": 14018538,
+        "last_modified": "2026-12-04T03:05:48-05:00",
+        "sha256": "965abc7687ed3e3d8605a11647daff17ee40310c5d5fa974f16da276fcb62f5d",
+        "size": 165733908,
+        "year": 2020
+      },
+      {
+        "gz_size": 16873324,
+        "last_modified": "2026-12-04T03:05:07-05:00",
+        "sha256": "57d40facad16e013c8f2eb5c892434d4875e86895e081c503648307bad546af7",
+        "size": 197971067,
+        "year": 2021
+      },
+      {
+        "gz_size": 18469936,
+        "last_modified": "2026-12-05T03:03:36-05:00",
+        "sha256": "493f2fc5b95fdf396f4a65a09c2822f4d788232414d98edb1d60f112e7361c92",
+        "size": 217480900,
+        "year": 2022
+      },
+      {
+        "gz_size": 20338059,
+        "last_modified": "2026-12-05T03:03:11-05:00",
+        "sha256": "85699dffb122034a06aedd79fd8fa1f074c8ceadd0ad01ed1531bc5da0356ae9",
+        "size": 248705246,
+        "year": 2023
+      },
+      {
+        "gz_size": 25225102,
+        "last_modified": "2026-12-05T03:02:42-05:00",
+        "sha256": "aec93fa5b41aa49ffdc9cf7fe5b373c4a4c5f72af27dfce1e16ecbf3975574bd",
+        "size": 294843884,
+        "year": 2024
+      },
+      {
+        "gz_size": 25969249,
+        "last_modified": "2026-12-05T03:01:31-05:00",
+        "sha256": "17b1edfdfe6e6b3c551a416c30fcb7f47a3542dec123fd523ec50cdb7807e1ed",
+        "size": 296870307,
+        "year": 2025
+      },
+      {
+        "gz_size": 52535640,
+        "last_modified": "2026-12-05T03:00:32-05:00",
+        "sha256": "aed0e6e969aa6755b280edb804eb845a80d89b703f6dddb5ad2922dcf7d2b181",
+        "size": 623560151,
+        "year": 2026
+      }
+    ],
+    "id": "b369373970a317f5"
+  },
+  "summary": {
+    "by_kind": {
+      "all_versions": 12,
+      "exact": 4,
+      "in_range": 1921,
+      "undetermined": 136,
+      "version_unknown": 6
+    },
+    "components_matched": 19,
+    "cves": 1476,
+    "nvd_no_configurations": 90719,
+    "pairs": 2079,
+    "per_component": {
+      "busybox": {
+        "exact": 4,
+        "in_range": 3
+      },
+      "gcc": {
+        "in_range": 1
+      },
+      "linux": {
+        "all_versions": 6,
+        "in_range": 1234,
+        "undetermined": 67
+      },
+      "linux-backports": {
+        "all_versions": 6,
+        "in_range": 667,
+        "undetermined": 67
+      },
+      "luci": {
+        "version_unknown": 6
+      },
+      "mbedtls": {
+        "in_range": 1
+      },
+      "musl": {
+        "in_range": 1
+      },
+      "openwrt": {
+        "in_range": 3,
+        "undetermined": 1
+      },
+      "u-boot": {
+        "in_range": 11
+      },
+      "wpa_supplicant": {
+        "undetermined": 1
+      }
+    },
+    "platform_assumed": 9,
+    "snapshot": "b369373970a317f5",
+    "snapshot_created": "2026-12-06T06:06:57+00:00",
+    "status": "matched",
+    "version_matched_by_severity": {
+      "CRITICAL": 112,
+      "HIGH": 717,
+      "LOW": 7,
+      "MEDIUM": 1089
+    },
+    "version_matched_cves": 1395,
+    "version_matched_pairs": 1925
+  },
+  "what": "FirmSift pre-filter CVE baseline: every CVE whose NVD configuration matches an identified component, before any reachability filtering (ADR 0006)."
+}

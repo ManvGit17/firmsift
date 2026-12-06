@@ -10,7 +10,7 @@ UNBLOB_IMAGE ?= ghcr.io/onekey-sec/unblob:26.11.26@sha256:6d80501604a3c7ab1f780e
 ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
-	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify
+	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -71,3 +71,14 @@ sbom: ## CycloneDX SBOM of an image: make sbom IMAGE=<path|corpus name> [OUT=fil
 identify: ## Re-run identification on a finished job: make identify JOB=<job id>
 	@test -n "$(JOB)" || { echo "usage: make identify JOB=<job id>"; exit 2; }
 	$(ENV) $(UV) run firmsift identify "$(JOB)"
+
+nvd-sync: ## Mirror NVD's CVE feeds (SHA-256-verified) and build the current SQLite snapshot
+	$(ENV) $(UV) run firmsift nvd-sync $(if $(YEARS),--years "$(YEARS)")
+
+match: ## Re-match a finished job's components to CVEs: make match JOB=<job id|image> [SNAPSHOT=id]
+	@test -n "$(JOB)" || { echo "usage: make match JOB=<job id, image path or corpus name>"; exit 2; }
+	$(ENV) $(UV) run firmsift match "$(JOB)" $(if $(SNAPSHOT),--snapshot "$(SNAPSHOT)")
+
+cves: ## CVE baseline CSV of an image: make cves IMAGE=<path|corpus name|job id> [OUT=file] [SNAPSHOT=id]
+	@test -n "$(IMAGE)" || { echo "usage: make cves IMAGE=<path, corpus image name or job id>"; exit 2; }
+	$(ENV) $(UV) run firmsift cves "$(IMAGE)" $(if $(OUT),--out "$(OUT)") $(if $(SNAPSHOT),--snapshot "$(SNAPSHOT)")

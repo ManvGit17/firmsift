@@ -17,6 +17,7 @@ from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
+from nvdfix import config, cpe_match, cve, make_snapshot, node
 
 from firmsift.config import Settings
 from firmsift.identify.cyclonedx import validate
@@ -101,6 +102,11 @@ def test_sample_unpacks_and_lists_rootfs(
 
     assert_handcheck(client, job["id"], summary)
 
+    # No NVD snapshot in this data dir: matching is skipped, and said so (ADR 0006).
+    assert summary["cve"]["status"] == "skipped"
+    assert any(w.startswith("CVE matching skipped") for w in summary["warnings"])
+    assert client.get(f"/jobs/{job['id']}/cves").json()["total"] == 0
+
 
 def assert_handcheck(client: TestClient, job_id: str, summary: dict[str, Any]) -> None:
     """Phase 2: the SBOM validates and the hand-checked components are exactly right."""
@@ -167,12 +173,53 @@ def test_newer_release_uses_control_cpes(
     assert (wpa["version"], wpa["version_kind"]) == ("2.12-devel", "devel")
 
 
+ROUTER = "cpe:2.3:h:tp-link:archer_c7_v2:-:*:*:*:*:*:*:*"
+FIXTURE_CVES = [
+    # busybox 1.30.1: inside the range, on a platform that is assumed
+    cve(
+        "CVE-2021-42373",
+        config(
+            node(
+                cpe_match("cpe:2.3:a:busybox:busybox:*:*:*:*:*:*:*:*", versionEndExcluding="1.34.0")
+            ),
+            node(cpe_match(ROUTER, vulnerable=False)),
+            op="AND",
+        ),
+    ),
+    # dnsmasq 2.80: fixed before it, so no match
+    cve(
+        "CVE-2017-14491",
+        config(
+            node(
+                cpe_match(
+                    "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*", versionEndExcluding="2.78"
+                )
+            )
+        ),
+        score=9.8,
+        severity="CRITICAL",
+    ),
+    # hostapd 2.9 (from the banner): inside the range
+    cve(
+        "CVE-2022-23303",
+        config(
+            node(cpe_match("cpe:2.3:a:w1.fi:hostapd:*:*:*:*:*:*:*:*", versionEndIncluding="2.10"))
+        ),
+    ),
+    # LuCI has no version: reported as version_unknown, never as affected
+    cve("CVE-2019-17367", config(node(cpe_match("cpe:2.3:a:openwrt:luci:*:*:*:*:*:*:*:*")))),
+]
+
+
 def test_reidentify_kept_volume(
     client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
 ) -> None:
+    """Phase 2 re-identify, and Phase 3 matching against a fixture NVD snapshot."""
+    snapshot = make_snapshot(settings.nvd_dir, {2021: FIXTURE_CVES})
     job = submit(client, sample_image.name, sample_image.read_bytes())
     assert worker.run_once(conn, settings) is JobStatus.SUCCEEDED
     job_id = UUID(job["id"])
+    cves_before = assert_fixture_cves(client, job["id"], snapshot.id)
     before = jobs.get_sbom(conn, job_id)
     stored = jobs.get_job(conn, job_id)
     assert stored is not None
@@ -185,6 +232,32 @@ def test_reidentify_kept_volume(
         after["components"], sort_keys=True
     )
     assert before["serialNumber"] == after["serialNumber"]
+    # Re-identification re-matches; re-matching alone gives the same rows again.
+    assert assert_fixture_cves(client, job["id"], snapshot.id) == cves_before
+    rematched = worker.rematch(conn, stored, settings)
+    assert [m.model_dump() for m in rematched.matches] == cves_before
+
+
+def assert_fixture_cves(client: TestClient, job_id: str, snapshot_id: str) -> list[dict[str, Any]]:
+    page = client.get(f"/jobs/{job_id}/cves", params={"limit": 5000}).json()
+    assert page["summary"]["status"] == "matched"
+    assert page["summary"]["snapshot"] == snapshot_id
+    got = {(m["component"], m["cve_id"]): m["match_kind"] for m in page["items"]}
+    assert got == {
+        ("busybox", "CVE-2021-42373"): "in_range",
+        ("hostapd", "CVE-2022-23303"): "in_range",
+        ("luci", "CVE-2019-17367"): "version_unknown",
+    }
+    by_cve = {m["cve_id"]: m for m in page["items"]}
+    assert by_cve["CVE-2021-42373"]["platform_assumed"] is True
+    assert by_cve["CVE-2021-42373"]["version"] == "1.30.1"
+    assert by_cve["CVE-2021-42373"]["version_range"] == "<1.34.0"
+    filtered = client.get(f"/jobs/{job_id}/cves", params={"match_kind": "in_range"}).json()
+    assert filtered["total"] == 2
+    assert client.get(f"/jobs/{job_id}/cves", params={"component": "busybox"}).json()["total"] == 1
+    assert client.get(f"/jobs/{job_id}/cves", params={"min_score": 9}).json()["total"] == 0
+    items: list[dict[str, Any]] = page["items"]
+    return items
 
 
 def test_random_junk_fails_cleanly(

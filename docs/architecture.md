@@ -141,3 +141,33 @@ New `error_code` values:
 Finding zero components is not a failure: the job gets an empty SBOM and a coverage warning.
 
 Decisions, the confidence scale and limitations: [ADR 0005](adr/0005-identification-and-sbom.md). Hand-check: [sbom-handcheck.md](sbom-handcheck.md).
+
+## Phase 3 as built: CVE matching, the pre-filter baseline
+
+```mermaid
+flowchart LR
+  NVD[nvd.nist.gov yearly feeds<br/>+ .meta SHA-256] -->|make nvd-sync: https, allowlist,<br/>size caps, hash check| FEEDS[(~/firmsift-data/nvd/feeds)]
+  FEEDS -->|ijson stream| SNAP[(snapshot-&lt;id&gt;.sqlite<br/>read-only, immutable)]
+  W[worker] -->|after identifying: status matching| M[match.py: configurations,<br/>version.py comparator]
+  SNAP --> M
+  PG[(Postgres: components)] --> M
+  M -->|cve_matches + summary.cve| PG2[(Postgres)]
+  PG2 --> API[GET /jobs/id/cves]
+  PG2 --> CSV[firmsift cves: baseline CSV<br/>+ .meta.json]
+```
+
+| Piece | Code |
+|---|---|
+| Feed sync, verification, snapshot build, `current` pointer | `firmsift/cve/feeds.py` |
+| Snapshot schema and read-only access | `firmsift/cve/store.py` |
+| Version comparator (refuses rather than guesses) | `firmsift/cve/version.py` |
+| Configuration evaluation, match kinds, summary | `firmsift/cve/match.py` |
+| The stage, and baseline CSV/meta writing | `firmsift/cve/stage.py` |
+| CLI: `firmsift nvd-sync`, `match <job>`, `cves <image\|job>` | `firmsift/__main__.py` |
+| Oracle cross-check against the NVD API | `eval/nvd_api_crosscheck.py` |
+
+Job states: `queued → (fetching) → unpacking → walking → identifying → matching → succeeded | failed`.
+
+With no snapshot, matching is skipped (`summary.cve.status = "skipped"` plus a warning) and the job still succeeds. New `error_code` values: `match_error` (the snapshot file is unreadable) and `snapshot_missing` (a named snapshot doesn't exist, or `firmsift match` was run with none).
+
+Decisions, results and limitations: [ADR 0006](adr/0006-cve-matching.md). Hand-check and oracle: [cve-matching.md](cve-matching.md).

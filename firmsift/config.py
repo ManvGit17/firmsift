@@ -1,6 +1,7 @@
 """Runtime settings, read from the environment (see ``.env.example``).
 
-Nothing here is secret except the database URL, which comes from ``.env`` (git-ignored).
+Nothing here is secret except the database URL and the optional NVD API key, which come
+from ``.env`` (git-ignored).
 """
 
 from __future__ import annotations
@@ -67,8 +68,15 @@ class Settings:
     identify_timeout_s: int = field(
         default_factory=lambda: _env_int("FIRMSIFT_IDENTIFY_TIMEOUT_S", 300)
     )
+    # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
+    nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
 
     @property
     def store_dir(self) -> Path:
         """Content-addressed store of submitted images (``<sha256>``, mode 0444)."""
         return self.data_dir / "store"
+
+    @property
+    def nvd_dir(self) -> Path:
+        """NVD feed mirror and its SQLite snapshots (ADR 0006)."""
+        return self.data_dir / "nvd"

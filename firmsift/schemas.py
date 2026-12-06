@@ -1,5 +1,5 @@
 """Pydantic models shared across stages: jobs, the file inventory, walker and scanner output,
-identified components."""
+identified components, CVE matches."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ class JobStatus(StrEnum):
     UNPACKING = "unpacking"
     WALKING = "walking"
     IDENTIFYING = "identifying"
+    MATCHING = "matching"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
 
@@ -204,3 +205,41 @@ class ComponentPage(BaseModel):
     offset: int
     limit: int
     items: list[Component]
+
+
+# --- Phase 3: CVE matches -------------------------------------------------------------------
+
+
+class MatchKind(StrEnum):
+    """How strong the version evidence behind a CVE match is (ADR 0006)."""
+
+    EXACT = "exact"  # NVD names this exact version
+    IN_RANGE = "in_range"  # the version is inside NVD's range
+    ALL_VERSIONS = "all_versions"  # NVD lists the product with no version or range
+    UNDETERMINED = "undetermined"  # the versions could not be compared, or an update field
+    VERSION_UNKNOWN = "version_unknown"  # the component has no version (CPE version '*')
+
+
+class CveMatch(_Strict):
+    bom_ref: str
+    component: str
+    version: str | None
+    cve_id: str
+    match_kind: MatchKind
+    criteria: str  # the NVD CPE match that hit
+    version_range: str  # NVD's bounds as text, e.g. ">=2.0 <2.83"
+    platform_assumed: bool  # a "running on" platform node was assumed present
+    cvss_score: float | None
+    severity: str | None
+    cvss_version: str | None
+    published: str | None
+    snapshot_id: str
+
+
+class CvePage(BaseModel):
+    job_id: UUID
+    total: int
+    offset: int
+    limit: int
+    summary: dict[str, Any]
+    items: list[CveMatch]

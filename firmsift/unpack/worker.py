@@ -1,4 +1,4 @@
-"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> store everything.
+"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> match -> store everything.
 
 One job at a time (memory budget, ADR 0001). Every failure ends the job as ``failed`` with
 an ``error_code`` and a message; the loop itself never dies because of a bad image.
@@ -11,10 +11,11 @@ import time
 from typing import Any
 
 from firmsift.config import Settings
-from firmsift.identify.stage import identify
+from firmsift.cve.stage import Matching, match_stage
+from firmsift.identify.stage import Identification, identify
 from firmsift.intake.fetch import fetch_url
 from firmsift.intake.store import IntakeError, store_path
-from firmsift.schemas import Job, JobSource, JobStatus
+from firmsift.schemas import Job, JobFile, JobSource, JobStatus
 from firmsift.store import jobs
 from firmsift.store.db import Conn, connect
 from firmsift.unpack import sandbox
@@ -102,12 +103,10 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
                 f"{len(result.files)} file(s) extracted",
             )
 
-        jobs.set_status(conn, job.id, JobStatus.IDENTIFYING)
-        ident = identify(job, result.files, settings)
-        summary["identify"] = ident.summary
-        if gaps := ident.summary.get("coverage_gaps"):
-            warnings.append(f"identification coverage gaps: {len(gaps)}")
-        jobs.finish_ok(conn, job.id, summary, result.files, ident.components, ident.sbom)
+        ident, matching = _identify_and_match(conn, job, result.files, settings, summary)
+        jobs.finish_ok(
+            conn, job.id, summary, result.files, ident.components, ident.sbom, matching.matches
+        )
         return JobStatus.SUCCEEDED
     except StageError as exc:
         log.info("job %s failed: %s %s", job.id, exc.code, exc.message)
@@ -120,8 +119,25 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
     return JobStatus.FAILED
 
 
+def _identify_and_match(
+    conn: Conn, job: Job, files: list[JobFile], settings: Settings, summary: dict[str, Any]
+) -> tuple[Identification, Matching]:
+    jobs.set_status(conn, job.id, JobStatus.IDENTIFYING)
+    ident = identify(job, files, settings)
+    summary["identify"] = ident.summary
+    if gaps := ident.summary.get("coverage_gaps"):
+        summary["warnings"].append(f"identification coverage gaps: {len(gaps)}")
+
+    jobs.set_status(conn, job.id, JobStatus.MATCHING)
+    matching = match_stage(ident.components, settings)
+    summary["cve"] = matching.summary
+    if matching.snapshot is None:
+        summary["warnings"].append(f"CVE matching skipped: {matching.summary['reason']}")
+    return ident, matching
+
+
 def reidentify(conn: Conn, job: Job, settings: Settings) -> dict[str, Any]:
-    """Re-run only the identify stage on a succeeded job's kept volume.
+    """Re-run the identify stage on a succeeded job's kept volume, then re-match its CVEs.
 
     Raises :class:`StageError` (the stored components and SBOM are then left as they were).
     """
@@ -130,8 +146,32 @@ def reidentify(conn: Conn, job: Job, settings: Settings) -> dict[str, Any]:
     if not sandbox.volume_exists(volume_name(job.id)):
         raise StageError("volume_missing", f"the extracted tree of job {job.id} was removed")
     ident = identify(job, jobs.all_files(conn, job.id), settings)
-    jobs.replace_identification(conn, job.id, ident.components, ident.sbom, ident.summary)
+    matching = match_stage(ident.components, settings)
+    jobs.replace_identification(
+        conn,
+        job.id,
+        ident.components,
+        ident.sbom,
+        ident.summary,
+        matching.matches,
+        matching.summary,
+    )
     return ident.summary
+
+
+def rematch(conn: Conn, job: Job, settings: Settings, snapshot_id: str | None = None) -> Matching:
+    """Re-run only CVE matching for a succeeded job (current or named NVD snapshot).
+
+    Needs no extracted tree: the components are in Postgres.
+    """
+    if job.status is not JobStatus.SUCCEEDED:
+        raise StageError("not_succeeded", f"job {job.id} is {job.status}, not succeeded")
+    components = jobs.list_components(conn, job.id, limit=1_000_000).items
+    matching = match_stage(components, settings, snapshot_id)
+    if matching.snapshot is None:
+        raise StageError("snapshot_missing", matching.summary["reason"])
+    jobs.replace_matches(conn, job.id, matching.matches, matching.summary)
+    return matching
 
 
 def run_once(conn: Conn, settings: Settings) -> JobStatus | None:

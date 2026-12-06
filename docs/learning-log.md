@@ -62,3 +62,24 @@
 3. `libc 1.1.24-2` is an OpenWrt package. What evidence makes FirmSift call it musl and not glibc, and why does that matter for CVEs?
 4. The 24.10.8 `wpad` package carries `CPE-ID: cpe:/a:w1.fi:hostapd`. Why doesn't FirmSift use it for the wpa_supplicant component?
 5. Give two reasons a version found in a firmware image can be wrong or misleading, even when the string is really there.
+
+## Phase 3: CVE matching, the pre-filter baseline (2026-12-06)
+
+**Summary in plain English**
+1. NVD doesn't just list CVEs per product. Each CVE has *configurations*: which product versions are vulnerable, sometimes "only when running on X". Matching means evaluating those rules against the SBOM.
+2. FirmSift keeps a local copy of NVD's yearly feeds, each checked against its published SHA-256, and turns them into a read-only SQLite **snapshot** named by a hash of the feeds. The same snapshot always gives the same answer, which is what "deterministic given the cache" means.
+3. The feeds are big (the 2026 file is 624 MB of JSON), so they are read as a stream, one CVE at a time. The whole sync used 48 MB of memory.
+4. Versions are compared by a small, strict comparator. When two versions don't share a scheme (a date against a release number), it says "can't tell" instead of guessing.
+5. Every match says how strong it is: `exact` or `in_range` (the version was really compared), `all_versions`, `undetermined`, or `version_unknown` (FirmSift doesn't know the component's version, as with LuCI). Only the first two count as "affected".
+6. "Running on hardware X" conditions can't be checked from the SBOM, so FirmSift assumes them and flags the match `platform_assumed`.
+7. On OpenWrt 19.07.10 the baseline is 10,640 component–CVE pairs (5,668 CVEs), of which 10,484 are version-matched. Almost all come from the Linux kernel, which is exactly the noise reachability analysis is meant to cut.
+8. OpenWrt 24.10.8 drops to 1,925 version-matched pairs: newer versions really do fix things, and DNSpooq, BusyBox's awk bugs and Dropbear's scp bug are all gone.
+9. NVD's own online matcher was used as an independent check. It found two real bugs in FirmSift's comparator (old kernel names, a dated json-c tag). After the fixes, the two agree on every one of 12,433 pairs across both images.
+10. Agreement with NVD proves the rules are applied correctly, not that the vulnerable code is in the firmware. About 22% of CVEs aren't analysed by NVD yet and can't be matched at all, and FirmSift reports that count.
+
+**Quiz for Manit**
+1. Why does FirmSift build a snapshot file named by a hash of the feed hashes, instead of just querying the latest NVD data each time?
+2. A CVE's configuration is "hostapd < 2.10 AND running on hardware archer_c7". FirmSift's SBOM has hostapd 2.9 and no hardware. What does it report, and how does it mark the uncertainty?
+3. Why is LuCI's match kind `version_unknown` and not `all_versions`, and why does that difference matter for the baseline count?
+4. The comparator first said `0.12.1 < 0.12-20140410`. Explain why that was wrong, and why "can't tell" is a better answer than either "less" or "greater".
+5. The NVD API and FirmSift agree on all 10,496 pairs for 19.07.10. Name one way the baseline can still be badly wrong.

@@ -1,4 +1,4 @@
-"""FirmSift command line: migrations, the intake API, the worker, SBOM generation."""
+"""FirmSift command line: migrations, the intake API, the worker, SBOMs, NVD sync, CVEs."""
 
 from __future__ import annotations
 
@@ -150,6 +150,98 @@ def _sbom(settings: Settings, image: str, out: Path | None, fresh: bool) -> int:
     return 0
 
 
+def _years(spec: str) -> list[int]:
+    """``2002-2026`` or ``2019,2020``."""
+    if "-" in spec:
+        first, _, last = spec.partition("-")
+        return list(range(int(first), int(last) + 1))
+    return [int(y) for y in spec.split(",") if y.strip()]
+
+
+def _nvd_sync(settings: Settings, years: str | None) -> int:
+    from firmsift.cve.feeds import FeedError, sync  # noqa: PLC0415
+
+    try:
+        info = sync(settings.nvd_dir, years=_years(years) if years else None)
+    except FeedError as exc:
+        print(f"nvd-sync failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"snapshot {info.id} ({info.path}) is current")
+    print("feeds:", ", ".join(f"{f['year']}@{f['last_modified'][:10]}" for f in info.feeds))
+    print("counts:", json.dumps(info.counts))
+    return 0
+
+
+def _find_job(conn: Any, ref: str) -> Any:
+    """A job by id, or the latest succeeded job for an image path / corpus image name."""
+    from firmsift.store import jobs  # noqa: PLC0415
+    from firmsift.streams import sha256_file  # noqa: PLC0415
+
+    try:
+        return jobs.get_job(conn, UUID(ref))
+    except ValueError:
+        pass
+    path = _resolve_image(ref)
+    if path is None:
+        return None
+    return jobs.latest_succeeded(conn, sha256_file(path))
+
+
+def _print_matching(summary: dict[str, Any]) -> None:
+    keys = ("snapshot", "pairs", "cves", "version_matched_pairs", "version_matched_cves")
+    print("summary:", json.dumps({k: summary.get(k) for k in keys}))
+    print("by kind:", json.dumps(summary.get("by_kind")))
+    print("version-matched by severity:", json.dumps(summary.get("version_matched_by_severity")))
+    for name, kinds in summary.get("per_component", {}).items():
+        print(f"  {name:<22} {json.dumps(kinds)}")
+
+
+def _match(settings: Settings, ref: str, snapshot: str | None, out: Path | None) -> int:
+    from firmsift.cve.stage import write_baseline  # noqa: PLC0415
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+    from firmsift.unpack.unblob import StageError  # noqa: PLC0415
+    from firmsift.unpack.worker import rematch  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        job = _find_job(conn, ref)
+        if job is None:
+            print(
+                f"{ref}: no such job, and no succeeded job for that image (make sbom)",
+                file=sys.stderr,
+            )
+            return 1
+        try:
+            matching = rematch(conn, job, settings, snapshot)
+        except StageError as exc:
+            print(f"{exc.code}: {exc.message}", file=sys.stderr)
+            return 1
+        print(f"job {job.id}: matched against NVD snapshot {matching.summary['snapshot']}")
+        _print_matching(matching.summary)
+        if out is not None:
+            meta = write_baseline(
+                out, matching, image_sha256=job.sha256, image_name=job.original_name
+            )
+            print(f"wrote {out} and {meta}")
+    return 0
+
+
+def _cves(settings: Settings, ref: str, snapshot: str | None, out: Path | None) -> int:
+    from firmsift.store.db import connect  # noqa: PLC0415
+
+    if out is None:
+        with connect(settings.database_url) as conn:
+            job = _find_job(conn, ref)
+        if job is None:
+            print(
+                f"{ref}: no such job, and no succeeded job for that image (make sbom)",
+                file=sys.stderr,
+            )
+            return 1
+        out = settings.data_dir / "cves" / f"{job.sha256}.csv"
+    return _match(settings, ref, snapshot, out)
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return per command
     parser = argparse.ArgumentParser(prog="firmsift", description=__doc__)
     parser.add_argument("--version", action="version", version=f"firmsift {__version__}")
@@ -170,6 +262,15 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return pe
         "-o", "--out", type=Path, help="default: $FIRMSIFT_DATA/sboms/<sha256>.cdx.json"
     )
     sbom.add_argument("--fresh", action="store_true", help="unpack again even if a job exists")
+    nvd = sub.add_parser("nvd-sync", help="mirror the NVD CVE feeds and build a snapshot")
+    nvd.add_argument("--years", help="e.g. 2002-2026 or 2019,2020 (default: 2002 to this year)")
+    match = sub.add_parser("match", help="re-match a finished job's components to CVEs")
+    match.add_argument("job", help="job id, image path, or corpus image name")
+    match.add_argument("--snapshot", help="NVD snapshot id (default: the current one)")
+    cves = sub.add_parser("cves", help="match, then write the CVE baseline CSV (+ .meta.json)")
+    cves.add_argument("job", help="job id, image path, or corpus image name")
+    cves.add_argument("--snapshot", help="NVD snapshot id (default: the current one)")
+    cves.add_argument("-o", "--out", type=Path, help="default: $FIRMSIFT_DATA/cves/<sha256>.csv")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -187,6 +288,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return pe
             return _identify(settings, args.job_id)
         case "sbom":
             return _sbom(settings, args.image, args.out, args.fresh)
+        case "nvd-sync":
+            return _nvd_sync(settings, args.years)
+        case "match":
+            return _match(settings, args.job, args.snapshot, None)
+        case "cves":
+            return _cves(settings, args.job, args.snapshot, args.out)
     parser.print_help()
     return 0
 

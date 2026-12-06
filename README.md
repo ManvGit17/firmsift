@@ -2,7 +2,12 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 2 done**: sandboxed unpacking and inventory (Phase 1), plus component identification and a validated CycloneDX 1.6 SBOM with a confidence value for each component. See [PLAN.md](PLAN.md).
+> Status: **Phase 3 done**:
+> - sandboxed unpacking and inventory (Phase 1);
+> - component identification and a validated CycloneDX 1.6 SBOM (Phase 2);
+> - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3).
+>
+> See [PLAN.md](PLAN.md).
 
 ## Where it fits
 
@@ -47,6 +52,25 @@ uv run python eval/sbom_check.py <file.cdx.json>                 # score against
 ```
 
 On the 10 hand-checked components of OpenWrt 19.07.10, `eval/sbom_check.py` scores FirmSift 10/10 and Syft 1/10 ([docs/sbom-handcheck.md](docs/sbom-handcheck.md)). How components, versions and confidence are decided: [ADR 0005](docs/adr/0005-identification-and-sbom.md).
+
+### CVEs of an image (Phase 3)
+
+```sh
+make nvd-sync         # mirror NVD's yearly feeds (SHA-256-checked), build the current SQLite snapshot
+make cves IMAGE=openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
+                      # match, write ~/firmsift-data/cves/<sha256>.csv + .meta.json
+make match JOB=<id>   # re-match a finished job (after a newer sync; SNAPSHOT=<id> to pin one)
+curl '127.0.0.1:8000/jobs/<id>/cves?match_kind=in_range&min_score=7'
+```
+
+The baselines are in [eval/baselines/](eval/baselines/):
+
+| Image | Version-matched pairs | Their unique CVEs |
+|---|---|---|
+| OpenWrt 19.07.10 | 10,484 | 5,586 |
+| OpenWrt 24.10.8 | 1,925 | 1,395 |
+
+NVD snapshot `b369373970a317f5`. NVD's own API agrees on every version-matched pair of both images ([docs/cve-matching.md](docs/cve-matching.md)). Every match says how strong its version evidence is: an unknown version is "needs review", never "affected" ([ADR 0006](docs/adr/0006-cve-matching.md)).
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 

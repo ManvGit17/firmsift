@@ -1,4 +1,4 @@
-"""FastAPI intake: submit an image, track its job, read its inventory, components and SBOM.
+"""FastAPI intake: submit an image, track its job, read its inventory, components, SBOM, CVEs.
 
 This is the API n8n calls (Phase 10). It binds to 127.0.0.1 and has no authentication
 yet (ADR 0004). It never touches image content beyond streaming and hashing it; unpacking
@@ -19,7 +19,16 @@ from firmsift.config import MIB, Settings
 from firmsift.identify.cyclonedx import MEDIA_TYPE
 from firmsift.intake.fetch import validate_url
 from firmsift.intake.store import IntakeError, put_stream
-from firmsift.schemas import ComponentPage, FileKind, FilePage, Job, JobSource, JobStatus
+from firmsift.schemas import (
+    ComponentPage,
+    CvePage,
+    FileKind,
+    FilePage,
+    Job,
+    JobSource,
+    JobStatus,
+    MatchKind,
+)
 from firmsift.store import jobs
 from firmsift.store.db import Conn, connect
 from firmsift.streams import is_sha256
@@ -87,6 +96,7 @@ def create_app(
         response_class=JSONResponse,
         responses={200: {"content": {MEDIA_TYPE: {}}, "description": "CycloneDX 1.6 JSON"}},
     )(get_sbom)
+    app.get("/jobs/{job_id}/cves")(list_cves)
     return app
 
 
@@ -182,3 +192,41 @@ def get_sbom(*, conn: DbConn, job_id: UUID) -> Response:
     if document is None:
         raise HTTPException(409, f"no SBOM: the job is {job.status}")
     return JSONResponse(document, media_type=MEDIA_TYPE)
+
+
+def list_cves(
+    *,
+    conn: DbConn,
+    job_id: UUID,
+    component: Annotated[str | None, Query(description="component name or bom-ref")] = None,
+    match_kind: MatchKind | None = None,
+    min_score: Annotated[float | None, Query(ge=0, le=10)] = None,
+    limit: Annotated[int, Query(ge=1, le=5000)] = 500,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> CvePage:
+    """CVEs matched to the job's components: the pre-filter baseline (ADR 0006).
+
+    ``summary`` says which NVD snapshot was used, or that matching was skipped. Only
+    ``exact`` and ``in_range`` matches are backed by a version comparison; the other kinds
+    need review.
+    """
+    job = jobs.get_job(conn, job_id)
+    if job is None:
+        raise HTTPException(404, "job not found")
+    total, items = jobs.list_cves(
+        conn,
+        job_id,
+        component=component,
+        match_kind=match_kind,
+        min_score=min_score,
+        limit=limit,
+        offset=offset,
+    )
+    return CvePage(
+        job_id=job_id,
+        total=total,
+        offset=offset,
+        limit=limit,
+        summary=dict(job.summary.get("cve", {})),
+        items=items,
+    )

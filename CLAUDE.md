@@ -12,6 +12,11 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make sbom IMAGE=<path|corpus name> [OUT=file] [FRESH=1]`: unpack + identify an image, write its CycloneDX SBOM (needs `make up`)
 - `make identify JOB=<id>`: re-run identification on a finished job's kept volume (e.g. after a `catalog.toml` change)
 - `uv run python eval/sbom_check.py <sbom>`: score an SBOM against the hand-checked truth
+- `make nvd-sync [YEARS=2002-2026]`: mirror + verify NVD's feeds into `~/firmsift-data/nvd`, build the current snapshot
+- `make cves IMAGE=<path|corpus name|job id> [OUT=file] [SNAPSHOT=id]`: CVE baseline CSV + `.meta.json`
+- `make match JOB=<id|image> [SNAPSHOT=id]`: re-match a finished job's components
+- `uv run python eval/nvd_api_crosscheck.py <sbom> <baseline.csv>`: compare with NVD's own matcher (rate-limited)
+- `FIRMSIFT_REQUIRE_NVD=1 uv run pytest -m nvd`: hand-checked CVEs against the real snapshot
 
 ## Rules (PLAN.md section 7)
 

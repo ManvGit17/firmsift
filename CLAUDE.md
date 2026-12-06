@@ -21,6 +21,10 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make analyze JOB=<id|image> [ALL=1]`: binary analysis of a finished job (cached by file SHA-256)
 - `make binary SHA=<sha256> [DOT=1]`: one file's imports, exports, call graph and limits
 - `uv run python eval/binary_measure.py <job> --label NAME`: uncached corpus measurement into `eval/reports/`
+- `make refdata [JOB=<id|image>]`: fetch + hash-check the filter's public reference data into `~/firmsift-data/refdata` (OpenWrt tree, kernel/backports tarballs, vulns.git, fix diffs)
+- `make filter JOB=<id|image> [OUT=file]`: re-run the reachability filter, write the filtered CSV
+- `make explain JOB=<id|image> CVE=<id>`: print one verdict's evidence
+- `uv run python eval/filter_measure.py <job> --label NAME`: filter report + CSV into `eval/reports/`
 - `tests/fixtures/binaries/build.sh`: rebuild the MIPS fixture binaries (downloads zig, SHA-256-checked; compiles in a no-network container)
 
 ## Rules (PLAN.md section 7)

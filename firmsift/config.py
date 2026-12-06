@@ -85,6 +85,9 @@ class Settings:
     # Ghidra's JVM heap; the container gets this plus room for the JVM and native helpers.
     ghidra_heap: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_HEAP", "2560m"))
     ghidra_memory: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_MEMORY", "4g"))
+    # Phase 5 (ADR 0008): the reachability filter, and where its public reference data lives.
+    filter_mode: str = field(default_factory=lambda: _env("FIRMSIFT_FILTER", "on"))
+    refdata: str = field(default_factory=lambda: _env("FIRMSIFT_REFDATA", ""))
     # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
     nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
 
@@ -97,3 +100,8 @@ class Settings:
     def nvd_dir(self) -> Path:
         """NVD feed mirror and its SQLite snapshots (ADR 0006)."""
         return self.data_dir / "nvd"
+
+    @property
+    def refdata_dir(self) -> Path:
+        """Reference data of the reachability filter (ADR 0008)."""
+        return Path(self.refdata) if self.refdata else self.data_dir / "refdata"

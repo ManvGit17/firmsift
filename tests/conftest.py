@@ -79,7 +79,11 @@ def conn(conn_factory: Callable[[], Conn]) -> Iterator[Conn]:
 def settings(tmp_path: Path) -> Settings:
     # Binary analysis is off in the fast settings; the ghidra-marked tests turn it on.
     return replace(
-        Settings(), data_dir=tmp_path / "data", max_image_bytes=64 << 20, analyze_mode="off"
+        Settings(),
+        data_dir=tmp_path / "data",
+        max_image_bytes=64 << 20,
+        analyze_mode="off",
+        filter_mode="off",
     )
 
 

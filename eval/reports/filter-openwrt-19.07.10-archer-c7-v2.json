@@ -1,0 +1,875 @@
+{
+  "image_sha256": "2631b76f02d610607f9f37b4d005640280234c9f9bfea510c214da8d82cb2460",
+  "job": "b26ad698-0512-4293-9cef-dd0c57dfc331",
+  "kernel_validation": {
+    "agreement": 0.9922,
+    "counts": {
+      "built_in": {
+        "not_seen": 18,
+        "seen": 490
+      },
+      "not_built": {
+        "not_seen": 1931,
+        "seen": 1
+      }
+    },
+    "disagreements": [
+      {
+        "exports": [
+          "__cmpxchg_32",
+          "__cmpxchg_64",
+          "__debug_bug_printk"
+        ],
+        "model": "not_built",
+        "path": "arch/frv/kernel/frv_ksyms.c",
+        "reason": "other architecture (arch/frv)"
+      },
+      {
+        "exports": [
+          "__ua_limit"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/kernel/cpu-probe.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "unwind_stack_by_address"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/kernel/process.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "_save_msa"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/kernel/r4k_fpu.S",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "__copy_from_user_eva",
+          "__copy_in_user_eva",
+          "__copy_to_user_eva"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/lib/memcpy.S",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "__bzero_kernel"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/lib/memset.S",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "arch_local_irq_disable"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/lib/mips-atomic.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "cpu_clear_page_function_name",
+          "cpu_copy_page_function_name"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/mm/page-funcs.S",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "generic_mii_ioctl",
+          "mii_check_gmii_support",
+          "mii_check_link"
+        ],
+        "model": "built_in",
+        "path": "drivers/net/mii.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "serial8250_release_dma",
+          "serial8250_request_dma",
+          "serial8250_rx_dma_flush"
+        ],
+        "model": "built_in",
+        "path": "drivers/tty/serial/8250/8250_dma.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "fb_notifier_call_chain",
+          "fb_register_client",
+          "fb_unregister_client"
+        ],
+        "model": "built_in",
+        "path": "drivers/video/fbdev/core/fb_notify.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "kiocb_set_cancel_fn"
+        ],
+        "model": "built_in",
+        "path": "fs/aio.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "rcu_sync_lockdep_assert"
+        ],
+        "model": "built_in",
+        "path": "kernel/rcu/sync.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "sched_smt_present"
+        ],
+        "model": "built_in",
+        "path": "kernel/sched/fair.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "get_cpu_idle_time_us",
+          "get_cpu_iowait_time_us"
+        ],
+        "model": "built_in",
+        "path": "kernel/time/tick-sched.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "_copy_from_user",
+          "_copy_to_user"
+        ],
+        "model": "built_in",
+        "path": "lib/usercopy.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "sock_diag_check_cookie",
+          "sock_diag_destroy",
+          "sock_diag_put_filterinfo"
+        ],
+        "model": "built_in",
+        "path": "net/core/sock_diag.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "rfkill_alloc",
+          "rfkill_blocked",
+          "rfkill_destroy"
+        ],
+        "model": "built_in",
+        "path": "net/rfkill/core.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "validate_xmit_xfrm",
+          "xfrm_dev_offload_ok",
+          "xfrm_dev_state_add"
+        ],
+        "model": "built_in",
+        "path": "net/xfrm/xfrm_device.c",
+        "reason": "built in"
+      }
+    ],
+    "files": 2440,
+    "image_names": 5681,
+    "status": "ok"
+  },
+  "label": "openwrt-19.07.10-archer-c7-v2",
+  "samples": [
+    {
+      "component": "busybox",
+      "confidence": "high",
+      "cve": "CVE-2021-42384",
+      "fix_source": "description",
+      "tier": 4,
+      "verdict": "present",
+      "why": "applet awk is in busybox"
+    },
+    {
+      "component": "busybox",
+      "confidence": "high",
+      "cve": "CVE-2021-42386",
+      "fix_source": "description",
+      "tier": 4,
+      "verdict": "present",
+      "why": "applet awk is in busybox"
+    },
+    {
+      "component": "busybox",
+      "confidence": "high",
+      "cve": "CVE-2021-42385",
+      "fix_source": "description",
+      "tier": 4,
+      "verdict": "present",
+      "why": "applet awk is in busybox"
+    },
+    {
+      "component": "busybox",
+      "confidence": null,
+      "cve": "CVE-2021-42374",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "busybox",
+      "confidence": null,
+      "cve": "CVE-2022-48174",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "busybox",
+      "confidence": null,
+      "cve": "CVE-2025-60876",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "dnsmasq",
+      "confidence": null,
+      "cve": "CVE-2023-50387",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "dnsmasq",
+      "confidence": null,
+      "cve": "CVE-2022-0934",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "dnsmasq",
+      "confidence": null,
+      "cve": "CVE-2020-25686",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "dropbear",
+      "confidence": null,
+      "cve": "CVE-2020-36254",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the changed functions are internal (unnamed in a stripped binary)"
+    },
+    {
+      "component": "dropbear",
+      "confidence": null,
+      "cve": "CVE-2021-36369",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "dropbear",
+      "confidence": null,
+      "cve": "CVE-2023-48795",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "gcc",
+      "confidence": null,
+      "cve": "CVE-2018-12886",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "gcc",
+      "confidence": null,
+      "cve": "CVE-2023-4039",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "gcc",
+      "confidence": null,
+      "cve": "CVE-2021-37322",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "hostapd",
+      "confidence": null,
+      "cve": "CVE-2022-23303",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "hostapd",
+      "confidence": null,
+      "cve": "CVE-2025-24912",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the changed functions are internal (unnamed in a stripped binary)"
+    },
+    {
+      "component": "hostapd",
+      "confidence": null,
+      "cve": "CVE-2026-58374",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the changed functions are internal (unnamed in a stripped binary)"
+    },
+    {
+      "component": "json-c",
+      "confidence": null,
+      "cve": "CVE-2020-12762",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2024-50090",
+      "fix_source": "kernel_files",
+      "tier": 2,
+      "verdict": "absent",
+      "why": "1 file(s): 1 absent; drivers/gpu/drm/xe/xe_bb.c: not in linux-4.14.275, and the kernel CNA lists 4.14.275 as unaffected"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2022-50011",
+      "fix_source": "kernel_files",
+      "tier": 2,
+      "verdict": "absent",
+      "why": "1 file(s): 1 absent; drivers/media/platform/qcom/venus/pm_helpers.c: not in linux-4.14.275, and the kernel CNA lists 4.14.275 as unaffected"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2024-42144",
+      "fix_source": "kernel_files",
+      "tier": 2,
+      "verdict": "absent",
+      "why": "1 file(s): 1 absent; drivers/thermal/mediatek/lvts_thermal.c: not in linux-4.14.275, and the kernel CNA lists 4.14.275 as unaffected"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-53368",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; fs/f2fs/node.c: built only as f2fs.ko, not in the image"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-23281",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; drivers/net/wireless/marvell/libertas/main.c: not selected by the configuration"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2023-52805",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; fs/jfs/jfs_imap.c: built only as jfs.ko, not in the image"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2022-49579",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "2 file(s): 1 built, 1 not_built; drivers/net/ethernet/mellanox/mlxsw/spectrum_router.c: not selected by the configuration"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2022-49598",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "2 file(s): 2 built; net/ipv4/tcp_output.c: built in"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2024-46685",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; drivers/pinctrl/pinctrl-single.c: built in"
+    },
+    {
+      "component": "linux",
+      "confidence": null,
+      "cve": "CVE-2023-28327",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no kernel CNA record naming the files the fix touched"
+    },
+    {
+      "component": "linux",
+      "confidence": null,
+      "cve": "CVE-2024-42236",
+      "fix_source": "kernel_files",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "1 file(s): 1 unknown; drivers/usb/gadget/configfs.c: depends on CONFIG symbols the configuration doesn't set"
+    },
+    {
+      "component": "linux",
+      "confidence": null,
+      "cve": "CVE-2024-56722",
+      "fix_source": "kernel_files",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "5 file(s): 3 not_built, 2 unknown; drivers/infiniband/hw/hns/hns_roce_cq.c: not selected by the configuration"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2024-42236",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; drivers/usb/gadget/configfs.c: not part of backports-4.19.237 (the kernel's own copy is judged under the linux component)"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2024-56722",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "5 file(s): 5 not_built; drivers/infiniband/hw/hns/hns_roce_cq.c: not part of backports-4.19.237 (the kernel's own copy is judged under the linux component)"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-53368",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; fs/f2fs/node.c: not part of backports-4.19.237 (the kernel's own copy is judged under the linux component)"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-23444",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "5 file(s): 2 built, 2 not_built, 1 unknown; drivers/net/wireless/ath/ath9k/channel.c: module ath9k.ko is in the image"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-23279",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; net/mac80211/mesh.c: module mac80211.ko is in the image"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2025-21909",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; net/wireless/nl80211.c: module cfg80211.ko is in the image"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": null,
+      "cve": "CVE-2023-28327",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no kernel CNA record naming the files the fix touched"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": null,
+      "cve": "CVE-2023-5158",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no kernel CNA record naming the files the fix touched"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": null,
+      "cve": "CVE-2021-20268",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no kernel CNA record naming the files the fix touched"
+    },
+    {
+      "component": "lua",
+      "confidence": null,
+      "cve": "CVE-2021-43519",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "lua",
+      "confidence": null,
+      "cve": "CVE-2014-5461",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "musl",
+      "confidence": null,
+      "cve": "CVE-2020-28928",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "musl",
+      "confidence": null,
+      "cve": "CVE-2025-26519",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "bin/uclient-fetch, sbin/fw3, sbin/rpcd import dlsym, which can call any export"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2026-55490",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix is in OpenWrt's ead, not installed in this image"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2025-62525",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix is in OpenWrt's ltq-ptm, not installed in this image"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2022-38333",
+      "fix_source": "fix_diff",
+      "tier": 4,
+      "verdict": "present",
+      "why": "cgi-io is installed"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2026-62948",
+      "fix_source": "fix_diff",
+      "tier": 4,
+      "verdict": "present",
+      "why": "luci, odhcpd is installed"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2026-30874",
+      "fix_source": "fix_diff",
+      "tier": 4,
+      "verdict": "present",
+      "why": "procd is installed"
+    },
+    {
+      "component": "openwrt",
+      "confidence": null,
+      "cve": "CVE-2026-30873",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "openwrt",
+      "confidence": null,
+      "cve": "CVE-2026-30871",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "openwrt",
+      "confidence": null,
+      "cve": "CVE-2026-30872",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "ppp",
+      "confidence": "high",
+      "cve": "CVE-2022-4603",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only pppdump; this image ships pppd, rp-pppoe.so"
+    },
+    {
+      "component": "u-boot",
+      "confidence": "high",
+      "cve": "CVE-2024-57256",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only u-boot.bin; this image ships fw_printenv"
+    },
+    {
+      "component": "u-boot",
+      "confidence": "high",
+      "cve": "CVE-2026-29009",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only u-boot.bin; this image ships fw_printenv"
+    },
+    {
+      "component": "u-boot",
+      "confidence": "high",
+      "cve": "CVE-2024-57257",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only u-boot.bin; this image ships fw_printenv"
+    },
+    {
+      "component": "u-boot",
+      "confidence": null,
+      "cve": "CVE-2019-14204",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "u-boot",
+      "confidence": null,
+      "cve": "CVE-2018-18440",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "u-boot",
+      "confidence": null,
+      "cve": "CVE-2018-1000205",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "wpa_supplicant",
+      "confidence": null,
+      "cve": "CVE-2023-52160",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the changed functions are internal (unnamed in a stripped binary)"
+    },
+    {
+      "component": "wpa_supplicant",
+      "confidence": null,
+      "cve": "CVE-2022-23303",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "wpa_supplicant",
+      "confidence": null,
+      "cve": "CVE-2021-27803",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the changed functions are internal (unnamed in a stripped binary)"
+    }
+  ],
+  "summary": {
+    "components": {
+      "busybox": {
+        "present": 8,
+        "undecided": 8
+      },
+      "dnsmasq": {
+        "undecided": 14
+      },
+      "dropbear": {
+        "undecided": 3
+      },
+      "gcc": {
+        "undecided": 3
+      },
+      "hostapd": {
+        "undecided": 7
+      },
+      "json-c": {
+        "undecided": 1
+      },
+      "linux": {
+        "absent": 306,
+        "not_built": 1802,
+        "present": 358,
+        "undecided": 2543
+      },
+      "linux-backports": {
+        "not_built": 4603,
+        "present": 44,
+        "undecided": 724
+      },
+      "lua": {
+        "undecided": 2
+      },
+      "musl": {
+        "undecided": 2
+      },
+      "openwrt": {
+        "not_built": 2,
+        "present": 6,
+        "undecided": 3
+      },
+      "ppp": {
+        "not_built": 1
+      },
+      "u-boot": {
+        "not_built": 9,
+        "undecided": 29
+      },
+      "wpa_supplicant": {
+        "undecided": 6
+      }
+    },
+    "confidence": {
+      "high": 7139
+    },
+    "downgraded": 6723,
+    "downgraded_share": 0.6413,
+    "elfscan_seconds": 1.64,
+    "filter_version": "2",
+    "fix_source": {
+      "description": 25,
+      "fix_diff": 30,
+      "kernel_files": 8876,
+      "none": 1553
+    },
+    "kept": 3761,
+    "limits": [],
+    "mode": "on",
+    "pairs": 10484,
+    "reference": {
+      "arch": "mips",
+      "backports": "4.19.237",
+      "linux": "4.14.275",
+      "openwrt": "d03dc49943db1d02ff89e056a18eefe5e2d51dec"
+    },
+    "seconds": 5.28,
+    "tiers": {
+      "1": 6417,
+      "2": 306,
+      "4": 416
+    },
+    "userland": {
+      "analyses": 5,
+      "applets": 118,
+      "dlopen_users": 8,
+      "dlsym_users": 8,
+      "elf_files": 76
+    },
+    "verdicts": {
+      "absent": 306,
+      "not_built": 6417,
+      "present": 416,
+      "undecided": 3345
+    }
+  },
+  "unique_cves": {
+    "cves": 5586,
+    "downgraded": 2539,
+    "downgraded_share": 0.4545,
+    "kept": 3047
+  },
+  "version_matched_by_severity": {
+    "CRITICAL": {
+      "downgraded": 144,
+      "kept": 67
+    },
+    "HIGH": {
+      "downgraded": 2161,
+      "kept": 1128
+    },
+    "LOW": {
+      "downgraded": 22,
+      "kept": 72
+    },
+    "MEDIUM": {
+      "downgraded": 4396,
+      "kept": 2494
+    }
+  }
+}

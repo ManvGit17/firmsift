@@ -1,0 +1,671 @@
+{
+  "image_sha256": "6a1d16dd3cb7c6457edf873e39e724e8dd1ba4ca670b843d37b0d42b31902919",
+  "job": "194e9325-4284-40f7-b2f0-755f706fbc30",
+  "kernel_validation": {
+    "agreement": 0.9913,
+    "counts": {
+      "built_in": {
+        "not_seen": 24,
+        "seen": 571
+      },
+      "not_built": {
+        "not_seen": 2178,
+        "seen": 0
+      }
+    },
+    "disagreements": [
+      {
+        "exports": [
+          "unwind_stack_by_address"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/kernel/process.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "arch_local_irq_disable"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/lib/mips-atomic.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "cpu_clear_page_function_name",
+          "cpu_copy_page_function_name"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/mm/page-funcs.S",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "has_transparent_hugepage"
+        ],
+        "model": "built_in",
+        "path": "arch/mips/mm/tlb-r4k.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "blkdev_compat_ptr_ioctl"
+        ],
+        "model": "built_in",
+        "path": "block/ioctl.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "acomp_request_alloc",
+          "acomp_request_free",
+          "crypto_alloc_acomp"
+        ],
+        "model": "built_in",
+        "path": "crypto/acompress.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "akcipher_register_instance",
+          "crypto_akcipher_sync_decrypt",
+          "crypto_akcipher_sync_encrypt"
+        ],
+        "model": "built_in",
+        "path": "crypto/akcipher.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "crypto_alloc_kpp",
+          "crypto_grab_kpp",
+          "crypto_has_kpp"
+        ],
+        "model": "built_in",
+        "path": "crypto/kpp.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "crypto_register_scomp",
+          "crypto_register_scomps",
+          "crypto_unregister_scomp"
+        ],
+        "model": "built_in",
+        "path": "crypto/scompress.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "generic_mii_ioctl",
+          "mii_check_gmii_support",
+          "mii_check_link"
+        ],
+        "model": "built_in",
+        "path": "drivers/net/mii.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "serial8250_release_dma",
+          "serial8250_request_dma",
+          "serial8250_rx_dma_flush"
+        ],
+        "model": "built_in",
+        "path": "drivers/tty/serial/8250/8250_dma.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "fb_notifier_call_chain",
+          "fb_register_client",
+          "fb_unregister_client"
+        ],
+        "model": "built_in",
+        "path": "drivers/video/fbdev/core/fb_notify.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "dereference_function_descriptor"
+        ],
+        "model": "built_in",
+        "path": "kernel/extable.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "ipi_get_hwirq",
+          "ipi_send_mask",
+          "ipi_send_single"
+        ],
+        "model": "built_in",
+        "path": "kernel/irq/ipi.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "irq_inject_interrupt"
+        ],
+        "model": "built_in",
+        "path": "kernel/irq/resend.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "sched_smt_present"
+        ],
+        "model": "built_in",
+        "path": "kernel/sched/fair.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "get_cpu_idle_time_us",
+          "get_cpu_iowait_time_us",
+          "tick_nohz_dep_clear_cpu"
+        ],
+        "model": "built_in",
+        "path": "kernel/time/tick-sched.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "time64_to_tm"
+        ],
+        "model": "built_in",
+        "path": "kernel/time/timeconv.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "ioread64_hi_lo",
+          "ioread64_lo_hi",
+          "ioread64be_hi_lo"
+        ],
+        "model": "built_in",
+        "path": "lib/iomap.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "logic_inb",
+          "logic_inl",
+          "logic_insb"
+        ],
+        "model": "built_in",
+        "path": "lib/logic_pio.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "__mmap_lock_do_trace_acquire_returned",
+          "__mmap_lock_do_trace_released",
+          "__mmap_lock_do_trace_start_locking"
+        ],
+        "model": "built_in",
+        "path": "mm/mmap_lock.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "validate_slab_cache"
+        ],
+        "model": "built_in",
+        "path": "mm/slub.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "rfkill_alloc",
+          "rfkill_blocked",
+          "rfkill_destroy"
+        ],
+        "model": "built_in",
+        "path": "net/rfkill/core.c",
+        "reason": "built in"
+      },
+      {
+        "exports": [
+          "validate_xmit_xfrm",
+          "xfrm_dev_offload_ok",
+          "xfrm_dev_policy_add"
+        ],
+        "model": "built_in",
+        "path": "net/xfrm/xfrm_device.c",
+        "reason": "built in"
+      }
+    ],
+    "files": 2773,
+    "image_names": 7134,
+    "status": "ok"
+  },
+  "label": "openwrt-24.10.8-archer-c7-v2",
+  "samples": [
+    {
+      "component": "busybox",
+      "confidence": null,
+      "cve": "CVE-2023-42365",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "busybox",
+      "confidence": null,
+      "cve": "CVE-2022-48174",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "busybox",
+      "confidence": null,
+      "cve": "CVE-2023-42366",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "gcc",
+      "confidence": null,
+      "cve": "CVE-2023-4039",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2024-50090",
+      "fix_source": "kernel_files",
+      "tier": 2,
+      "verdict": "absent",
+      "why": "1 file(s): 1 absent; drivers/gpu/drm/xe/xe_bb.c: not in linux-6.6.144, and the kernel CNA lists 6.6.144 as unaffected"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-31582",
+      "fix_source": "kernel_files",
+      "tier": 2,
+      "verdict": "absent",
+      "why": "1 file(s): 1 absent; drivers/hwmon/powerz.c: not in linux-6.6.144, and the kernel CNA lists 6.6.144 as unaffected"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2024-44956",
+      "fix_source": "kernel_files",
+      "tier": 2,
+      "verdict": "absent",
+      "why": "1 file(s): 1 absent; drivers/gpu/drm/xe/xe_preempt_fence.c: not in linux-6.6.144, and the kernel CNA lists 6.6.144 as unaffected"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-53368",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; fs/f2fs/node.c: built only as f2fs.ko, not in the image"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-64323",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; fs/udf/super.c: built only as udf.ko, not in the image"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-64436",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; net/key/af_key.c: built only as af_key.ko, not in the image"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-68138",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; net/sched/sch_api.c: built in"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-45932",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "3 file(s): 1 built, 2 unknown; kernel/bpf/syscall.c: built in"
+    },
+    {
+      "component": "linux",
+      "confidence": "high",
+      "cve": "CVE-2026-43036",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; net/core/dev.c: built in"
+    },
+    {
+      "component": "linux",
+      "confidence": null,
+      "cve": "CVE-2026-63879",
+      "fix_source": "kernel_files",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "1 file(s): 1 unknown; drivers/gpu/drm/amd/amdgpu/amdgpu_hmm.c: depends on CONFIG symbols the configuration doesn't set"
+    },
+    {
+      "component": "linux",
+      "confidence": null,
+      "cve": "CVE-2026-23118",
+      "fix_source": "kernel_files",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "7 file(s): 1 absent, 5 not_built, 1 unknown; net/rxrpc/conn_event.c: built only as rxrpc.ko, not in the image"
+    },
+    {
+      "component": "linux",
+      "confidence": null,
+      "cve": "CVE-2026-53399",
+      "fix_source": "kernel_files",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "1 file(s): 1 unknown; fs/nfsd/nfs4layouts.c: depends on CONFIG symbols the configuration doesn't set"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-63879",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; drivers/gpu/drm/amd/amdgpu/amdgpu_hmm.c: not part of backports-6.12.96 (the kernel's own copy is judged under the linux component)"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-53368",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "1 file(s): 1 not_built; fs/f2fs/node.c: not part of backports-6.12.96 (the kernel's own copy is judged under the linux component)"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-23265",
+      "fix_source": "kernel_files",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "4 file(s): 4 not_built; fs/f2fs/data.c: not part of backports-6.12.96 (the kernel's own copy is judged under the linux component)"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-23444",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "5 file(s): 2 built, 2 not_built, 1 unknown; drivers/net/wireless/ath/ath9k/channel.c: module ath9k.ko is in the image"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2026-23152",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; net/mac80211/mlme.c: module mac80211.ko is in the image"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": "high",
+      "cve": "CVE-2025-71227",
+      "fix_source": "kernel_files",
+      "tier": 4,
+      "verdict": "present",
+      "why": "1 file(s): 1 built; net/mac80211/mlme.c: module mac80211.ko is in the image"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": null,
+      "cve": "CVE-2019-3016",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no kernel CNA record naming the files the fix touched"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": null,
+      "cve": "CVE-2019-3819",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no kernel CNA record naming the files the fix touched"
+    },
+    {
+      "component": "linux-backports",
+      "confidence": null,
+      "cve": "CVE-2025-37743",
+      "fix_source": "kernel_files",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "2 file(s): 1 not_built, 1 unknown; drivers/net/wireless/ath/ath12k/dp_mon.c: built only as ath12k.ko, not in the image"
+    },
+    {
+      "component": "mbedtls",
+      "confidence": null,
+      "cve": "CVE-2025-66442",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "musl",
+      "confidence": null,
+      "cve": "CVE-2025-26519",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "sbin/rpcd, usr/sbin/uhttpd import dlsym, which can call any export"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2026-55490",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix is in OpenWrt's ead, not installed in this image"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2026-62948",
+      "fix_source": "fix_diff",
+      "tier": 4,
+      "verdict": "present",
+      "why": "luci, odhcpd is installed"
+    },
+    {
+      "component": "openwrt",
+      "confidence": "high",
+      "cve": "CVE-2026-62947",
+      "fix_source": "fix_diff",
+      "tier": 4,
+      "verdict": "present",
+      "why": "cgi-io is installed"
+    },
+    {
+      "component": "u-boot",
+      "confidence": "high",
+      "cve": "CVE-2024-57256",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only u-boot.bin; this image ships fw_printenv"
+    },
+    {
+      "component": "u-boot",
+      "confidence": "high",
+      "cve": "CVE-2026-29009",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only u-boot.bin; this image ships fw_printenv"
+    },
+    {
+      "component": "u-boot",
+      "confidence": "high",
+      "cve": "CVE-2024-57257",
+      "fix_source": "fix_diff",
+      "tier": 1,
+      "verdict": "not_built",
+      "why": "the fix changes only u-boot.bin; this image ships fw_printenv"
+    },
+    {
+      "component": "u-boot",
+      "confidence": null,
+      "cve": "CVE-2024-57258",
+      "fix_source": "fix_diff",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the changed functions are internal (unnamed in a stripped binary)"
+    },
+    {
+      "component": "u-boot",
+      "confidence": null,
+      "cve": "CVE-2024-42040",
+      "fix_source": "none",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "no fix data: no upstream fix diff and no function named in the description"
+    },
+    {
+      "component": "u-boot",
+      "confidence": null,
+      "cve": "CVE-2026-29008",
+      "fix_source": "description",
+      "tier": null,
+      "verdict": "undecided",
+      "why": "the functions the description names can't be located by name"
+    }
+  ],
+  "summary": {
+    "components": {
+      "busybox": {
+        "undecided": 7
+      },
+      "gcc": {
+        "undecided": 1
+      },
+      "linux": {
+        "absent": 46,
+        "not_built": 449,
+        "present": 120,
+        "undecided": 619
+      },
+      "linux-backports": {
+        "not_built": 647,
+        "present": 8,
+        "undecided": 12
+      },
+      "mbedtls": {
+        "undecided": 1
+      },
+      "musl": {
+        "undecided": 1
+      },
+      "openwrt": {
+        "not_built": 1,
+        "present": 2
+      },
+      "u-boot": {
+        "not_built": 7,
+        "undecided": 4
+      }
+    },
+    "confidence": {
+      "high": 1280
+    },
+    "downgraded": 1150,
+    "downgraded_share": 0.5974,
+    "elfscan_seconds": 2.34,
+    "filter_version": "2",
+    "fix_source": {
+      "description": 4,
+      "fix_diff": 12,
+      "kernel_files": 1867,
+      "none": 42
+    },
+    "kept": 775,
+    "limits": [],
+    "mode": "on",
+    "pairs": 1925,
+    "reference": {
+      "arch": "mips",
+      "backports": "6.12.96",
+      "linux": "6.6.144",
+      "openwrt": "0b795ce79e23b553aa184080c390f9ce92a2b6d4"
+    },
+    "seconds": 5.71,
+    "tiers": {
+      "1": 1104,
+      "2": 46,
+      "4": 130
+    },
+    "userland": {
+      "analyses": 5,
+      "applets": 119,
+      "dlopen_users": 8,
+      "dlsym_users": 2,
+      "elf_files": 88
+    },
+    "verdicts": {
+      "absent": 46,
+      "not_built": 1104,
+      "present": 130,
+      "undecided": 645
+    }
+  },
+  "unique_cves": {
+    "cves": 1395,
+    "downgraded": 633,
+    "downgraded_share": 0.4538,
+    "kept": 762
+  },
+  "version_matched_by_severity": {
+    "CRITICAL": {
+      "downgraded": 71,
+      "kept": 41
+    },
+    "HIGH": {
+      "downgraded": 439,
+      "kept": 278
+    },
+    "LOW": {
+      "downgraded": 5,
+      "kept": 2
+    },
+    "MEDIUM": {
+      "downgraded": 635,
+      "kept": 454
+    }
+  }
+}

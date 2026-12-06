@@ -104,3 +104,24 @@
 3. What does bit 0 of a code pointer mean on MIPS, and what went wrong on the first corpus run because FirmSift ignored it?
 4. The cache key includes the Ghidra image ID and a hash of both Java scripts. What would go wrong if it were only the file's SHA-256?
 5. busybox still has hundreds of "unreachable" functions. Name three different things they could be, and how Phase 5 can tell which.
+
+## Phase 5: the reachability filter (2026-12-06)
+
+**Summary in plain English**
+1. For every CVE that matched a component's version, FirmSift now gives a verdict with evidence: shown not built, unused, absent or unreachable (downgraded), or present, reachable or undecided (kept). It downgrades only when *all* the evidence points one way.
+2. The kernel holds 99% of the matches. The kernel's own security team (its CNA) publishes, for each CVE, which source files the fix touched. FirmSift asks: is each of those files compiled into this image?
+3. The image has no `.config`. So FirmSift rebuilds one from OpenWrt's published config files for that release and board, and reads the kernel's Makefiles to see which option builds which file.
+4. That rebuild was then checked against the image itself. A shipped kernel keeps the names of the symbols it exports, and the model agrees with them for about 99% of files on both images.
+5. Getting there took several fixes, found by that check and by reading the misses. The config files were merged in the wrong order. Kconfig `select` can switch an option on even when it is "not set". A kmod's option is only a possibility, since a kmod isn't built for every board. And OpenWrt's own build options (IPv6, netfilter) override the config files.
+6. For userland, FirmSift only uses names a stripped binary keeps: imports, exports, linked libraries, BusyBox's applet list and installed packages. A fix that changes an internal, unnamed function stays undecided.
+7. Result: about 45% of the version-matched CVEs on each image are downgraded, almost all kernel CVEs for drivers and file systems a router doesn't build.
+8. The hand-check of 26 verdicts found 2 wrong, both BusyBox "absent". unlzma's code is also used by tar, and hush can be built as `sh`. Both would have hidden a real CVE, so the rule was made stricter before the numbers were taken.
+9. A database bug was caught by the end-to-end test. The filter's read opened a transaction, so the job's final save became a savepoint that was never committed. Every job would have lost its results.
+10. The library tiers (unused, unreachable) never fired on these images: 8 programs can load any library with `dlopen`. Whether downgrades are safe in practice, measured as missed real vulnerabilities, is Phase 6.
+
+**Quiz for Manit**
+1. Why does FirmSift count a symbol a kmod sets to `m` as "maybe built", not "built", when the image's `.ko` files are known?
+2. A kernel CVE's fix touched two files: one not built, and one header. What verdict does FirmSift give, and why?
+3. The kernel export check found 18 files "built in, but export not seen". Why is that the harmless direction, and what would the harmful direction look like?
+4. Why can't FirmSift say "unused" for a library nobody links when another program on the image imports `dlopen`?
+5. A CVE matches both `linux` and `linux-backports`. Why can the backports pair be `not_built` while the CVE is still kept, and which count should a report quote?

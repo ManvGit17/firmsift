@@ -12,7 +12,7 @@ ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
 	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
-	build-ghidra analyze binary
+	build-ghidra analyze binary refdata filter explain
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -91,6 +91,17 @@ build-ghidra: ## Build the Ghidra 12.2 headless image (SHA-256-checked download,
 analyze: ## Binary analysis of a finished job: make analyze JOB=<job id|image> [ALL=1]
 	@test -n "$(JOB)" || { echo "usage: make analyze JOB=<job id, image path or corpus name>"; exit 2; }
 	$(ENV) $(UV) run firmsift analyze "$(JOB)" $(if $(ALL),--all)
+
+refdata: ## Fetch the filter's public reference data (OpenWrt tree, kernel sources, vulns.git, fix diffs): make refdata [JOB=<job id|image>]
+	$(ENV) $(UV) run firmsift refdata $(if $(JOB),"$(JOB)")
+
+filter: ## Re-run the reachability filter and write the filtered CSV: make filter JOB=<job id|image> [OUT=file]
+	@test -n "$(JOB)" || { echo "usage: make filter JOB=<job id, image path or corpus name>"; exit 2; }
+	$(ENV) $(UV) run firmsift filter "$(JOB)" $(if $(OUT),--out "$(OUT)")
+
+explain: ## The filter's evidence for one CVE: make explain JOB=<job id|image> CVE=<CVE-id>
+	@test -n "$(JOB)" -a -n "$(CVE)" || { echo "usage: make explain JOB=<job> CVE=<CVE id>"; exit 2; }
+	$(ENV) $(UV) run firmsift explain "$(JOB)" "$(CVE)"
 
 binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }

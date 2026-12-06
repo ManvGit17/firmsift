@@ -19,6 +19,7 @@ class JobStatus(StrEnum):
     IDENTIFYING = "identifying"
     MATCHING = "matching"
     ANALYZING = "analyzing"
+    FILTERING = "filtering"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
 
@@ -221,6 +222,35 @@ class MatchKind(StrEnum):
     VERSION_UNKNOWN = "version_unknown"  # the component has no version (CPE version '*')
 
 
+# --- Phase 5: reachability verdicts (ADR 0008) ---------------------------------------------
+
+VerdictKind = Literal[
+    "not_built", "unused", "absent", "unreachable", "present", "reachable", "undecided"
+]
+Confidence = Literal["high", "medium"]
+FixSource = Literal["kernel_files", "fix_diff", "description", "none"]
+# Verdicts that mean "the vulnerable code is not in the image, or not reachable in it".
+DOWNGRADED: frozenset[str] = frozenset({"not_built", "unused", "absent", "unreachable"})
+
+
+class Verdict(_Strict):
+    """One (component, CVE) pair's filter result; the evidence says why, in data."""
+
+    bom_ref: str
+    component: str
+    cve_id: str
+    verdict: VerdictKind
+    tier: int | None = Field(default=None, ge=1, le=4)
+    confidence: Confidence | None = None
+    fix_source: FixSource
+    evidence: dict[str, Any]
+    filter_version: str
+
+    @property
+    def downgraded(self) -> bool:
+        return self.verdict in DOWNGRADED
+
+
 class CveMatch(_Strict):
     bom_ref: str
     component: str
@@ -235,6 +265,10 @@ class CveMatch(_Strict):
     cvss_version: str | None
     published: str | None
     snapshot_id: str
+    # Phase 5 (ADR 0008): the reachability filter's verdict, when the pair has one.
+    verdict: VerdictKind | None = None
+    tier: int | None = None
+    confidence: Confidence | None = None
 
 
 class CvePage(BaseModel):

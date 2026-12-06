@@ -30,6 +30,7 @@ from firmsift.schemas import (
     JobSource,
     JobStatus,
     MatchKind,
+    VerdictKind,
 )
 from firmsift.store import binaries, jobs
 from firmsift.store.db import Conn, connect
@@ -198,21 +199,27 @@ def get_sbom(*, conn: DbConn, job_id: UUID) -> Response:
     return JSONResponse(document, media_type=MEDIA_TYPE)
 
 
-def list_cves(
+def list_cves(  # noqa: PLR0913 - one keyword per query parameter
     *,
     conn: DbConn,
     job_id: UUID,
     component: Annotated[str | None, Query(description="component name or bom-ref")] = None,
     match_kind: MatchKind | None = None,
     min_score: Annotated[float | None, Query(ge=0, le=10)] = None,
+    verdict: Annotated[VerdictKind | None, Query(description="the filter's verdict")] = None,
+    kept: Annotated[
+        bool | None, Query(description="true: pairs the filter did not downgrade")
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=5000)] = 500,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> CvePage:
-    """CVEs matched to the job's components: the pre-filter baseline (ADR 0006).
+    """CVEs matched to the job's components: the pre-filter baseline (ADR 0006), each with
+    the reachability filter's verdict when it has one (ADR 0008).
 
-    ``summary`` says which NVD snapshot was used, or that matching was skipped. Only
-    ``exact`` and ``in_range`` matches are backed by a version comparison; the other kinds
-    need review.
+    ``summary`` says which NVD snapshot was used, or that matching was skipped, and under
+    ``filter`` what the filter decided. Only ``exact`` and ``in_range`` matches are backed
+    by a version comparison and get a verdict; the other kinds need review. ``kept=true``
+    leaves out the pairs shown not built, unused, absent or unreachable.
     """
     job = jobs.get_job(conn, job_id)
     if job is None:
@@ -223,15 +230,20 @@ def list_cves(
         component=component,
         match_kind=match_kind,
         min_score=min_score,
+        verdict=verdict,
+        kept=kept,
         limit=limit,
         offset=offset,
     )
+    summary = dict(job.summary.get("cve", {}))
+    if "filter" in job.summary:
+        summary["filter"] = job.summary["filter"]
     return CvePage(
         job_id=job_id,
         total=total,
         offset=offset,
         limit=limit,
-        summary=dict(job.summary.get("cve", {})),
+        summary=summary,
         items=items,
     )
 

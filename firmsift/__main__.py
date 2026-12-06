@@ -305,7 +305,110 @@ def _binary(settings: Settings, sha256: str, as_dot: bool) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return per command
+def _refdata(settings: Settings, refs: list[str]) -> int:
+    """Fetch the reference data the filter needs for these jobs (default: every finished job)."""
+    from firmsift.reachability import refdata  # noqa: PLC0415
+    from firmsift.schemas import JobStatus  # noqa: PLC0415
+    from firmsift.store import jobs  # noqa: PLC0415
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+
+    wants = []
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        if refs:
+            found = [_find_job(conn, r) for r in refs]
+            if None in found:
+                print(
+                    "unknown job: "
+                    + ", ".join(r for r, j in zip(refs, found, strict=True) if j is None),
+                    file=sys.stderr,
+                )
+                return 1
+        else:
+            found = [j for j in jobs.list_jobs(conn, limit=1000) if j.status == JobStatus.SUCCEEDED]
+        for job in found:
+            comps = jobs.list_components(conn, job.id, limit=1_000_000).items
+            wants.append(refdata.want_for_job(comps, jobs.all_cves(conn, job.id)))
+    report = refdata.sync(
+        settings.refdata_dir,
+        wants,
+        nvd_feeds=sorted((settings.nvd_dir / "feeds").glob("nvdcve-2.0-*.json.gz")),
+        unblob_image=settings.unblob_image,
+    )
+    for line in report.done:
+        print(line)
+    for line in report.warnings:
+        print(f"warning: {line}", file=sys.stderr)
+    print(f"reference data in {settings.refdata_dir}")
+    return 0
+
+
+def _filter(settings: Settings, ref: str, out: Path | None) -> int:
+    """Re-run the reachability filter and write the filtered CSV (the baseline + verdicts)."""
+    import csv  # noqa: PLC0415
+
+    from firmsift.reachability.stage import FILTERED_FIELDS, filtered_rows  # noqa: PLC0415
+    from firmsift.store import jobs  # noqa: PLC0415
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+    from firmsift.unpack.unblob import StageError  # noqa: PLC0415
+    from firmsift.unpack.worker import refilter  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        job = _find_job(conn, ref)
+        if job is None:
+            print(f"{ref}: no such job, and no succeeded job for that image", file=sys.stderr)
+            return 1
+        try:
+            filtering = refilter(conn, job, settings)
+        except StageError as exc:
+            print(f"filter failed: {exc}", file=sys.stderr)
+            return 1
+        rows = filtered_rows(jobs.all_cves(conn, job.id), filtering.verdicts)
+    out = out or settings.data_dir / "cves" / f"{job.sha256}.filtered.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=FILTERED_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    s = filtering.summary
+    keys = ("pairs", "downgraded", "kept", "downgraded_share", "verdicts", "tiers", "fix_source")
+    print(f"job {job.id}:", json.dumps({k: s.get(k) for k in keys}))
+    for name, counts in s.get("components", {}).items():
+        print(f"  {name:<22} {json.dumps(counts)}")
+    validation = s.get("kernel_validation", {})
+    if validation.get("status") == "ok":
+        print("kernel export check:", json.dumps(validation["counts"]), validation["agreement"])
+    for line in s.get("limits", []):
+        print(f"limit: {line}")
+    print(f"wrote {out}")
+    return 0
+
+
+def _explain(settings: Settings, ref: str, cve: str) -> int:
+    """Print the filter's verdicts and evidence for one CVE of a job."""
+    from firmsift.store import verdicts  # noqa: PLC0415
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        job = _find_job(conn, ref)
+        if job is None:
+            print(f"{ref}: no such job, and no succeeded job for that image", file=sys.stderr)
+            return 1
+        found = verdicts.for_cve(conn, job.id, cve.upper())
+    if not found:
+        print(f"{cve}: no verdict for job {job.id} (not version-matched, or not filtered)")
+        return 1
+    for v in found:
+        tier = f"tier {v.tier}, {v.confidence}" if v.tier else "no tier"
+        print(f"{v.cve_id} {v.component} ({v.bom_ref}): {v.verdict} ({tier})")
+        print(f"fix data: {v.fix_source}")
+        print(json.dumps(v.evidence, indent=2, sort_keys=True))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR0915 - one per command
     parser = argparse.ArgumentParser(prog="firmsift", description=__doc__)
     parser.add_argument("--version", action="version", version=f"firmsift {__version__}")
     sub = parser.add_subparsers(dest="command")
@@ -342,6 +445,16 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return pe
     binary = sub.add_parser("binary", help="show one file's analysis: imports, exports, calls")
     binary.add_argument("sha256")
     binary.add_argument("--dot", action="store_true", help="print the call graph for Graphviz")
+    ref = sub.add_parser("refdata", help="fetch the filter's public reference data")
+    ref.add_argument("jobs", nargs="*", help="job ids, image paths or corpus names (default: all)")
+    filt = sub.add_parser("filter", help="re-run the reachability filter; write the filtered CSV")
+    filt.add_argument("job", help="job id, image path, or corpus image name")
+    filt.add_argument(
+        "-o", "--out", type=Path, help="default: $FIRMSIFT_DATA/cves/<sha256>.filtered.csv"
+    )
+    explain = sub.add_parser("explain", help="show the filter's evidence for one CVE of a job")
+    explain.add_argument("job", help="job id, image path, or corpus image name")
+    explain.add_argument("cve")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -369,6 +482,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return pe
             return _analyze(settings, args.job, "all" if args.all else None)
         case "binary":
             return _binary(settings, args.sha256, args.dot)
+        case "refdata":
+            return _refdata(settings, args.jobs)
+        case "filter":
+            return _filter(settings, args.job, args.out)
+        case "explain":
+            return _explain(settings, args.job, args.cve)
     parser.print_help()
     return 0
 

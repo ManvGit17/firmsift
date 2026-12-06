@@ -1,4 +1,5 @@
-"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> match -> analyze -> store.
+"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> match -> analyze -> filter
+-> store.
 
 One job at a time (memory budget, ADR 0001). Every failure ends the job as ``failed`` with
 an ``error_code`` and a message; the loop itself never dies because of a bad image.
@@ -17,6 +18,7 @@ from firmsift.cve.stage import Matching, match_stage
 from firmsift.identify.stage import Identification, identify
 from firmsift.intake.fetch import fetch_url
 from firmsift.intake.store import IntakeError, store_path
+from firmsift.reachability.stage import Filtering, run_filter
 from firmsift.schemas import Component, CveMatch, Job, JobFile, JobSource, JobStatus
 from firmsift.store import jobs
 from firmsift.store.db import Conn, connect
@@ -109,8 +111,18 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
         summary["analysis"] = _analyze(
             conn, job, result.files, ident.components, matching.matches, settings, summary
         )
+        filtering = _filter(
+            conn, job, result.files, ident.components, matching.matches, settings, summary
+        )
         jobs.finish_ok(
-            conn, job.id, summary, result.files, ident.components, ident.sbom, matching.matches
+            conn,
+            job.id,
+            summary,
+            result.files,
+            ident.components,
+            ident.sbom,
+            matching.matches,
+            filtering.verdicts,
         )
         return JobStatus.SUCCEEDED
     except StageError as exc:
@@ -168,6 +180,47 @@ def _analyze(
     if failed:
         summary["warnings"].append(f"binary analysis incomplete: {failed}")
     return result
+
+
+def _filter(
+    conn: Conn,
+    job: Job,
+    files: list[JobFile],
+    components: list[Component],
+    matches: list[CveMatch],
+    settings: Settings,
+    summary: dict[str, Any],
+) -> Filtering:
+    """The reachability filter (ADR 0008). It never fails the job: problems become warnings."""
+    if settings.filter_mode == "off":
+        summary["filter"] = {"mode": "off"}
+        return Filtering([], summary["filter"])
+    jobs.set_status(conn, job.id, JobStatus.FILTERING)
+    filtering = run_filter(conn, job, files, components, matches, settings)
+    summary["filter"] = filtering.summary
+    if filtering.summary.get("limits"):
+        summary["warnings"].append(f"filter limits: {len(filtering.summary['limits'])}")
+    return filtering
+
+
+def refilter(conn: Conn, job: Job, settings: Settings) -> Filtering:
+    """Re-run the reachability filter on a succeeded job's kept volume; store the verdicts."""
+    from firmsift.store import verdicts  # noqa: PLC0415
+
+    if job.status is not JobStatus.SUCCEEDED:
+        raise StageError("not_succeeded", f"job {job.id} is {job.status}, not succeeded")
+    if not sandbox.volume_exists(volume_name(job.id)):
+        raise StageError("volume_missing", f"the extracted tree of job {job.id} was removed")
+    filtering = run_filter(
+        conn,
+        job,
+        jobs.all_files(conn, job.id),
+        jobs.list_components(conn, job.id, limit=1_000_000).items,
+        jobs.all_cves(conn, job.id),
+        settings,
+    )
+    verdicts.replace(conn, job.id, filtering.verdicts, filtering.summary)
+    return filtering
 
 
 def analyze(conn: Conn, job: Job, settings: Settings, mode: str | None = None) -> dict[str, Any]:

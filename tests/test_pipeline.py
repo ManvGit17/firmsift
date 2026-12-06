@@ -261,6 +261,53 @@ def assert_fixture_cves(client: TestClient, job_id: str, snapshot_id: str) -> li
     return items
 
 
+def test_filter_stage_without_reference_data(
+    client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
+) -> None:
+    """Phase 5: the job passes through `filtering`; with no `make refdata` every
+    version-matched pair stays `undecided` (kept) and the summary says why."""
+    from firmsift.store import verdicts  # noqa: PLC0415
+
+    settings = replace(settings, filter_mode="on")
+    make_snapshot(settings.nvd_dir, {2021: FIXTURE_CVES})
+    job = submit(client, sample_image.name, sample_image.read_bytes())
+    assert worker.run_once(conn, settings) is JobStatus.SUCCEEDED
+    job_id = UUID(job["id"])
+    stored = jobs.get_job(conn, job_id)
+    assert stored is not None
+    summary = stored.summary["filter"]
+    assert summary["mode"] == "on" and summary["pairs"] == 2  # the two in_range pairs
+    assert summary["verdicts"] == {"undecided": 2} and summary["downgraded"] == 0
+    assert any("make refdata" in line for line in summary["limits"])
+    # The sandboxed readers ran on the real tree: linkage of every ELF file, BusyBox's applets.
+    assert summary["userland"]["applets"] == 118 and summary["userland"]["elf_files"] > 50
+
+    page = client.get(f"/jobs/{job['id']}/cves", params={"limit": 5000}).json()
+    assert page["summary"]["filter"]["pairs"] == 2
+    got = {m["cve_id"]: m["verdict"] for m in page["items"]}
+    assert got == {
+        "CVE-2021-42373": "undecided",
+        "CVE-2022-23303": "undecided",
+        "CVE-2019-17367": None,  # version_unknown: not judged
+    }
+
+    def total(**params: Any) -> int:
+        n: int = client.get(f"/jobs/{job['id']}/cves", params=params).json()["total"]
+        return n
+
+    assert total(kept="true") == 3 and total(kept="false") == 0
+    assert total(verdict="undecided") == 2 and total(verdict="not_built") == 0
+    assert client.get(f"/jobs/{job['id']}/cves", params={"verdict": "bogus"}).status_code == 422
+
+    again = worker.refilter(conn, stored, settings)
+    assert [v.cve_id for v in again.verdicts] == ["CVE-2021-42373", "CVE-2022-23303"]
+    (bb,) = verdicts.for_cve(conn, job_id, "CVE-2021-42373")
+    assert bb.component == "busybox" and bb.fix_source in ("none", "description")
+    # Re-matching drops verdicts that belong to the old matches.
+    worker.rematch(conn, stored, settings)
+    assert verdicts.all_for_job(conn, job_id) == []
+
+
 def test_random_junk_fails_cleanly(
     client: TestClient, conn: Conn, settings: Settings, unblob_image: str
 ) -> None:

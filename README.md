@@ -2,11 +2,12 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 4 done**:
+> Status: **Phase 5 done**:
 > - sandboxed unpacking and inventory (Phase 1);
 > - component identification and a validated CycloneDX 1.6 SBOM (Phase 2);
 > - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3);
-> - binary analysis with Ghidra headless: imports, functions, call graphs and reachability for the binaries of CVE-matched components, cached by hash (Phase 4).
+> - binary analysis with Ghidra headless: imports, functions, call graphs and reachability for the binaries of CVE-matched components, cached by hash (Phase 4);
+> - the reachability filter: a verdict with evidence for every version-matched CVE, from the rebuilt kernel configuration, the image's own symbols and BusyBox applets, and the call graphs (Phase 5).
 >
 > See [PLAN.md](PLAN.md).
 
@@ -85,6 +86,27 @@ uv run python eval/binary_measure.py <job> --label NAME   # corpus measurement r
 ```
 
 The worker runs this stage after matching (`FIRMSIFT_ANALYZE=matched`, the default). The results were hand-checked on MIPS binaries compiled here. On the two OpenWrt images, 3.4–3.5 % of call sites stay unresolved, and indirect calls are over-approximated Sysfilter-style. Most OpenWrt userland is MIPS16e, which FirmSift seeds explicitly, and reachability in MIPS16e code is not yet validated against ground truth. Numbers: [docs/binary-analysis.md](docs/binary-analysis.md); decisions: [ADR 0007](docs/adr/0007-binary-analysis.md).
+
+### Filtered CVEs of an image (Phase 5)
+
+```sh
+make refdata          # public reference data: OpenWrt tree at the tag, kernel + backports sources,
+                      # vulns.git, upstream fix diffs (hash-checked) into ~/firmsift-data/refdata
+make filter JOB=<id>  # re-run the filter, write ~/firmsift-data/cves/<sha256>.filtered.csv
+make explain JOB=<id> CVE=CVE-2024-38582   # the evidence behind one verdict
+curl '127.0.0.1:8000/jobs/<id>/cves?kept=true'        # what the analyst still has to look at
+curl '127.0.0.1:8000/jobs/<id>/cves?verdict=not_built'
+uv run python eval/filter_measure.py <job> --label NAME  # corpus measurement report
+```
+
+The worker runs the filter after the binary analysis (`FIRMSIFT_FILTER=on`). A CVE is downgraded only when every file or function its fix touched is shown to be outside this image: not compiled for it, not shipped, or absent. Anything uncertain is kept. Numbers come from `eval/reports/filter-*.json`:
+
+| Image | Version-matched CVEs | Downgraded | Kernel export check |
+|---|---|---|---|
+| OpenWrt 19.07.10 | 5,586 | 2,539 (45.5%) | 99.22% agreement |
+| OpenWrt 24.10.8 | 1,395 | 633 (45.4%) | 99.13% agreement |
+
+Almost all downgrades are kernel CVEs. Config-based kernel filtering is established prior art: FirmSift's twist is rebuilding the config from OpenWrt's published files and checking it against the image's exported symbols. Most userland CVEs stay undecided, because a stripped binary doesn't name the functions their fixes touch. The hand-check found two unsafe BusyBox verdicts, both fixed. No recall is claimed until Phase 6. Details: [docs/reachability.md](docs/reachability.md); decisions: [ADR 0008](docs/adr/0008-reachability-filter.md).
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 

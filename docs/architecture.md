@@ -205,3 +205,40 @@ Job states: `queued → (fetching) → unpacking → walking → identifying →
 A failed or timed-out analysis never fails the job: it is stored with that status and the job summary gets a warning. Reachability over a failed analysis, or a kernel module, is *undecided*: every function counts as reachable.
 
 Decisions and limitations: [ADR 0007](adr/0007-binary-analysis.md). Hand-check and corpus measurements: [binary-analysis.md](binary-analysis.md).
+
+## Phase 5 as built: the reachability filter
+
+```mermaid
+flowchart LR
+  RD[make refdata: OpenWrt tree at the tag,<br/>kernel + backports tarballs, vulns.git,<br/>fix diffs; hash-checked] --> IDX[(~/firmsift-data/refdata:<br/>derived indexes + manifest)]
+  W[worker] -->|after analyzing: status filtering| ST[reachability/stage.py]
+  IDX --> ST
+  ST -->|elfscan.py + strscan.py<br/>in the unblob sandbox| SB[linkage of every ELF,<br/>kernel export names,<br/>BusyBox applets]
+  SB --> ST
+  PG[(Postgres: components,<br/>cve_matches, binary_analyses)] --> ST
+  ST --> K[kernel.py + kbuild.py:<br/>config + Makefiles]
+  ST --> U[userland.py + fixes.py:<br/>parts, linkage, applets,<br/>call graphs]
+  K --> V[(cve_verdicts +<br/>summary.filter)]
+  U --> V
+  V --> API[GET /jobs/id/cves<br/>?kept= ?verdict=]
+  V --> CLI[firmsift filter / explain]
+```
+
+| Piece | Code |
+|---|---|
+| Reference data: fetch, hash-check, index, manifest | `firmsift/reachability/refdata.py` |
+| Kconfig-aware configuration and Kbuild evaluator | `firmsift/reachability/kbuild.py` |
+| Kernel tier, CNA version data, export validation | `firmsift/reachability/kernel.py` |
+| Fix-diff and description parsing, upstream filter | `firmsift/reachability/fixes.py` |
+| Userland tiers | `firmsift/reachability/userland.py` |
+| Sandboxed name reader (kernel exports, applets) | `firmsift/reachability/strscan.py`, `names.py` |
+| The stage, summaries, filtered CSV rows | `firmsift/reachability/stage.py` |
+| Verdict storage | `firmsift/store/verdicts.py`, migration `005_cve_verdicts.sql` |
+| CLI: `firmsift refdata`, `filter <job>`, `explain <job> <cve>` | `firmsift/__main__.py` |
+| Corpus measurement | `eval/filter_measure.py` |
+
+Job states: `queued → (fetching) → unpacking → walking → identifying → matching → analyzing → filtering → succeeded | failed`.
+
+A filter error never fails the job: its pairs become `undecided`, and `summary.filter.limits` says why. Missing reference data is a limit ("run `make refdata`"), never a guess. Re-matching a job deletes its verdicts, because they belong to the old matches.
+
+Decisions: [ADR 0008](adr/0008-reachability-filter.md). Results and hand-check: [reachability.md](reachability.md).

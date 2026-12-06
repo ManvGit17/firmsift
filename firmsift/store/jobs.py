@@ -20,6 +20,7 @@ from firmsift.schemas import (
     JobSource,
     JobStatus,
     MatchKind,
+    Verdict,
 )
 from firmsift.store.db import Conn
 
@@ -124,8 +125,9 @@ def finish_ok(
     components: Sequence[Component] = (),
     sbom: dict[str, Any] | None = None,
     matches: Sequence[CveMatch] = (),
+    verdicts: Sequence[Verdict] = (),
 ) -> None:
-    """Store the inventory, components, SBOM and CVE matches; mark the job succeeded."""
+    """Store the inventory, components, SBOM, CVE matches and verdicts; mark it succeeded."""
     with conn.transaction():
         conn.execute("DELETE FROM job_files WHERE job_id = %s", (job_id,))
         with conn.cursor() as cur:
@@ -152,6 +154,9 @@ def finish_ok(
             )
         _write_identification(conn, job_id, components, sbom)
         _write_matches(conn, job_id, matches)
+        from firmsift.store import verdicts as verdict_store  # noqa: PLC0415 - cycle
+
+        verdict_store.write(conn, job_id, verdicts)
         conn.execute(
             "UPDATE jobs SET status = 'succeeded', summary = %s, finished_at = now() WHERE id = %s",
             (Jsonb(scrub(summary)), job_id),
@@ -196,6 +201,8 @@ def _write_identification(
 
 
 def _write_matches(conn: Conn, job_id: UUID, matches: Sequence[CveMatch]) -> None:
+    # New matches make the old verdicts stale: run the filter again (`firmsift filter`).
+    conn.execute("DELETE FROM cve_verdicts WHERE job_id = %s", (job_id,))
     conn.execute("DELETE FROM cve_matches WHERE job_id = %s", (job_id,))
     with conn.cursor() as cur:
         cur.executemany(
@@ -368,29 +375,46 @@ _CVE_COLUMNS = (
     "bom_ref, component, version, cve_id, match_kind, criteria, version_range,"
     " platform_assumed, cvss_score, severity, cvss_version, published, snapshot_id"
 )
+_CVE_JOINED = (
+    "m.bom_ref, m.component, m.version, m.cve_id, m.match_kind, m.criteria, m.version_range,"
+    " m.platform_assumed, m.cvss_score, m.severity, m.cvss_version, m.published, m.snapshot_id,"
+    " v.verdict, v.tier, v.confidence"
+)
+# Verdicts that keep a pair on the list; a pair without a verdict is kept too.
+_KEPT_SQL = "(v.verdict IS NULL OR v.verdict IN ('present', 'reachable', 'undecided'))"
 
 
-def list_cves(
+def list_cves(  # noqa: PLR0913 - one keyword per API filter
     conn: Conn,
     job_id: UUID,
     *,
     component: str | None = None,
     match_kind: MatchKind | None = None,
     min_score: float | None = None,
+    verdict: str | None = None,
+    kept: bool | None = None,
     limit: int = 500,
     offset: int = 0,
 ) -> tuple[int, list[CveMatch]]:
-    """A page of a job's CVE matches (filtered by component name or bom-ref, kind, score)."""
+    """A page of a job's CVE matches (filtered by component name or bom-ref, kind, score,
+    and the reachability filter's verdict; ``kept`` keeps the pairs it did not downgrade)."""
+    kept_sql = "" if kept is None else (f" AND {_KEPT_SQL}" if kept else f" AND NOT {_KEPT_SQL}")
     where = (
-        " FROM cve_matches WHERE job_id = %s"
-        " AND (%s::text IS NULL OR component = %s OR bom_ref = %s)"
-        " AND (%s::text IS NULL OR match_kind = %s)"
-        " AND (%s::double precision IS NULL OR cvss_score >= %s)"
+        " FROM cve_matches m LEFT JOIN cve_verdicts v"
+        " ON v.job_id = m.job_id AND v.bom_ref = m.bom_ref AND v.cve_id = m.cve_id"
+        " WHERE m.job_id = %s"
+        " AND (%s::text IS NULL OR m.component = %s OR m.bom_ref = %s)"
+        " AND (%s::text IS NULL OR m.match_kind = %s)"
+        " AND (%s::double precision IS NULL OR m.cvss_score >= %s)"
+        " AND (%s::text IS NULL OR v.verdict = %s)" + kept_sql
     )
-    params = (job_id, component, component, component, match_kind, match_kind, min_score, min_score)
+    params = (
+        job_id, component, component, component, match_kind, match_kind, min_score, min_score,
+        verdict, verdict,
+    )  # fmt: skip
     total_row = conn.execute("SELECT count(*) AS n" + where, params).fetchone()
     rows = conn.execute(
-        f"SELECT {_CVE_COLUMNS}{where} ORDER BY bom_ref, cve_id LIMIT %s OFFSET %s",
+        f"SELECT {_CVE_JOINED}{where} ORDER BY m.bom_ref, m.cve_id LIMIT %s OFFSET %s",
         (*params, limit, offset),
     )
     total = 0 if total_row is None else int(total_row["n"])

@@ -16,6 +16,9 @@ UNBLOB_IMAGE = (
     "@sha256:6d80501604a3c7ab1f780e9a3c755419e85ea2d5211777d54f2241e8ed613bb9"
 )
 
+GHIDRA_IMAGE = "firmsift/ghidra:12.2-1"
+ANALYZE_MODES = ("matched", "all", "off")
+
 MIB = 1 << 20
 GIB = 1 << 30
 
@@ -68,6 +71,20 @@ class Settings:
     identify_timeout_s: int = field(
         default_factory=lambda: _env_int("FIRMSIFT_IDENTIFY_TIMEOUT_S", 300)
     )
+    # Phase 4 (ADR 0007). Built locally by `make build-ghidra`; its image ID is part of the
+    # analyser id, so a rebuilt image re-analyses instead of reusing old results.
+    ghidra_image: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_IMAGE", GHIDRA_IMAGE))
+    # matched: ELF files of components with exact/in_range CVEs; all: every ELF file; off.
+    analyze_mode: str = field(default_factory=lambda: _env("FIRMSIFT_ANALYZE", "matched"))
+    analyze_timeout_s: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_ANALYZE_TIMEOUT_S", 3600)
+    )
+    analyze_file_timeout_s: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_ANALYZE_FILE_TIMEOUT_S", 300)
+    )
+    # Ghidra's JVM heap; the container gets this plus room for the JVM and native helpers.
+    ghidra_heap: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_HEAP", "2560m"))
+    ghidra_memory: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_MEMORY", "4g"))
     # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
     nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
 

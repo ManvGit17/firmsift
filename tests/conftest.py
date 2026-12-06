@@ -77,7 +77,10 @@ def conn(conn_factory: Callable[[], Conn]) -> Iterator[Conn]:
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    return replace(Settings(), data_dir=tmp_path / "data", max_image_bytes=64 << 20)
+    # Binary analysis is off in the fast settings; the ghidra-marked tests turn it on.
+    return replace(
+        Settings(), data_dir=tmp_path / "data", max_image_bytes=64 << 20, analyze_mode="off"
+    )
 
 
 @pytest.fixture

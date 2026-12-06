@@ -17,6 +17,11 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make match JOB=<id|image> [SNAPSHOT=id]`: re-match a finished job's components
 - `uv run python eval/nvd_api_crosscheck.py <sbom> <baseline.csv>`: compare with NVD's own matcher (rate-limited)
 - `FIRMSIFT_REQUIRE_NVD=1 uv run pytest -m nvd`: hand-checked CVEs against the real snapshot
+- `make build-ghidra`: build the Ghidra 12.2 headless image (`infra/ghidra/`, SHA-256-checked download)
+- `make analyze JOB=<id|image> [ALL=1]`: binary analysis of a finished job (cached by file SHA-256)
+- `make binary SHA=<sha256> [DOT=1]`: one file's imports, exports, call graph and limits
+- `uv run python eval/binary_measure.py <job> --label NAME`: uncached corpus measurement into `eval/reports/`
+- `tests/fixtures/binaries/build.sh`: rebuild the MIPS fixture binaries (downloads zig, SHA-256-checked; compiles in a no-network container)
 
 ## Rules (PLAN.md section 7)
 

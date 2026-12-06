@@ -50,6 +50,7 @@ class SandboxSpec:
     entrypoint: str | None = None
     mounts: Sequence[Mount] = ()
     labels: Mapping[str, str] = field(default_factory=dict)
+    env: Mapping[str, str] = field(default_factory=dict)
     memory: str = "2g"
     cpus: str = "2"
     pids_limit: int = 256
@@ -93,6 +94,10 @@ def docker_run_argv(spec: SandboxSpec, docker: str = DOCKER) -> list[str]:
     ]
     for key, value in spec.labels.items():
         argv += ["--label", f"{key}={value}"]
+    for key, value in spec.env.items():
+        if not key.isidentifier() or "\n" in value:
+            raise ValueError(f"unsafe environment variable {key!r}")
+        argv += ["-e", f"{key}={value}"]
     for mount in spec.mounts:
         argv += ["--mount", mount.spec()]
     if spec.entrypoint is not None:
@@ -185,3 +190,9 @@ def docker_available() -> bool:
 
 def image_present(image: str) -> bool:
     return _docker("image", "inspect", image).returncode == 0
+
+
+def image_id(image: str) -> str | None:
+    """The local image's ID (``sha256:…``), or None when it isn't present."""
+    result = _docker("image", "inspect", "--format", "{{.Id}}", image)
+    return result.stdout.decode().strip() if result.returncode == 0 else None

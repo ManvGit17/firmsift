@@ -1,0 +1,45 @@
+{
+  "_comment": "Hand-written from src/*.c (see README.md). Addresses are ELF virtual addresses, taken from the unstripped files' symbol tables; the sstripped files have the same code at the same addresses.",
+  "callgraph": {
+    "variants": ["callgraph", "callgraph.sstripped"],
+    "type": "exec",
+    "interpreter": "/lib/ld-musl-mips-sf.so.1",
+    "needed": ["libcg.so", "libc.so"],
+    "rpath": "/usr/lib",
+    "imports": ["__libc_start_main", "_fini", "_init", "cg_entry", "printf", "strcpy"],
+    "exports": [],
+    "functions": {
+      "main": "0x205b8",
+      "a": "0x206b8",
+      "b": "0x206fc",
+      "c": "0x20590",
+      "d": "0x20728",
+      "e": "0x20750"
+    },
+    "calls": [["main", "a"], ["a", "b"]],
+    "import_calls": {"main": ["cg_entry", "printf", "strcpy"]},
+    "indirect_sites": {"main": 1},
+    "address_taken": ["d", "e", "main"],
+    "reachable": ["main", "a", "b", "d", "e"],
+    "unreachable": ["c"]
+  },
+  "libcg": {
+    "variants": ["libcg.so", "libcg.sstripped.so"],
+    "type": "dyn",
+    "soname": "libcg.so",
+    "needed": ["libc.so"],
+    "imports": ["strcpy", "strlen"],
+    "exports": ["cg_entry", "cg_unused_export"],
+    "functions": {
+      "cg_entry": "0x10370",
+      "helper": "0x103fc",
+      "cg_unused_export": "0x1042c"
+    },
+    "calls": [["cg_entry", "helper"]],
+    "import_calls": {"cg_entry": ["strcpy", "strlen"]},
+    "indirect_sites": {},
+    "address_taken": [],
+    "reachable": ["cg_entry", "helper", "cg_unused_export"],
+    "unreachable": []
+  }
+}

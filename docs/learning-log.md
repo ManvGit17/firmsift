@@ -83,3 +83,24 @@
 3. Why is LuCI's match kind `version_unknown` and not `all_versions`, and why does that difference matter for the baseline count?
 4. The comparator first said `0.12.1 < 0.12-20140410`. Explain why that was wrong, and why "can't tell" is a better answer than either "less" or "greater".
 5. The NVD API and FirmSift agree on all 10,496 pairs for 19.07.10. Name one way the baseline can still be badly wrong.
+
+## Phase 4: binary analysis with Ghidra headless (2026-12-06)
+
+**Summary in plain English**
+1. To say whether a vulnerable function is "reachable", FirmSift needs each binary's functions and who calls whom. Ghidra, run headless in the same sandbox as unblob, recovers that from the machine code.
+2. OpenWrt ships its binaries "sstripped": no section headers and no internal function names, only the symbols the dynamic linker needs. So FirmSift reads those itself, with its own small ELF reader, and uses them to cross-check Ghidra's list of imports.
+3. Some code is only ever reached through a pointer: `main` handed to the C library, tables of handlers. Ghidra doesn't find such code on its own in a stripped file, so the reader lists every pointer into code it can see, and a Ghidra pre-script turns each one into a function before analysis starts.
+4. Calls through a pointer can't be resolved statically. FirmSift assumes such a call could go to any function whose address is taken anywhere (Sysfilter's rule). A call into a library counts too, because the library may call back. This over-approximates, which is the safe direction.
+5. The fixtures, two small C programs compiled here for MIPS, have a hand-written truth (who calls whom, what is dead). Ghidra plus FirmSift reproduce it exactly, including on the stripped copies.
+6. The first run on real firmware looked plausible and was badly wrong: almost every function in busybox came out "unreachable". The cause was that most OpenWrt programs are compiled as **MIPS16e**, a compact 16-bit instruction set that Ghidra wasn't told about.
+7. MIPS16e code is marked by bit 0 of a pointer to it. Teaching the reader to keep odd pointers and the pre-script to switch Ghidra into MIPS16e mode fixed most of it: busybox went to about two-thirds of its functions reachable.
+8. Only 3.4–3.5 % of call sites stay unresolved, because Ghidra resolves MIPS's GOT calls. The import cross-check agrees on 18 of 19 files.
+9. Results are stored per file hash and analyser version, so the same `libc.so` is analysed once, and changing the analyser re-analyses instead of reusing stale results.
+10. In MIPS16e code, "unreachable" is still unverified. Phase 5 measures it against OpenWrt's real fix history before trusting it to drop a CVE.
+
+**Quiz for Manit**
+1. Why does FirmSift compare Ghidra's import list with its own ELF reader's, and why only the function imports?
+2. A function's address is stored in a table, and the table is used by a `jalr` FirmSift can't resolve. Explain why that function ends up "reachable", and why that's the safe choice.
+3. What does bit 0 of a code pointer mean on MIPS, and what went wrong on the first corpus run because FirmSift ignored it?
+4. The cache key includes the Ghidra image ID and a hash of both Java scripts. What would go wrong if it were only the file's SHA-256?
+5. busybox still has hundreds of "unreachable" functions. Name three different things they could be, and how Phase 5 can tell which.

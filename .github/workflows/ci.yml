@@ -11,7 +11,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:17.12-alpine3.24
@@ -39,4 +39,6 @@ jobs:
         run: make pull-unblob
       - name: Fetch the SHA-256-verified corpus images (OpenWrt 19.07.10 and 24.10.8, public releases)
         run: make fetch-corpus
+      - name: Build the Ghidra 12.2 image (SHA-256-checked download; the ghidra tests need it)
+        run: make build-ghidra
       - run: make check

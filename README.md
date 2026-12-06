@@ -2,10 +2,11 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 3 done**:
+> Status: **Phase 4 done**:
 > - sandboxed unpacking and inventory (Phase 1);
 > - component identification and a validated CycloneDX 1.6 SBOM (Phase 2);
-> - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3).
+> - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3);
+> - binary analysis with Ghidra headless: imports, functions, call graphs and reachability for the binaries of CVE-matched components, cached by hash (Phase 4).
 >
 > See [PLAN.md](PLAN.md).
 
@@ -71,6 +72,19 @@ The baselines are in [eval/baselines/](eval/baselines/):
 | OpenWrt 24.10.8 | 1,925 | 1,395 |
 
 NVD snapshot `b369373970a317f5`. NVD's own API agrees on every version-matched pair of both images ([docs/cve-matching.md](docs/cve-matching.md)). Every match says how strong its version evidence is: an unknown version is "needs review", never "affected" ([ADR 0006](docs/adr/0006-cve-matching.md)).
+
+### Binaries of an image (Phase 4)
+
+```sh
+make build-ghidra     # the Ghidra 12.2 image (JDK 25, checksum-pinned download), ~1 GB
+make analyze JOB=<id>         # analyse a finished job's CVE-matched ELF files (ALL=1: every ELF)
+make binary SHA=<sha256>      # imports, exports, call graph of one analysed file (DOT=1: Graphviz)
+curl 127.0.0.1:8000/jobs/<id>/binaries
+curl 127.0.0.1:8000/binaries/<sha256>
+uv run python eval/binary_measure.py <job> --label NAME   # corpus measurement report
+```
+
+The worker runs this stage after matching (`FIRMSIFT_ANALYZE=matched`, the default). The results were hand-checked on MIPS binaries compiled here. On the two OpenWrt images, 3.4–3.5 % of call sites stay unresolved, and indirect calls are over-approximated Sysfilter-style. Most OpenWrt userland is MIPS16e, which FirmSift seeds explicitly, and reachability in MIPS16e code is not yet validated against ground truth. Numbers: [docs/binary-analysis.md](docs/binary-analysis.md); decisions: [ADR 0007](docs/adr/0007-binary-analysis.md).
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 

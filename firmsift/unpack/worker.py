@@ -1,4 +1,4 @@
-"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> match -> store everything.
+"""The job worker: claim -> (fetch) -> unpack -> walk -> identify -> match -> analyze -> store.
 
 One job at a time (memory budget, ADR 0001). Every failure ends the job as ``failed`` with
 an ``error_code`` and a message; the loop itself never dies because of a bad image.
@@ -10,12 +10,14 @@ import logging
 import time
 from typing import Any
 
+from firmsift.binary.ghidra import AnalysisError
+from firmsift.binary.stage import analyze_job
 from firmsift.config import Settings
 from firmsift.cve.stage import Matching, match_stage
 from firmsift.identify.stage import Identification, identify
 from firmsift.intake.fetch import fetch_url
 from firmsift.intake.store import IntakeError, store_path
-from firmsift.schemas import Job, JobFile, JobSource, JobStatus
+from firmsift.schemas import Component, CveMatch, Job, JobFile, JobSource, JobStatus
 from firmsift.store import jobs
 from firmsift.store.db import Conn, connect
 from firmsift.unpack import sandbox
@@ -104,6 +106,9 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
             )
 
         ident, matching = _identify_and_match(conn, job, result.files, settings, summary)
+        summary["analysis"] = _analyze(
+            conn, job, result.files, ident.components, matching.matches, settings, summary
+        )
         jobs.finish_ok(
             conn, job.id, summary, result.files, ident.components, ident.sbom, matching.matches
         )
@@ -134,6 +139,54 @@ def _identify_and_match(
     if matching.snapshot is None:
         summary["warnings"].append(f"CVE matching skipped: {matching.summary['reason']}")
     return ident, matching
+
+
+def _analyze(
+    conn: Conn,
+    job: Job,
+    files: list[JobFile],
+    components: list[Component],
+    matches: list[CveMatch],
+    settings: Settings,
+    summary: dict[str, Any],
+) -> dict[str, Any]:
+    """Binary analysis (ADR 0007). It never fails the job: problems become warnings."""
+    if settings.analyze_mode == "off":
+        return {"mode": "off"}
+    jobs.set_status(conn, job.id, JobStatus.ANALYZING)
+    try:
+        result = analyze_job(conn, job, files, components, matches, settings)
+    except (StageError, AnalysisError) as exc:
+        summary["warnings"].append(f"binary analysis skipped: {exc}")
+        return {"mode": settings.analyze_mode, "error": str(exc)}
+    except Exception as exc:
+        log.exception("job %s: binary analysis failed", job.id)
+        conn.rollback()
+        summary["warnings"].append(f"binary analysis failed: {type(exc).__name__}: {exc}")
+        return {"mode": settings.analyze_mode, "error": f"{type(exc).__name__}: {exc}"}
+    failed = {k: v for k, v in result.get("analysed", {}).items() if k != "ok"}
+    if failed:
+        summary["warnings"].append(f"binary analysis incomplete: {failed}")
+    return result
+
+
+def analyze(conn: Conn, job: Job, settings: Settings, mode: str | None = None) -> dict[str, Any]:
+    """Run (or complete from cache) the binary analysis of a succeeded job's kept volume."""
+    if job.status is not JobStatus.SUCCEEDED:
+        raise StageError("not_succeeded", f"job {job.id} is {job.status}, not succeeded")
+    if not sandbox.volume_exists(volume_name(job.id)):
+        raise StageError("volume_missing", f"the extracted tree of job {job.id} was removed")
+    result = analyze_job(
+        conn,
+        job,
+        jobs.all_files(conn, job.id),
+        jobs.list_components(conn, job.id, limit=1_000_000).items,
+        jobs.all_cves(conn, job.id),
+        settings,
+        mode,
+    )
+    jobs.set_analysis_summary(conn, job.id, result)
+    return result
 
 
 def reidentify(conn: Conn, job: Job, settings: Settings) -> dict[str, Any]:

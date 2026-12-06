@@ -6,11 +6,13 @@ UV ?= uv
 COMPOSE ?= docker compose
 SAMPLE ?= openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
 UNBLOB_IMAGE ?= ghcr.io/onekey-sec/unblob:26.11.26@sha256:6d80501604a3c7ab1f780e9a3c755419e85ea2d5211777d54f2241e8ed613bb9
+GHIDRA_IMAGE ?= firmsift/ghidra:12.2-1
 # Load .env (git-ignored) into the environment of a recipe line, when it exists.
 ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
-	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves
+	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
+	build-ghidra analyze binary
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -33,7 +35,7 @@ test: ## pytest, including Postgres/Docker tests (they skip if those are missing
 	$(ENV) $(UV) run pytest
 
 test-unit: ## pytest without Postgres or Docker
-	$(UV) run pytest -m "not db and not docker"
+	$(UV) run pytest -m "not db and not docker and not ghidra"
 
 check: lint typecheck test ## Everything CI runs
 
@@ -82,3 +84,14 @@ match: ## Re-match a finished job's components to CVEs: make match JOB=<job id|i
 cves: ## CVE baseline CSV of an image: make cves IMAGE=<path|corpus name|job id> [OUT=file] [SNAPSHOT=id]
 	@test -n "$(IMAGE)" || { echo "usage: make cves IMAGE=<path, corpus image name or job id>"; exit 2; }
 	$(ENV) $(UV) run firmsift cves "$(IMAGE)" $(if $(OUT),--out "$(OUT)") $(if $(SNAPSHOT),--snapshot "$(SNAPSHOT)")
+
+build-ghidra: ## Build the Ghidra 12.2 headless image (SHA-256-checked download, ~1 GB)
+	docker build -t $(GHIDRA_IMAGE) infra/ghidra
+
+analyze: ## Binary analysis of a finished job: make analyze JOB=<job id|image> [ALL=1]
+	@test -n "$(JOB)" || { echo "usage: make analyze JOB=<job id, image path or corpus name>"; exit 2; }
+	$(ENV) $(UV) run firmsift analyze "$(JOB)" $(if $(ALL),--all)
+
+binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
+	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }
+	$(ENV) $(UV) run firmsift binary "$(SHA)" $(if $(DOT),--dot)

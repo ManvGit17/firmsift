@@ -1,1 +1,1 @@
-"""Ghidra headless analysis: symbols, imports, address-taken functions, call graphs (Phase 4)."""
+"""Binary analysis: ELF facts, Ghidra functions and call graphs, reachability (Phase 4)."""

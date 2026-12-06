@@ -20,6 +20,8 @@ from firmsift.identify.cyclonedx import MEDIA_TYPE
 from firmsift.intake.fetch import validate_url
 from firmsift.intake.store import IntakeError, put_stream
 from firmsift.schemas import (
+    BinaryAnalysis,
+    BinaryPage,
     ComponentPage,
     CvePage,
     FileKind,
@@ -29,7 +31,7 @@ from firmsift.schemas import (
     JobStatus,
     MatchKind,
 )
-from firmsift.store import jobs
+from firmsift.store import binaries, jobs
 from firmsift.store.db import Conn, connect
 from firmsift.streams import is_sha256
 
@@ -97,6 +99,8 @@ def create_app(
         responses={200: {"content": {MEDIA_TYPE: {}}, "description": "CycloneDX 1.6 JSON"}},
     )(get_sbom)
     app.get("/jobs/{job_id}/cves")(list_cves)
+    app.get("/jobs/{job_id}/binaries")(list_binaries)
+    app.get("/binaries/{sha256}")(get_binary)
     return app
 
 
@@ -230,3 +234,31 @@ def list_cves(
         summary=dict(job.summary.get("cve", {})),
         items=items,
     )
+
+
+def list_binaries(*, conn: DbConn, job_id: UUID) -> BinaryPage:
+    """The job's ELF files that have a binary analysis (ADR 0007), cached ones included.
+
+    ``summary`` says which files the analysis stage selected and how it went. Full results
+    are at ``/binaries/{sha256}``.
+    """
+    job = jobs.get_job(conn, job_id)
+    if job is None:
+        raise HTTPException(404, "job not found")
+    items = binaries.for_job(conn, job_id)
+    return BinaryPage(
+        job_id=job_id,
+        total=len(items),
+        summary=dict(job.summary.get("analysis", {})),
+        items=items,
+    )
+
+
+def get_binary(*, conn: DbConn, sha256: str) -> BinaryAnalysis:
+    """One file's newest analysis: ELF facts, imports, exports, functions, call edges, limits."""
+    if not is_sha256(sha256):
+        raise HTTPException(422, "not a SHA-256")
+    analysis = binaries.latest(conn, sha256.lower())
+    if analysis is None:
+        raise HTTPException(404, "no analysis for this file")
+    return analysis

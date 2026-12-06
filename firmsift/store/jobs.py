@@ -29,6 +29,7 @@ ACTIVE = (
     JobStatus.WALKING,
     JobStatus.IDENTIFYING,
     JobStatus.MATCHING,
+    JobStatus.ANALYZING,
 )
 
 
@@ -403,3 +404,11 @@ def all_cves(conn: Conn, job_id: UUID) -> list[CveMatch]:
         (job_id,),
     )
     return [CveMatch.model_validate(r) for r in rows]
+
+
+def set_analysis_summary(conn: Conn, job_id: UUID, analysis: dict[str, Any]) -> None:
+    conn.execute(
+        "UPDATE jobs SET summary = jsonb_set(summary, '{analysis}', %s) WHERE id = %s",
+        (Jsonb(scrub(analysis)), job_id),
+    )
+    conn.commit()

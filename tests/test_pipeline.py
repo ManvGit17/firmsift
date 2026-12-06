@@ -11,6 +11,7 @@ import csv
 import json
 import os
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -286,3 +287,43 @@ def test_truncated_image_fails_cleanly(
     done = client.get(f"/jobs/{job['id']}").json()
     assert done["error_code"] == "no_rootfs"
     assert done["summary"]["unblob"]["problem_counts"]  # unblob's warning is kept as evidence
+
+
+@pytest.mark.ghidra
+def test_analysis_stage_on_sample(
+    client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
+) -> None:
+    """Phase 4: with FIRMSIFT_ANALYZE=matched the job passes through `analyzing`, analyses the
+    ELF files of components with version-matched CVEs, and a re-run comes from the cache."""
+    from firmsift.unpack.sandbox import image_present  # noqa: PLC0415
+
+    if not image_present(settings.ghidra_image):
+        pytest.fail(f"{settings.ghidra_image} is missing; run `make build-ghidra`")
+    conn.execute("DELETE FROM binary_analyses")
+    conn.commit()
+    settings = replace(settings, analyze_mode="matched")
+    make_snapshot(settings.nvd_dir, {2021: FIXTURE_CVES})
+    job = submit(client, sample_image.name, sample_image.read_bytes())
+    assert worker.run_once(conn, settings) is JobStatus.SUCCEEDED
+    stored = jobs.get_job(conn, UUID(job["id"]))
+    assert stored is not None
+    summary = stored.summary["analysis"]
+    # busybox and hostapd have in_range CVEs in the fixture snapshot (luci's is
+    # version_unknown, so not selected): busybox, and hostapd's wpad binary.
+    assert summary["mode"] == "matched" and summary["cached"] == 0
+    assert summary["analysed"] == {"ok": summary["selected"]}, summary
+    assert not [w for w in stored.summary["warnings"] if "binary analysis" in w]
+
+    page = client.get(f"/jobs/{job['id']}/binaries").json()
+    by_path = {i["rootfs_path"]: i for i in page["items"]}
+    assert by_path["bin/busybox"]["components"] == ["busybox"]
+    assert set(by_path) == {"bin/busybox", "usr/sbin/wpad"}
+    assert by_path["usr/sbin/wpad"]["components"] == ["hostapd", "wpa_supplicant"]  # one binary
+    busybox = client.get(f"/binaries/{by_path['bin/busybox']['sha256']}").json()
+    assert busybox["elf"]["needed"] == ["libgcc_s.so.1", "libc.so"]
+    assert busybox["stats"]["functions"] > 1000
+    assert len(busybox["imports"]) == 320  # = DT_MIPS_PLTGOT relocations, checked by hand
+
+    again = worker.analyze(conn, stored, settings)
+    assert again["cached"] == again["selected"] == summary["selected"]
+    assert "analysed" not in again

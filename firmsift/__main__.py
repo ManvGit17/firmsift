@@ -242,6 +242,69 @@ def _cves(settings: Settings, ref: str, snapshot: str | None, out: Path | None) 
     return _match(settings, ref, snapshot, out)
 
 
+def _analyze(settings: Settings, ref: str, mode: str | None) -> int:
+    from firmsift.binary.ghidra import AnalysisError  # noqa: PLC0415
+    from firmsift.store import binaries  # noqa: PLC0415
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+    from firmsift.unpack.unblob import StageError  # noqa: PLC0415
+    from firmsift.unpack.worker import analyze  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        job = _find_job(conn, ref)
+        if job is None:
+            print(f"{ref}: no such job, and no succeeded job for that image", file=sys.stderr)
+            return 1
+        try:
+            summary = analyze(conn, job, settings, mode)
+        except (StageError, AnalysisError) as exc:
+            print(f"analysis failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"job {job.id}:", json.dumps(summary, sort_keys=True))
+        for b in binaries.for_job(conn, job.id):
+            s = b.stats
+            print(
+                f"  {b.status:<8} {b.rootfs_path or b.path:<40} {','.join(b.components):<16}"
+                f" functions {s.get('functions', 0):>5}  edges {s.get('edges', 0):>5}"
+                f"  indirect {s.get('indirect_sites', 0):>4}  taken {s.get('address_taken', 0):>4}"
+            )
+    return 0
+
+
+def _binary(settings: Settings, sha256: str, as_dot: bool) -> int:
+    from firmsift.binary.callgraph import dot, reachable  # noqa: PLC0415
+    from firmsift.store import binaries  # noqa: PLC0415
+    from firmsift.store.db import connect  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        a = binaries.latest(conn, sha256.lower())
+    if a is None:
+        print(f"{sha256}: no analysis (run `firmsift analyze <job>`)", file=sys.stderr)
+        return 1
+    if as_dot:
+        sys.stdout.write(dot(a))
+        return 0
+    reach = reachable(a)
+    name = {f.address: f.name or f.address for f in a.functions}
+    print(f"{a.sha256} {a.kind} {a.status} analyzer {a.analyzer}")
+    if a.elf:
+        print("elf:", json.dumps(a.elf.model_dump(), sort_keys=True))
+    print("stats:", json.dumps(a.stats, sort_keys=True))
+    print(f"imports ({len(a.imports)}):", " ".join(a.imports))
+    print(f"exports ({len(a.exports)}):", " ".join(a.exports))
+    for line in a.limits:
+        print("limit:", line)
+    status = "decided" if reach.decided else "undecided: every function counts as reachable"
+    print(
+        f"reachability ({status}): {len(reach.reachable)} reachable,"
+        f" {len(reach.unreachable)} unreachable, {len(reach.via_indirect)} only via indirect calls"
+    )
+    print("call edges:")
+    for e in a.edges:
+        print(f"  {name.get(e.caller, e.caller)} -> {name.get(e.callee, e.callee)} ({e.kind})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return per command
     parser = argparse.ArgumentParser(prog="firmsift", description=__doc__)
     parser.add_argument("--version", action="version", version=f"firmsift {__version__}")
@@ -271,6 +334,14 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return pe
     cves.add_argument("job", help="job id, image path, or corpus image name")
     cves.add_argument("--snapshot", help="NVD snapshot id (default: the current one)")
     cves.add_argument("-o", "--out", type=Path, help="default: $FIRMSIFT_DATA/cves/<sha256>.csv")
+    analyze = sub.add_parser("analyze", help="binary analysis of a finished job (Ghidra, cached)")
+    analyze.add_argument("job", help="job id, image path, or corpus image name")
+    analyze.add_argument(
+        "--all", action="store_true", help="every ELF file, not only CVE-matched components'"
+    )
+    binary = sub.add_parser("binary", help="show one file's analysis: imports, exports, calls")
+    binary.add_argument("sha256")
+    binary.add_argument("--dot", action="store_true", help="print the call graph for Graphviz")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -294,6 +365,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911 - one return pe
             return _match(settings, args.job, args.snapshot, None)
         case "cves":
             return _cves(settings, args.job, args.snapshot, args.out)
+        case "analyze":
+            return _analyze(settings, args.job, "all" if args.all else None)
+        case "binary":
+            return _binary(settings, args.sha256, args.dot)
     parser.print_help()
     return 0
 

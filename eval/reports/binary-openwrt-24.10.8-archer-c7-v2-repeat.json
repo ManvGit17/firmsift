@@ -1,0 +1,1341 @@
+{
+  "analyzers": {
+    "kernel_module": "elfscan-0713a3a90239dee1",
+    "userland": "ghidra-12.2-0a44b7d068e7bc61"
+  },
+  "container_memory_limit": "4g",
+  "files": [
+    {
+      "address_taken": 357,
+      "call_sites": 8873,
+      "call_sites_direct": 8448,
+      "call_sites_got_resolved": 364,
+      "call_sites_unresolved": 61,
+      "components": [
+        "busybox"
+      ],
+      "edges": 6082,
+      "exports": 11,
+      "functions": 1848,
+      "imports": 331,
+      "imports_match_ghidra": true,
+      "kind": "binary",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "61 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 357 address-taken function(s)",
+        "MIPS16e file: 340 of 1848 function(s) decoded as MIPS32; outside the start code these are usually misdecoded bytes. Unreachable verdicts in MIPS16e code are not yet checked against ground truth (Phase 5)",
+        "56 code pointer(s) from the ELF reader did not become functions in Ghidra"
+      ],
+      "mips16_file": true,
+      "mips16_functions": 1508,
+      "named": 10,
+      "path": "2628312-6963080.squashfs_v4_le_extract/bin/busybox",
+      "reachable": 1193,
+      "reachable_only_via_indirect": 1187,
+      "resolved_share": 0.9931,
+      "roots": 5,
+      "seconds_share": 14.37,
+      "seeds": 413,
+      "seeds_without_function": 56,
+      "sha256": "71fcd3da72101d97dd7e53cc3273fde517cd4f7345d920c4fa55e7d395cba226",
+      "status": "ok",
+      "thunks": 663,
+      "unreachable": 655
+    },
+    {
+      "address_taken": 927,
+      "call_sites": 8409,
+      "call_sites_direct": 3420,
+      "call_sites_got_resolved": 4786,
+      "call_sites_unresolved": 203,
+      "components": [
+        "musl"
+      ],
+      "edges": 4133,
+      "exports": 1715,
+      "functions": 1971,
+      "imports": 0,
+      "imports_match_ghidra": true,
+      "kind": "library",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "203 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 927 address-taken function(s)",
+        "5 code pointer(s) from the ELF reader did not become functions in Ghidra"
+      ],
+      "mips16_file": false,
+      "mips16_functions": 0,
+      "named": 1552,
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/libc.so",
+      "reachable": 1962,
+      "reachable_only_via_indirect": 91,
+      "resolved_share": 0.9759,
+      "roots": 1551,
+      "seconds_share": 14.37,
+      "seeds": 1809,
+      "seeds_without_function": 5,
+      "sha256": "ccea0934903e4ce221ae25dcc0f7341a353c4bb93313ea8cf1601fd8396dec95",
+      "status": "ok",
+      "thunks": 17,
+      "unreachable": 9
+    },
+    {
+      "address_taken": 21,
+      "call_sites": 646,
+      "call_sites_direct": 192,
+      "call_sites_got_resolved": 425,
+      "call_sites_unresolved": 29,
+      "components": [
+        "gcc"
+      ],
+      "edges": 275,
+      "exports": 184,
+      "functions": 249,
+      "imports": 18,
+      "imports_match_ghidra": true,
+      "kind": "library",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "29 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 21 address-taken function(s)",
+        "1 code pointer(s) from the ELF reader did not become functions in Ghidra"
+      ],
+      "mips16_file": false,
+      "mips16_functions": 0,
+      "named": 164,
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/libgcc_s.so.1",
+      "reachable": 215,
+      "reachable_only_via_indirect": 4,
+      "resolved_share": 0.9551,
+      "roots": 164,
+      "seconds_share": 14.37,
+      "seeds": 166,
+      "seeds_without_function": 1,
+      "sha256": "fa6fd1fe3eae35f19eb32b15036cd5397221c60e9247f361637eac9724a6bbb5",
+      "status": "ok",
+      "thunks": 36,
+      "unreachable": 34
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 19,
+      "imports": 16,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ath.ko",
+      "sha256": "5f90b70734a3f970572328f3e8fb1064505d45973e1d37686e370715fd9e9743",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 101,
+      "imports": 301,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ath9k.ko",
+      "sha256": "121c1f0d53ad874ae8136b6b8482821784ccea340637ffd713b8ac846554a53a",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 24,
+      "imports": 28,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ath9k_common.ko",
+      "sha256": "ac5cd89661b14f85211e14682b547a6aec21631ef91780f128f4416113a75553",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 153,
+      "imports": 26,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ath9k_hw.ko",
+      "sha256": "ae6b99e917f8826c6b0751d021535c47fa260ed43c55b901ab5b3b83a1aa517d",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 321,
+      "imports": 159,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/cfg80211.ko",
+      "sha256": "9616ecaf2ebe09f1445049fd58cf025c4452ac128f86204290ac0d4b665a76d7",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 18,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/cmac.ko",
+      "sha256": "ff626bfb4834b1be711d48eba4f4f8dea7a0cd5a1da8d114f2bcc09224937ebf",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 4,
+      "imports": 4,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/compat.ko",
+      "sha256": "400c5167affcef06f9b8d5d8ad20efb2c2390e7c50c42aa84a120811b7489752",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 0,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/crc-ccitt.ko",
+      "sha256": "485996aac53a0b6ace936ac828c2909e8295faedabcdccc915d055e74cbdc1fb",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 3,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/crc32c_generic.ko",
+      "sha256": "92da15d563c8d29cc29021a848de7eb68d0b7ef4b3c966f7fb15174377522dfb",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 16,
+      "imports": 23,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/crypto_acompress.ko",
+      "sha256": "650ff7204333ac66de817ec8b55c8634bb71c56138776d6cf0abb55c7b0d0e2f",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 26,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/drbg.ko",
+      "sha256": "cf0cb191e8a35cd5466750973e9490a397f9c7185a48f8fa058455897091972b",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 19,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ehci-fsl.ko",
+      "sha256": "0e08c5fb421178729f6dbb7d3b60504185e560d5a9599c17ce98bcbdec2c947b",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 7,
+      "imports": 56,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ehci-hcd.ko",
+      "sha256": "c4973d60a2e211de6da7d9e461ad697bfccbf0b1e4bfaeaf5952a0821dd5b8d7",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 41,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ehci-platform.ko",
+      "sha256": "002a3652ea2e72479097f6430b943b56f99536731c29557ebf83f342a51a691e",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 22,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/fsl-mph-dr-of.ko",
+      "sha256": "fb6f437b87177491aef729398041e671dc73435265dbd3c3b0bf60df2e8d2625",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 3,
+      "imports": 17,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/geniv.ko",
+      "sha256": "2080c7b245f1ef239cdff9cbb7c42a43d572edefb883c63760bce7aded998a82",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 22,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/hmac.ko",
+      "sha256": "3cc95ad225da382db4cf577df7445af0bf9ff7df2cf10aacc87cf158ee56df51",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 13,
+      "imports": 44,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/hwmon.ko",
+      "sha256": "177478cdbc7ed09c6a62e3b0ab3a10043deb5a1b2aabb285132136f9536f7540",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 13,
+      "imports": 23,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/jitterentropy_rng.ko",
+      "sha256": "6efcf8bc64129daea9a5979702938af0d4f7dcd9b2b364b774b3f5c7d41f2990",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 25,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ledtrig-usbport.ko",
+      "sha256": "999f0ad673647e47f8cf97b542abd534f36dc99d88ef37acbc443cdb30c6747c",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 3,
+      "imports": 5,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/libcrc32c.ko",
+      "sha256": "8fbb3ef8437a5b527f92b01139f0e8d679ee2fcc25dbe47affd3e183806084f8",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 8,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/lzo-rle.ko",
+      "sha256": "b4e04400a954e121f0226d32ed688c3c1c5e11cf789abba1420b08ebc321c608",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 8,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/lzo.ko",
+      "sha256": "8e081627624dc03e2255649737009ae43ba0f542f8a4d9e53077f4c1fe35169e",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 4,
+      "imports": 1,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/lzo_compress.ko",
+      "sha256": "027d60fef4bc22e96618cbe0ea2210cf5f52dde1b5415d09ae67e775991d79d3",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 1,
+      "imports": 1,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/lzo_decompress.ko",
+      "sha256": "9b0bd6aef14f2ee6d8093e57ea4a2619e423d0713fbfbdfac46ffa803060626d",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux-backports"
+      ],
+      "exports": 1,
+      "functions": 667,
+      "imports": 346,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/mac80211.ko",
+      "sha256": "e2740caf011d496350f1b04de3464e16a939dbcb020895bb294efda5851b19db",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 143,
+      "imports": 129,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_conntrack.ko",
+      "sha256": "0318d4866b4b358c7727089c9e5607d25f6e46d0a0e88d43e6194a8b7f51ec1a",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 4,
+      "imports": 9,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_defrag_ipv4.ko",
+      "sha256": "78c19cbbf37174fa44ff2846c6df2c8b5f3cd685f5ca174453582c50002d8093",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 7,
+      "imports": 46,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_defrag_ipv6.ko",
+      "sha256": "8ac9a6adac30b9372ba4974631f23ed4edd9f5c458155029650c2b23898074f7",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 30,
+      "imports": 69,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_flow_table.ko",
+      "sha256": "2c9f353171299dca581a354982f1d965d407454ff2d174950f155299362e0e97",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 10,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_flow_table_inet.ko",
+      "sha256": "f67564b780965c536e1b7a1cc65a04d4115ce80c9fc17e8d53fe047df25adfcd",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 20,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_log_syslog.ko",
+      "sha256": "23d471ff15dc71eeda270973934ddd93ca8626433033e0289ee65a3671a1d368",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 30,
+      "imports": 85,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_nat.ko",
+      "sha256": "1ed163193be959990bfd8be3c5365faf4e7380a7ae5e5fac15074db94d0e8607",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 7,
+      "imports": 21,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_reject_ipv4.ko",
+      "sha256": "d0f57e6dca09a135dae4e6e1ed76c826d61b70a811ed573518f3805410511b64",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 7,
+      "imports": 27,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_reject_ipv6.ko",
+      "sha256": "c2bcefcfbf44d1bc9cb0cb56d5f4c58fc2149e40ee200924f4714c835031cbe1",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 117,
+      "imports": 152,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nf_tables.ko",
+      "sha256": "5ca06891aa4d3a2deaecde2693ce07ce42d036bd8a0e15bd0e2818584e0e4973",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 11,
+      "imports": 34,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nfnetlink.ko",
+      "sha256": "7e60c02f0ddc79d6d01a29abb24c2d9b5ddc29783138a2cea784f4d7b6f0a50f",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 10,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_chain_nat.ko",
+      "sha256": "3b9b74a64bb55ea1ea032a28518f24593dd98bf8f8998990941a26a9fe7b90c2",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 56,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_ct.ko",
+      "sha256": "6f0a3bd7b61f4543f679434ceb3019cc863f867b8ba6bdc1ee7aff898188a52c",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 5,
+      "imports": 7,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_fib.ko",
+      "sha256": "b85296514e8447cce25330f6aabd6f2e030a274763cf5f3360c4d9ab261dd611",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 11,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_fib_inet.ko",
+      "sha256": "7f20a7e058d1dcc63c413e96ae769b0a99befe92715e1ad73153089f34ff908d",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 4,
+      "imports": 15,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_fib_ipv4.ko",
+      "sha256": "a3335ea897fce5aac8efb23aa958cf76126c08b334d5d75fc2f83c3717681830",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 4,
+      "imports": 19,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_fib_ipv6.ko",
+      "sha256": "4ff0cf340e5dd7d45283c5294bf02f4d84ec81b180981b7e023d74ad5324eff0",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 26,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_flow_offload.ko",
+      "sha256": "37e17a503a065077e43ddc8e71aa50183725abe65b7bd27474635a0559b29911",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 11,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_hash.ko",
+      "sha256": "6da8507762d9e4238f01cced2b9d2c5dc08524ff01e0446226d9e0efde35fbb7",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 13,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_limit.ko",
+      "sha256": "15c6520c10966e0fc51010398291c871cc88d2beb2f3321abab6c8d5ca666960",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 11,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_log.ko",
+      "sha256": "b7cbdd1fdeb012b99194d5469dc42fdf5af633e5810631bfe4bce4e0d7ea5cb8",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 16,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_masq.ko",
+      "sha256": "d6d253a93cfc9a4819f91bc8f6d5525f4bccdae7fa0ed760ec9e5ced39b3c5c8",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 12,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_nat.ko",
+      "sha256": "10661392ce3d4d428a9384566dd3e844f04bddd3701278fe849db3c950114d9e",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 10,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_numgen.ko",
+      "sha256": "ac108b628e2642885492f28e8e9855d68a14cd8a7486fe1d7c729c607ba8b840",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 15,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_quota.ko",
+      "sha256": "e28771f539aa36afa41edd3b6866fd389aa6d638b39efc8231cfb749dbf0c458",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 14,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_redir.ko",
+      "sha256": "9dacce2dd99eeb9048271dd187412f44cb1fce1cc68e8f1070e5500bb74f03fc",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 5,
+      "imports": 3,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_reject.ko",
+      "sha256": "225e391ffd66f319d65e6b935565c59b52b10da5b731ecc9dbd28a51414e62aa",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 12,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_reject_inet.ko",
+      "sha256": "1a38d05e3809f30467000df8cbe1f0e69ec68727a61c1c3213980b06a4a157ec",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 8,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_reject_ipv4.ko",
+      "sha256": "10b3d5b3dc984cec443c21ef5082667bf03143f701f974f059715cb62eedf30b",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 8,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nft_reject_ipv6.ko",
+      "sha256": "c65b1918a41d4f6bee3fda47d57cde943e5d1c39d1267502252c6eccef48fb72",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 9,
+      "imports": 4,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/nls_base.ko",
+      "sha256": "13323dd6ab62e21ee1e233e0a1d1140670a19373c158e4091e726586394eb17a",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 18,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/phy-ar7100-usb.ko",
+      "sha256": "9bea86217c579ef7ea4d6c0b98e65c36108eb94c2fa66350f51670da86ce39cd",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 15,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/phy-ar7200-usb.ko",
+      "sha256": "872ae17341635634434e5a16208a45073fe6bebada1aadb044d9666ec71edf69",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 42,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ppp_async.ko",
+      "sha256": "e0a857b69c6430256024a754d40facd3635d50a0a4ddb36c4843c2477e132e07",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 13,
+      "imports": 104,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/ppp_generic.ko",
+      "sha256": "3ddf056f242e000fa69b1a7c4d525de4f42981c02f101276d0d4b83c2b3b19a0",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 58,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/pppoe.ko",
+      "sha256": "0f849bc83926cc15dbdb7f5745ce621e3028564f77dfaee1dd00a1705f8e020b",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 6,
+      "imports": 9,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/pppox.ko",
+      "sha256": "56e7904337efbf5cbdd14280ea0ad02514d8f6af9c64228892addd634c7bd3f8",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 9,
+      "imports": 16,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/rng.ko",
+      "sha256": "1540290f40a3b0143dc4d19eda376aa0824dcdb343ed848f58f2d4bacd09bc63",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 2,
+      "imports": 16,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/seqiv.ko",
+      "sha256": "92c7c60a08522b22234ae6b951c7d3123253d0c82cf841731e8ee64bb249652d",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 5,
+      "imports": 5,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/sha3_generic.ko",
+      "sha256": "dd26a00f31a655444767c1b23d96ee424a93505a1e9d74192c7b7cf2b315ae7f",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 4,
+      "imports": 5,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/sha512_generic.ko",
+      "sha256": "a46b0e982459da9a09d3522a9189d7629c00b86bdf7dc8921634e66939bba012",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 6,
+      "imports": 10,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/slhc.ko",
+      "sha256": "e7db5d11e231f1becad9b64cee8c2f6f3c96212d45fde350e3e16bc5ff5ef056",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 15,
+      "imports": 12,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/usb-common.ko",
+      "sha256": "d2824cd3b06b38538443c5d14ed4f55723ea96687a9428b61b7f368006d68e63",
+      "status": "ok"
+    },
+    {
+      "components": [
+        "linux"
+      ],
+      "exports": 1,
+      "functions": 220,
+      "imports": 230,
+      "kind": "kernel_module",
+      "limits": [
+        "kernel module: symbols only, no call graph; function addresses are offsets within their section"
+      ],
+      "path": "2628312-6963080.squashfs_v4_le_extract/lib/modules/6.6.144/usbcore.ko",
+      "sha256": "7fd55973241f541b0d1eb3af81d11d879523e03ad3ba3aec94e32eca98118ed5",
+      "status": "ok"
+    },
+    {
+      "address_taken": 1190,
+      "call_sites": 4550,
+      "call_sites_direct": 2954,
+      "call_sites_got_resolved": 1345,
+      "call_sites_unresolved": 251,
+      "components": [
+        "mbedtls"
+      ],
+      "edges": 2968,
+      "exports": 801,
+      "functions": 1530,
+      "imports": 38,
+      "imports_match_ghidra": true,
+      "kind": "library",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "251 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 1190 address-taken function(s)",
+        "11 code pointer(s) from the ELF reader did not become functions in Ghidra"
+      ],
+      "mips16_file": false,
+      "mips16_functions": 0,
+      "named": 782,
+      "path": "2628312-6963080.squashfs_v4_le_extract/usr/lib/libmbedcrypto.so.3.6.6",
+      "reachable": 1463,
+      "reachable_only_via_indirect": 571,
+      "resolved_share": 0.9448,
+      "roots": 782,
+      "seconds_share": 14.37,
+      "seeds": 1362,
+      "seeds_without_function": 11,
+      "sha256": "53382cbe6985c382f8e15e585c91ba560c20639aea5eb56f1a9af968991a2030",
+      "status": "ok",
+      "thunks": 71,
+      "unreachable": 67
+    },
+    {
+      "address_taken": 218,
+      "call_sites": 1544,
+      "call_sites_direct": 638,
+      "call_sites_got_resolved": 665,
+      "call_sites_unresolved": 241,
+      "components": [
+        "mbedtls"
+      ],
+      "edges": 939,
+      "exports": 275,
+      "functions": 557,
+      "imports": 113,
+      "imports_match_ghidra": true,
+      "kind": "library",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "241 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 218 address-taken function(s)",
+        "3 code pointer(s) from the ELF reader did not become functions in Ghidra"
+      ],
+      "mips16_file": false,
+      "mips16_functions": 0,
+      "named": 275,
+      "path": "2628312-6963080.squashfs_v4_le_extract/usr/lib/libmbedtls.so.3.6.6",
+      "reachable": 352,
+      "reachable_only_via_indirect": 44,
+      "resolved_share": 0.8439,
+      "roots": 275,
+      "seconds_share": 14.37,
+      "seeds": 318,
+      "seeds_without_function": 3,
+      "sha256": "024880a7f6214f59515db1b8108edcb268cc7f71466fe1db86baf40ce628c047",
+      "status": "ok",
+      "thunks": 206,
+      "unreachable": 205
+    },
+    {
+      "address_taken": 135,
+      "call_sites": 724,
+      "call_sites_direct": 149,
+      "call_sites_got_resolved": 488,
+      "call_sites_unresolved": 87,
+      "components": [
+        "mbedtls"
+      ],
+      "edges": 387,
+      "exports": 106,
+      "functions": 337,
+      "imports": 83,
+      "imports_match_ghidra": true,
+      "kind": "library",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "87 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 135 address-taken function(s)",
+        "14 code pointer(s) from the ELF reader did not become functions in Ghidra"
+      ],
+      "mips16_file": false,
+      "mips16_functions": 0,
+      "named": 104,
+      "path": "2628312-6963080.squashfs_v4_le_extract/usr/lib/libmbedx509.so.3.6.6",
+      "reachable": 184,
+      "reachable_only_via_indirect": 70,
+      "resolved_share": 0.8798,
+      "roots": 104,
+      "seconds_share": 14.37,
+      "seeds": 186,
+      "seeds_without_function": 14,
+      "sha256": "d90bcab94a9ab1020960f5e3d73bdded414498ef13496c52f20b1a0d88662a9f",
+      "status": "ok",
+      "thunks": 155,
+      "unreachable": 153
+    },
+    {
+      "address_taken": 13,
+      "call_sites": 377,
+      "call_sites_direct": 316,
+      "call_sites_got_resolved": 58,
+      "call_sites_unresolved": 3,
+      "components": [
+        "u-boot"
+      ],
+      "edges": 256,
+      "exports": 9,
+      "functions": 163,
+      "imports": 60,
+      "imports_match_ghidra": true,
+      "kind": "binary",
+      "limits": [
+        "no section headers: dynamic symbols only",
+        "3 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 13 address-taken function(s)",
+        "MIPS16e file: 77 of 163 function(s) decoded as MIPS32; outside the start code these are usually misdecoded bytes. Unreachable verdicts in MIPS16e code are not yet checked against ground truth (Phase 5)"
+      ],
+      "mips16_file": true,
+      "mips16_functions": 86,
+      "named": 6,
+      "path": "2628312-6963080.squashfs_v4_le_extract/usr/sbin/fw_printenv",
+      "reachable": 45,
+      "reachable_only_via_indirect": 39,
+      "resolved_share": 0.992,
+      "roots": 5,
+      "seconds_share": 14.37,
+      "seeds": 13,
+      "seeds_without_function": 0,
+      "sha256": "31a73fab53ce719c0b115f3a5b5404d5289cea85ae9af19a33ddef51dce2e476",
+      "status": "ok",
+      "thunks": 118,
+      "unreachable": 118
+    }
+  ],
+  "ghidra_heap": "2560m",
+  "ghidra_image": "firmsift/ghidra:12.2-1",
+  "image_sha256": "6a1d16dd3cb7c6457edf873e39e724e8dd1ba4ca670b843d37b0d42b31902919",
+  "job": "194e9325-4284-40f7-b2f0-755f706fbc30",
+  "label": "openwrt-24.10.8-archer-c7-v2-repeat",
+  "mode": "matched",
+  "run": {
+    "elfscan_seconds": 0.68,
+    "ghidra_exit": "ok",
+    "ghidra_peak_memory_bytes": 1240133632,
+    "ghidra_rejected_lines": 0,
+    "ghidra_seconds": 100.62,
+    "seconds": 101.78
+  },
+  "totals": {
+    "call_sites": 25123,
+    "call_sites_unresolved": 875,
+    "files": 77,
+    "functions": 6655,
+    "imports_match_ghidra": 7,
+    "kernel_modules": 70,
+    "named": 2893,
+    "resolved_share": 0.9652,
+    "seeds_without_function": 90,
+    "status": {
+      "ok": 77
+    },
+    "userland": 7
+  }
+}

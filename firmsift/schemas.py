@@ -1,5 +1,5 @@
 """Pydantic models shared across stages: jobs, the file inventory, walker and scanner output,
-identified components, CVE matches."""
+identified components, CVE matches, binary analyses."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ class JobStatus(StrEnum):
     WALKING = "walking"
     IDENTIFYING = "identifying"
     MATCHING = "matching"
+    ANALYZING = "analyzing"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
 
@@ -243,3 +244,89 @@ class CvePage(BaseModel):
     limit: int
     summary: dict[str, Any]
     items: list[CveMatch]
+
+
+# --- Phase 4: binary analysis (ADR 0007) --------------------------------------------------
+# Addresses are hex strings ("0x4038ac") in the ELF file's own virtual addresses, whatever
+# base Ghidra loaded the image at, so results don't depend on the analyser's choices.
+
+
+class AnalysisStatus(StrEnum):
+    OK = "ok"
+    TIMEOUT = "timeout"  # the whole Ghidra run hit FIRMSIFT_ANALYZE_TIMEOUT_S before this file
+    FAILED = "failed"  # the analyser crashed or printed nothing usable for this file
+    NOT_ELF = "not_elf"  # FirmSift's ELF reader could not parse the file
+
+
+class ElfFacts(_Strict):
+    type: str  # exec, dyn or rel
+    machine: str
+    bits: int
+    endian: Literal["little", "big"]
+    entry: str
+    interpreter: str | None
+    linkage: Literal["dynamic", "static"] | None
+    needed: list[str]
+    soname: str | None
+    rpath: str | None
+    load_base: str | None
+    section_headers: bool
+    mips16: bool = False  # EF_MIPS_ARCH_ASE_M16: the file has MIPS16e code
+    modinfo: dict[str, str] | None  # kernel modules: name, vermagic, depends, license
+
+
+class BinaryFunction(_Strict):
+    address: str
+    name: str | None  # None when nothing names it (sstripped internal code)
+    name_source: Literal["export", "symbol", "thunk", "analysis", "none"]
+    size: int = Field(ge=0)
+    thunk_of: str | None  # "import:<name>" or the address of the thunked function
+    roots: list[Literal["entry", "init", "export"]]  # why the loader/program can start here
+    address_taken: bool  # code or data (not linkage) holds its address
+    indirect_sites: list[str]  # call instructions whose target is unknown
+    mips16: bool = False  # decoded as MIPS16e code (bit 0 of a pointer to it is set)
+
+
+class CallEdge(_Strict):
+    caller: str
+    callee: str  # a function address, or "import:<name>"
+    kind: Literal["call", "computed", "tail"]
+
+
+class BinaryAnalysis(_Strict):
+    """Everything Phase 5 needs to ask "is this function present and reachable?"."""
+
+    schema_version: Literal[1]
+    sha256: str
+    analyzer: str  # id of the analyser version (scripts, Ghidra image, options)
+    status: AnalysisStatus
+    kind: Literal["userland", "kernel_module"]
+    elf: ElfFacts | None
+    imports: list[str]  # undefined dynamic (or, for modules, .symtab) symbols
+    exports: list[str]  # defined global functions and objects others can link to
+    functions: list[BinaryFunction]
+    edges: list[CallEdge]
+    stats: dict[str, int]
+    limits: list[str]  # what could not be determined, in words
+    seconds: float | None  # for a Ghidra batch: the batch time divided by its files
+
+
+class BinarySummary(BaseModel):
+    """One analysed ELF file of a job, for ``GET /jobs/{id}/binaries``."""
+
+    path: str
+    rootfs_path: str | None
+    kind: FileKind
+    sha256: str
+    components: list[str]
+    analyzer: str
+    status: AnalysisStatus
+    stats: dict[str, int]
+    limits: list[str]
+
+
+class BinaryPage(BaseModel):
+    job_id: UUID
+    total: int
+    summary: dict[str, Any]
+    items: list[BinarySummary]

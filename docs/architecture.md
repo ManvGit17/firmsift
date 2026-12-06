@@ -171,3 +171,37 @@ Job states: `queued → (fetching) → unpacking → walking → identifying →
 With no snapshot, matching is skipped (`summary.cve.status = "skipped"` plus a warning) and the job still succeeds. New `error_code` values: `match_error` (the snapshot file is unreadable) and `snapshot_missing` (a named snapshot doesn't exist, or `firmsift match` was run with none).
 
 Decisions, results and limitations: [ADR 0006](adr/0006-cve-matching.md). Hand-check and oracle: [cve-matching.md](cve-matching.md).
+
+## Phase 4 as built: binary analysis (functions, call graphs, reachability)
+
+```mermaid
+flowchart LR
+  W[worker] -->|after matching: status analyzing| SEL[stage.py: ELF files of components<br/>with exact/in_range CVEs, by SHA-256]
+  SEL -->|cache hit| PG[(Postgres: binary_analyses<br/>sha256 + analyzer id)]
+  SEL -->|miss| ES[elfscan.py in the unblob sandbox:<br/>dynamic segment, GOT, code pointers]
+  ES -->|seeds.json| GH[firmsift/ghidra:12.2 sandbox:<br/>FirmSiftSeed pre-script, auto-analysis,<br/>FirmSiftExport post-script]
+  GH -->|FIRMSIFT-JSON lines, Pydantic| AN[analysis.py: combine, rebase,<br/>address-taken, roots, limits]
+  ES --> AN
+  AN --> PG
+  PG --> API[GET /jobs/id/binaries<br/>GET /binaries/sha256]
+  PG --> CG[callgraph.py: reachability,<br/>Sysfilter over-approximation]
+```
+
+| Piece | Code |
+|---|---|
+| ELF reader (sandbox side, standard library only) | `firmsift/binary/elfscan.py` |
+| Ghidra scripts: seeding before analysis, JSON export | `firmsift/binary/scripts/FirmSiftSeed.java`, `FirmSiftExport.java` |
+| Ghidra image (JDK 25, checksum-pinned Ghidra 12.2) | `infra/ghidra/Dockerfile` |
+| Sandbox specs, output parsing and validation | `firmsift/binary/ghidra.py`, `firmsift/binary/raw.py` |
+| Combining both views into one `BinaryAnalysis` | `firmsift/binary/analysis.py` |
+| Reachability and Graphviz output | `firmsift/binary/callgraph.py` |
+| File selection, analyser ids, cache, the stage | `firmsift/binary/stage.py`, `firmsift/store/binaries.py` |
+| CLI: `firmsift analyze <job> [--all]`, `binary <sha256> [--dot]` | `firmsift/__main__.py` |
+| Fixture binaries with hand-written truth | `tests/fixtures/binaries/` |
+| Corpus measurement | `eval/binary_measure.py` |
+
+Job states: `queued → (fetching) → unpacking → walking → identifying → matching → analyzing → succeeded | failed`.
+
+A failed or timed-out analysis never fails the job: it is stored with that status and the job summary gets a warning. Reachability over a failed analysis, or a kernel module, is *undecided*: every function counts as reachable.
+
+Decisions and limitations: [ADR 0007](adr/0007-binary-analysis.md). Hand-check and corpus measurements: [binary-analysis.md](binary-analysis.md).

@@ -43,6 +43,8 @@ max-args = 8
 "firmsift/unpack/walk.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
 # The identification scanner runs in the same sandbox under the same rules.
 "firmsift/identify/scan.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
+# So does the ELF reader of the binary-analysis stage.
+"firmsift/binary/elfscan.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -60,6 +62,7 @@ markers = [
     "db: needs Postgres (make up)",
     "docker: needs Docker and the pinned unblob image",
     "nvd: needs a real NVD snapshot (make nvd-sync); skipped unless FIRMSIFT_REQUIRE_NVD=1",
+    "ghidra: needs Docker and the locally built Ghidra image (make build-ghidra)",
 ]
 
 [dependency-groups]

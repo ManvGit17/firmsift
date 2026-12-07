@@ -88,6 +88,13 @@ class Settings:
     # Phase 5 (ADR 0008): the reachability filter, and where its public reference data lives.
     filter_mode: str = field(default_factory=lambda: _env("FIRMSIFT_FILTER", "on"))
     refdata: str = field(default_factory=lambda: _env("FIRMSIFT_REFDATA", ""))
+    # Phase 7 (ADR 0010): config and hygiene checks, and the password wordlists they test
+    # shadow hashes against (inside the sandbox). Comma-separated absolute paths, or empty.
+    config_checks_mode: str = field(default_factory=lambda: _env("FIRMSIFT_CONFIG_CHECKS", "on"))
+    config_wordlists: str = field(default_factory=lambda: _env("FIRMSIFT_WORDLISTS", ""))
+    config_checks_timeout_s: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_CONFIG_CHECKS_TIMEOUT_S", 300)
+    )
     # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
     nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
 
@@ -105,3 +112,17 @@ class Settings:
     def refdata_dir(self) -> Path:
         """Reference data of the reachability filter (ADR 0008)."""
         return Path(self.refdata) if self.refdata else self.data_dir / "refdata"
+
+    @property
+    def wordlist_paths(self) -> list[Path]:
+        """Password wordlists for the hygiene checks: the committed defaults, the mirror's
+        mirai list (``make refdata``), and any explicitly configured. Missing files are
+        dropped by the stage, so a fresh checkout without refdata still runs."""
+        import firmsift.config_checks as cc  # noqa: PLC0415 - avoid an import cycle at module load
+
+        paths = [
+            Path(cc.__file__).with_name("defaults.txt"),
+            self.refdata_dir / "wordlists" / "mirai-botnet.txt",
+        ]
+        paths += [Path(p) for p in self.config_wordlists.split(",") if p.strip()]
+        return paths

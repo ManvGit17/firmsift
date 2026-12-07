@@ -24,11 +24,13 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make refdata [JOB=<id|image>]`: fetch + hash-check the filter's public reference data into `~/firmsift-data/refdata` (OpenWrt tree, kernel/backports tarballs, vulns.git, fix diffs)
 - `make filter JOB=<id|image> [OUT=file]`: re-run the reachability filter, write the filtered CSV
 - `make explain JOB=<id|image> CVE=<id>`: print one verdict's evidence
+- `make hygiene JOB=<id|image> [OUT=file]`: re-run the Phase 7 config/hygiene checks on a finished job, print the findings (ADR 0010)
 - `uv run python eval/filter_measure.py <job> --label NAME`: filter report + CSV into `eval/reports/`
-- `make eval-data [FRESH=1]`: network: fetch the corpus, run the pipeline where no kept job exists, refdata and build truth (`eval/corpus/buildtruth.csv`) for every image
-- `make eval`: offline: `eval/run.py` (truth, four baselines, metrics into `eval/reports/eval/`) then `eval/report.py` (`eval/reports/report.md`, deterministic)
+- `make eval-data [FRESH=1]`: network: fetch the corpus, run the pipeline where no kept job exists, refdata (now also the pinned hygiene wordlist) and build truth for every image
+- `make eval`: offline: `eval/run.py` + `eval/report.py` (Phase 6, `eval/reports/report.md`), then `eval/hygiene.py` (Phase 7, `eval/reports/hygiene.md`); all deterministic
 - `uv run python eval/userland_parts.py`: regenerate `eval/groundtruth/userland-parts.csv` (review every row by hand before committing)
 - `uv run python eval/handcheck.py`: the deterministic hand-check sample and ath10k bound for docs/evaluation.md
+- `uv run python eval/hygiene.py [--only LABEL]`: run the config/hygiene checks on the corpus, score IoTGoat's planted truth, render `eval/reports/hygiene.md`
 - `uv run python -m firmsift.corpus --record NAME --url URL --size N`: trust-on-first-use download for a corpus image with no published hash
 - `tests/fixtures/binaries/build.sh`: rebuild the MIPS fixture binaries (downloads zig, SHA-256-checked; compiles in a no-network container)
 

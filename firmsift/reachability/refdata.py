@@ -88,6 +88,20 @@ PATCH_HOSTS = frozenset(
         "git.kernel.org",
     }
 )
+# Password wordlists the hygiene checks (ADR 0010) test shadow hashes against, inside the
+# sandbox. Pinned to a SecLists release tag and commit; size-capped and SHA-256-checked.
+WORDLIST_HOSTS = frozenset({"raw.githubusercontent.com"})
+WORDLIST_MAX = 8 << 20
+WORDLISTS: tuple[dict[str, str], ...] = (
+    {
+        "name": "mirai-botnet.txt",
+        "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/2024.3/"
+        "Passwords/Malware/mirai-botnet.txt",
+        "sha256": "9a3c87e86249235a954f7812ed6d37aedc3052b416807f801a92b1874321b0c1",
+        "ref": "2024.3",
+        "commit": "8cdbce84561f7e8bb2eb369c6221d6d4b78a5b85",
+    },
+)
 TARBALL_MAX = 400 << 20
 PATCH_MAX = 4 << 20
 MAKEFILE_MAX = 1 << 20
@@ -807,7 +821,32 @@ def openwrt_index_path(root: Path, version: str) -> Path:
     return root / "openwrt" / f"v{version}.json"
 
 
-def sync(  # noqa: PLR0912, PLR0915 - one linear recipe
+def fetch_wordlists(root: Path, opener: Opener, manifest: Manifest, report: SyncReport) -> None:
+    """Fetch the pinned password wordlists into ``root/wordlists`` (ADR 0010)."""
+    dest_dir = root / "wordlists"
+    for wl in WORDLISTS:
+        dest = dest_dir / wl["name"]
+        key = f"wordlist:{wl['name']}"
+        if dest.is_file() and manifest.items.get(key, {}).get("sha256") == wl["sha256"]:
+            continue
+        try:
+            digest, size = download(wl["url"], dest, wl["sha256"], WORDLIST_MAX, opener)
+        except RefDataError as exc:
+            report.warnings.append(f"wordlist {wl['name']}: {exc}")
+            continue
+        manifest.record(
+            key,
+            url=wl["url"],
+            ref=wl["ref"],
+            commit=wl["commit"],
+            sha256=digest,
+            size=size,
+            file=f"wordlists/{wl['name']}",
+        )
+        report.done.append(f"wordlist {wl['name']} ({size} bytes)")
+
+
+def sync(  # noqa: PLR0912, PLR0915, PLR0913 - one linear recipe
     root: Path,
     wants: Iterable[Want],
     *,
@@ -815,6 +854,7 @@ def sync(  # noqa: PLR0912, PLR0915 - one linear recipe
     unblob_image: str,
     tarball_opener: Opener | None = None,
     patch_opener: Opener | None = None,
+    wordlist_opener: Opener | None = None,
     runner: Runner = run_git,
     with_vulns: bool = True,
 ) -> SyncReport:
@@ -823,6 +863,7 @@ def sync(  # noqa: PLR0912, PLR0915 - one linear recipe
     report = SyncReport()
     wants = list(wants)
     tar_open = tarball_opener or make_opener(TARBALL_HOSTS)
+    fetch_wordlists(root, wordlist_opener or make_opener(WORDLIST_HOSTS), manifest, report)
     for want in wants:
         if not (want.openwrt_version and want.board and "/" in want.board):
             continue

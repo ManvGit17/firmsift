@@ -1,0 +1,13 @@
+id,category,statement,expected_rule,expected_subject,kind,wiki_page,wiki_date,notes
+H1,I1,Hard-coded root account with a password compiled into the image,cred.hardcoded_hash,root,rule,Challenge-solutions,2020-05-16,root has an md5crypt hash in etc/shadow
+H2,I1,Hard-coded iotgoatuser account with a password compiled into the image,cred.hardcoded_hash,iotgoatuser,rule,Challenge-solutions,2020-05-16,iotgoatuser has an md5crypt hash in etc/shadow
+H3,I1,iotgoatuser password is a known default (Mirai list),cred.hardcoded_hash,iotgoatuser,weak,Challenge-solutions,2020-05-16,the finding must carry a wordlist match for iotgoatuser
+H4,I3,Persistent backdoor daemon started at boot,svc.unpackaged_boot,shellback,known_miss,Challenge-solutions,2020-05-16,shellback is a packaged compiled binary; static config rules cannot flag it (needs binary analysis)
+H5,I2,Vulnerable MiniUPnP configuration allowing unauthorized config changes,svc.upnp,miniupnpd,rule,Challenge-solutions,2020-05-16,upnpd enabled with secure_mode 0 and an allow-all perm_rule
+H6,I7,Improperly configured encryption settings,crypto.wifi_open,,rule_any,IoTGoat-challenges,2020-04-08,"interpretation: no file is named; the open wifi (encryption none) is the one static crypto finding"
+H7,I6,PII captured and stored insecurely,data.database,usr/lib/lua/luci/controller/iotgoat/sensordata.db,rule,IoTGoat-challenges,2020-04-08,"interpretation: the shipped LuCI SQLite database, also world-writable"
+X1,I3,Secret developer diagnostics page running commands as root (cmdinject),,,out_of_scope,Challenge-solutions,2020-05-16,a LuCI Lua controller; needs web/app analysis
+X2,I3,Stored XSS in firewall/forward/wireless names,,,out_of_scope,Challenge-solutions,2020-05-16,web application flaw
+X3,I9,Missing anti-framing and CSRF protection,,,out_of_scope,IoTGoat-challenges,2020-04-08,web application flaw
+X4,I8,Logging/monitoring/auditing not enabled,,,out_of_scope,IoTGoat-challenges,2020-04-08,not visible to static file rules
+X5,I4,Insecure over-the-air firmware update system,,,out_of_scope,IoTGoat-challenges,2020-04-08,needs the update protocol, not the filesystem

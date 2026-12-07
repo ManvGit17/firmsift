@@ -14,6 +14,7 @@ from typing import Any
 from firmsift.binary.ghidra import AnalysisError
 from firmsift.binary.stage import analyze_job
 from firmsift.config import Settings
+from firmsift.config_checks.stage import Checking, run_checks
 from firmsift.cve.stage import Matching, match_stage
 from firmsift.identify.stage import Identification, identify
 from firmsift.intake.fetch import fetch_url
@@ -114,6 +115,7 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
         filtering = _filter(
             conn, job, result.files, ident.components, matching.matches, settings, summary
         )
+        checking = _checks(conn, job, result.files, ident.components, settings, summary)
         jobs.finish_ok(
             conn,
             job.id,
@@ -123,6 +125,7 @@ def process_job(conn: Conn, job: Job, settings: Settings) -> JobStatus:
             ident.sbom,
             matching.matches,
             filtering.verdicts,
+            checking.findings,
         )
         return JobStatus.SUCCEEDED
     except StageError as exc:
@@ -201,6 +204,47 @@ def _filter(
     if filtering.summary.get("limits"):
         summary["warnings"].append(f"filter limits: {len(filtering.summary['limits'])}")
     return filtering
+
+
+def _checks(
+    conn: Conn,
+    job: Job,
+    files: list[JobFile],
+    components: list[Component],
+    settings: Settings,
+    summary: dict[str, Any],
+) -> Checking:
+    """The config/hygiene checks (ADR 0010). It never fails the job: problems become warnings."""
+    if settings.config_checks_mode == "off":
+        summary["config"] = {"mode": "off"}
+        return Checking([], summary["config"])
+    jobs.set_status(conn, job.id, JobStatus.CHECKING)
+    try:
+        checking = run_checks(job, files, components, settings)
+    except StageError as exc:
+        summary["config"] = {"mode": settings.config_checks_mode, "error": str(exc)}
+        summary["warnings"].append(f"config checks skipped: {exc}")
+        return Checking([], summary["config"])
+    summary["config"] = checking.summary
+    return checking
+
+
+def recheck(conn: Conn, job: Job, settings: Settings) -> Checking:
+    """Re-run the config/hygiene checks on a succeeded job's kept volume; store the findings."""
+    from firmsift.store import findings  # noqa: PLC0415
+
+    if job.status is not JobStatus.SUCCEEDED:
+        raise StageError("not_succeeded", f"job {job.id} is {job.status}, not succeeded")
+    if not sandbox.volume_exists(volume_name(job.id)):
+        raise StageError("volume_missing", f"the extracted tree of job {job.id} was removed")
+    checking = run_checks(
+        job,
+        jobs.all_files(conn, job.id),
+        jobs.list_components(conn, job.id, limit=1_000_000).items,
+        settings,
+    )
+    findings.replace(conn, job.id, checking.findings, checking.summary)
+    return checking
 
 
 def refilter(conn: Conn, job: Job, settings: Settings) -> Filtering:

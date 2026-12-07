@@ -125,6 +125,16 @@ From [eval/reports/report.md](eval/reports/report.md): six OpenWrt releases of o
 
 Against the other baselines, Syft → Grype reports 51 CVEs in all and keeps 31 of the 2,049 real ones. An EMBA-style description heuristic (S26/S118) verifies 107 of them. Truth labels about three quarters of the CVEs; the rest are counted as unknown and excluded from both sides. VPChecker's 28%/30% (Debian x86-64, per binary) is a different corpus and unit; FirmSift's cut is mostly kernel build configuration. Method: [ADR 0009](docs/adr/0009-evaluation.md); hand-check and limits (including a shared blind spot for the out-of-tree `ath10k-ct` driver): [docs/evaluation.md](docs/evaluation.md).
 
+### Configuration and hygiene checks (Phase 7)
+
+Beyond CVEs, FirmSift runs rules over the extracted filesystem for the issues that actually get attackers in: default or weak passwords, exposed services, shipped private keys, weak crypto and world-writable files. Each finding cites the file and line. Secrets never leave the sandbox: a password hash is a classification, a weak-password hit is a wordlist name and line, a key is a digest.
+
+```sh
+make hygiene JOB=<job id|image>   # findings for one job
+```
+
+From [eval/reports/hygiene.md](eval/reports/hygiene.md): on IoTGoat v1.0 the checks produce **11 findings covering 6 of its 6 statically detectable planted issues** (hard-coded root and `iotgoatuser` hashes, the `iotgoatuser` password from the Mirai list, the insecure UPnP config, the open wifi, and a shipped LuCI database). The seventh, a compiled packaged backdoor, is a documented known miss that needs binary analysis. The six clean OpenWrt releases yield only 2–3 low-severity defaults each (empty first-boot root password, root SSH password auth, plain-HTTP admin). Method: [ADR 0010](docs/adr/0010-config-checks.md); hand-check: [docs/hygiene.md](docs/hygiene.md).
+
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 
 Firmware is untrusted input and is never committed or redistributed: see [docs/legal.md](docs/legal.md).

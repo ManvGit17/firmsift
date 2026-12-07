@@ -26,13 +26,15 @@ from firmsift.schemas import (
     CvePage,
     FileKind,
     FilePage,
+    FindingPage,
     Job,
     JobSource,
     JobStatus,
     MatchKind,
+    Severity,
     VerdictKind,
 )
-from firmsift.store import binaries, jobs
+from firmsift.store import binaries, findings, jobs
 from firmsift.store.db import Conn, connect
 from firmsift.streams import is_sha256
 
@@ -101,6 +103,7 @@ def create_app(
     )(get_sbom)
     app.get("/jobs/{job_id}/cves")(list_cves)
     app.get("/jobs/{job_id}/binaries")(list_binaries)
+    app.get("/jobs/{job_id}/findings")(list_findings)
     app.get("/binaries/{sha256}")(get_binary)
     return app
 
@@ -262,6 +265,37 @@ def list_binaries(*, conn: DbConn, job_id: UUID) -> BinaryPage:
         job_id=job_id,
         total=len(items),
         summary=dict(job.summary.get("analysis", {})),
+        items=items,
+    )
+
+
+def list_findings(
+    *,
+    conn: DbConn,
+    job_id: UUID,
+    severity: Annotated[Severity | None, Query(description="high, medium, low or info")] = None,
+    rule: Annotated[str | None, Query(description="a rule id, e.g. cred.hardcoded_hash")] = None,
+    limit: Annotated[int, Query(ge=1, le=1000)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> FindingPage:
+    """The job's configuration and hygiene findings (ADR 0010), most severe first.
+
+    Each finding cites the file and line or offset behind it. ``summary`` (under the job's
+    ``config``) says the rules version and the enabled-service inventory. Secrets never
+    appear: a hash is a classification, a wordlist hit is a list and line, a key is a digest.
+    """
+    job = jobs.get_job(conn, job_id)
+    if job is None:
+        raise HTTPException(404, "job not found")
+    total, items = findings.for_job(
+        conn, job_id, severity=severity, rule=rule, limit=limit, offset=offset
+    )
+    return FindingPage(
+        job_id=job_id,
+        total=total,
+        offset=offset,
+        limit=limit,
+        counts=findings.counts_by_severity(conn, job_id),
         items=items,
     )
 

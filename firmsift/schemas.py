@@ -20,6 +20,7 @@ class JobStatus(StrEnum):
     MATCHING = "matching"
     ANALYZING = "analyzing"
     FILTERING = "filtering"
+    CHECKING = "checking"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
 
@@ -364,3 +365,116 @@ class BinaryPage(BaseModel):
     total: int
     summary: dict[str, Any]
     items: list[BinarySummary]
+
+
+# --- Phase 7: configuration and hygiene checks (ADR 0010) ----------------------------------
+# The scanner (firmsift/config_checks/scan.py) runs in the sandbox and emits evidence only:
+# password hashes, key bytes and secret values never leave it. The rules turn evidence into
+# findings on the host.
+
+Severity = Literal["high", "medium", "low", "info"]
+
+
+class Account(_Strict):
+    user: str
+    uid: int  # -1 when passwd has no matching entry
+    shell: str
+    hash_state: str  # empty, locked, md5crypt, sha256crypt, sha512crypt, des, other, ...
+    path: str
+    line: int
+    weak: dict[str, Any] | None = None  # {"list": name, "line": n} if a wordlist matched
+
+
+class UciOption(_Strict):
+    kind: Literal["option", "list"]
+    name: str
+    line: int
+    value: str | None = None  # absent for a secret-named option
+    secret: bool = False
+    value_len: int | None = None
+    value_type: str | None = None  # literal, hex, crypt_hash
+
+
+class UciSection(_Strict):
+    type: str
+    name: str | None
+    line: int
+    options: list[UciOption]
+
+
+class UciConfig(_Strict):
+    path: str
+    sections: list[UciSection]
+
+
+class InitService(_Strict):
+    name: str
+    path: str
+    prog: str | None
+    enabled_as: str | None  # the rc.d/S* name, or None if not enabled at boot
+    bind_shell: bool
+
+
+class InittabEntry(_Strict):
+    line: int
+    text: str
+
+
+class KeyMaterial(_Strict):
+    path: str
+    kind: str  # pem_private_key, dropbear_host_key, dropbear_host_key_empty, authorized_keys
+    bytes: int
+    sha256: str | None
+
+
+class ShippedDatabase(_Strict):
+    path: str
+    kind: str  # sqlite
+    size: int
+
+
+class RootfsHygiene(_Strict):
+    path: str
+    accounts: list[Account]
+    credential_backups: list[dict[str, str]]
+    configs: list[UciConfig]
+    services: list[InitService]
+    inittab: list[InittabEntry]
+    package_signing: dict[str, Any]
+    keys: list[KeyMaterial]
+    databases: list[ShippedDatabase]
+
+
+class HygieneOutput(_Strict):
+    version: Literal[1]
+    roots: list[RootfsHygiene]
+    wordlists: list[str]
+
+
+class FindingEvidence(_Strict):
+    path: str
+    line: int | None = None
+    offset: int | None = None
+    excerpt: str  # never a secret: a classification, a masked value or a quoted config line
+
+
+class ConfigFinding(_Strict):
+    """One configuration/hygiene problem, with the file evidence that supports it."""
+
+    rule_id: str
+    subject: str  # what it is about: a username, a service name, a file path
+    severity: Severity
+    confidence: Confidence
+    title: str
+    detail: str
+    evidence: list[FindingEvidence]
+    rules_version: str
+
+
+class FindingPage(BaseModel):
+    job_id: UUID
+    total: int
+    offset: int
+    limit: int
+    counts: dict[str, int]  # by severity
+    items: list[ConfigFinding]

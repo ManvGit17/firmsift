@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from firmsift.schemas import (
     Component,
     ComponentPage,
+    ConfigFinding,
     CveMatch,
     FileKind,
     FilePage,
@@ -117,7 +118,7 @@ def set_status(conn: Conn, job_id: UUID, status: JobStatus, *, volume: str | Non
     conn.commit()
 
 
-def finish_ok(
+def finish_ok(  # noqa: PLR0913, PLR0917 - one row-writer for every post-unpack stage
     conn: Conn,
     job_id: UUID,
     summary: dict[str, Any],
@@ -126,8 +127,9 @@ def finish_ok(
     sbom: dict[str, Any] | None = None,
     matches: Sequence[CveMatch] = (),
     verdicts: Sequence[Verdict] = (),
+    findings: Sequence[ConfigFinding] = (),
 ) -> None:
-    """Store the inventory, components, SBOM, CVE matches and verdicts; mark it succeeded."""
+    """Store the inventory, components, SBOM, CVE matches, verdicts and config findings."""
     with conn.transaction():
         conn.execute("DELETE FROM job_files WHERE job_id = %s", (job_id,))
         with conn.cursor() as cur:
@@ -154,9 +156,11 @@ def finish_ok(
             )
         _write_identification(conn, job_id, components, sbom)
         _write_matches(conn, job_id, matches)
+        from firmsift.store import findings as finding_store  # noqa: PLC0415 - cycle
         from firmsift.store import verdicts as verdict_store  # noqa: PLC0415 - cycle
 
         verdict_store.write(conn, job_id, verdicts)
+        finding_store.write(conn, job_id, findings)
         conn.execute(
             "UPDATE jobs SET status = 'succeeded', summary = %s, finished_at = now() WHERE id = %s",
             (Jsonb(scrub(summary)), job_id),

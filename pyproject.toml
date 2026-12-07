@@ -45,6 +45,8 @@ max-args = 8
 "firmsift/identify/scan.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
 # So does the ELF reader of the binary-analysis stage.
 "firmsift/binary/elfscan.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
+# And the config/hygiene scanner, stdlib-only and run with python3 -I in the sandbox.
+"firmsift/config_checks/scan.py" = ["PTH", "PLR0911", "PLR0912", "PLR0915"]
 
 [tool.mypy]
 python_version = "3.12"

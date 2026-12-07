@@ -12,7 +12,7 @@ ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
 	fetch-corpus fetch-test-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
-	build-ghidra analyze binary refdata filter explain eval-data eval
+	build-ghidra analyze binary refdata filter explain hygiene eval-data eval
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -108,6 +108,10 @@ explain: ## The filter's evidence for one CVE: make explain JOB=<job id|image> C
 	@test -n "$(JOB)" -a -n "$(CVE)" || { echo "usage: make explain JOB=<job> CVE=<CVE id>"; exit 2; }
 	$(ENV) $(UV) run firmsift explain "$(JOB)" "$(CVE)"
 
+hygiene: ## Re-run the config/hygiene checks on a finished job: make hygiene JOB=<job id|image> [OUT=file]
+	@test -n "$(JOB)" || { echo "usage: make hygiene JOB=<job id, image path or corpus name>"; exit 2; }
+	$(ENV) $(UV) run firmsift hygiene "$(JOB)" $(if $(OUT),--out "$(OUT)")
+
 binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }
 	$(ENV) $(UV) run firmsift binary "$(SHA)" $(if $(DOT),--dot)
@@ -115,6 +119,7 @@ binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 eval-data: ## Phase 6 inputs (network): corpus images, pipeline jobs, refdata, build truth [FRESH=1]
 	$(ENV) $(UV) run python eval/data.py $(if $(FRESH),--fresh)
 
-eval: ## Phase 6 evaluation (offline): eval/run.py, then eval/report.py -> eval/reports/report.md
+eval: ## Phase 6+7 evaluation (offline): CVE filter report + config/hygiene report
 	$(ENV) $(UV) run python eval/run.py
 	$(UV) run python eval/report.py
+	$(ENV) $(UV) run python eval/hygiene.py

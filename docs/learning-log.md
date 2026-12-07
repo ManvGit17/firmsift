@@ -147,3 +147,24 @@
 4. For a security analyst, which error costs more: the filter keeping a false positive, or dropping a real vulnerability? How did that choice shape both the filter and the way recall is reported?
 5. Why is 19.07.10's truth weaker than the others, and what would make it as strong?
 
+
+## Phase 7: configuration and hygiene checks (2026-12-07)
+
+**Summary in plain English**
+1. Most of Phases 3–6 is about CVEs in versioned software. But the things that actually get an attacker into a home router are usually not CVEs: a default password, telnet left on, a key baked into every unit, UPnP opening ports.
+2. So Phase 7 runs plain rules over the unpacked filesystem — passwd/shadow, the OpenWrt config files, the boot scripts, keys, databases — and each finding points at the exact file and line.
+3. The scanner runs in the same locked-down sandbox as everything else that touches firmware: read-only, no network. The rules that turn its evidence into findings are pure Python, so they are easy to test without Docker.
+4. The hard line to hold: a security tool must never be the thing that leaks the device's secrets. So a password hash comes out as just "md5crypt", a private key as a SHA-256 digest, a secret config value as a length.
+5. The one exception is weak-password testing, and even that happens inside the sandbox: the hash is tried against a small pinned wordlist, and only "matched line 43 of mirai-botnet.txt" comes out, never the password.
+6. I had to reimplement MD5-crypt and SHA-256/512-crypt by hand, because the sandbox's Python has no `crypt` module. I checked them against `openssl passwd` and the system `crypt(3)` so I know they are right.
+7. On IoTGoat (the deliberately vulnerable image) the checks find 11 real issues and cover 6 of its 6 statically-detectable planted problems, including the `iotgoatuser` password straight out of the Mirai botnet list.
+8. The seventh planted issue, a backdoor on port 5515, is an honest miss: it is a compiled binary wrapped in a normal package, so from the filesystem it looks like any other service. Catching it needs binary analysis, not config rules — and the eval says so rather than hiding it.
+9. The six clean OpenWrt releases produce only 2–3 low findings each — the empty first-boot root password, root SSH password auth, plain-HTTP admin — all genuine defaults, no false alarms. Getting there meant removing two rules/parses that fired on clean images.
+10. Why these simple checks matter more than CVEs in practice: a CVE needs the attacker to have a matching exploit and reach the vulnerable code; a default password or an exposed telnet is a door that is already open, needs no exploit, and is the same on every device that ships the image.
+
+**Quiz for Manit**
+1. A shadow hash is `$1$…`. Why does FirmSift test it against a wordlist *inside the sandbox* and report only a line number, instead of returning the hash for the server to crack?
+2. The IoTGoat backdoor is a real, serious, planted issue, yet Phase 7 reports it as a "known miss" and still passes. Why is that the honest call, and what phase would actually catch it?
+3. An OpenWrt image has an empty root password field in `/etc/shadow`. Why is that reported but with a note, rather than either suppressed or screamed about as critical?
+4. `option key /etc/uhttpd.key` and `option passwd "/etc/passwd"` both have a secret-sounding name. Why must the scanner *not* treat their values as secrets, and what broke when it did?
+5. Give one hygiene finding that is lower CVSS than a typical kernel CVE but more likely to get a device compromised in the field, and say why.

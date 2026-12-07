@@ -1,0 +1,28 @@
+# Common default / weak passwords for the hygiene checks (Phase 7).
+# Hand-written from public vendor-default and weak-password knowledge; no third-party list.
+# Format: one password per line, or "user password" pairs (the password part is also tried).
+# Comment lines (#) and blank lines are ignored. Entry = the 1-based line number here.
+root root
+admin admin
+root admin
+admin password
+root password
+root toor
+admin 1234
+root 1234
+admin 12345
+root 12345
+admin 123456
+root 123456
+user user
+guest guest
+support support
+root openwrt
+root owrt
+admin admin1234
+root root1234
+password
+123456
+12345678
+changeme
+letmein

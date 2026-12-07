@@ -385,6 +385,59 @@ def _filter(settings: Settings, ref: str, out: Path | None) -> int:
     return 0
 
 
+def _hygiene(settings: Settings, ref: str, out: Path | None) -> int:
+    """Re-run the config/hygiene checks on a finished job and print the findings."""
+    import csv  # noqa: PLC0415
+
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+    from firmsift.unpack.unblob import StageError  # noqa: PLC0415
+    from firmsift.unpack.worker import recheck  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        job = _find_job(conn, ref)
+        if job is None:
+            print(f"{ref}: no such job, and no succeeded job for that image", file=sys.stderr)
+            return 1
+        try:
+            checking = recheck(conn, job, settings)
+        except StageError as exc:
+            print(f"config checks failed: {exc}", file=sys.stderr)
+            return 1
+    s = checking.summary
+    print(
+        f"job {job.id}:",
+        json.dumps(
+            {k: s.get(k) for k in ("findings", "by_severity", "wordlists", "services_enabled")}
+        ),
+    )
+    for f in checking.findings:
+        ev = f.evidence[0] if f.evidence else None
+        where = f"{ev.path}:{ev.line}" if ev and ev.line else (ev.path if ev else "")
+        print(f"  [{f.severity:<6}] {f.rule_id:<22} {f.subject}  ({where})")
+        print(f"            {f.detail}")
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["rule_id", "subject", "severity", "confidence", "title", "path", "line"])
+            for f in checking.findings:
+                ev = f.evidence[0] if f.evidence else None
+                w.writerow(
+                    [
+                        f.rule_id,
+                        f.subject,
+                        f.severity,
+                        f.confidence,
+                        f.title,
+                        ev.path if ev else "",
+                        ev.line if ev else "",
+                    ]
+                )
+        print(f"wrote {out}")
+    return 0
+
+
 def _explain(settings: Settings, ref: str, cve: str) -> int:
     """Print the filter's verdicts and evidence for one CVE of a job."""
     from firmsift.store import verdicts  # noqa: PLC0415
@@ -455,6 +508,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR09
     explain = sub.add_parser("explain", help="show the filter's evidence for one CVE of a job")
     explain.add_argument("job", help="job id, image path, or corpus image name")
     explain.add_argument("cve")
+    hygiene = sub.add_parser("hygiene", help="re-run the config/hygiene checks on a finished job")
+    hygiene.add_argument("job", help="job id, image path, or corpus image name")
+    hygiene.add_argument("-o", "--out", type=Path, help="also write the findings as CSV")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -488,6 +544,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR09
             return _filter(settings, args.job, args.out)
         case "explain":
             return _explain(settings, args.job, args.cve)
+        case "hygiene":
+            return _hygiene(settings, args.job, args.out)
     parser.print_help()
     return 0
 

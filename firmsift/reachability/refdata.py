@@ -61,6 +61,7 @@ TARBALL_HOSTS = frozenset(
     {
         "cdn.kernel.org",
         "github.com",
+        "mirror2.openwrt.org",  # 18.06's backports snapshot (hash-checked)
         "objects.githubusercontent.com",
         "release-assets.githubusercontent.com",
     }
@@ -184,13 +185,18 @@ def kernel_source(owrt: Path, version: str) -> Source:
     """The kernel tarball of ``version`` and its hash, from OpenWrt's ``include/`` files.
 
     19.07 keeps ``LINUX_VERSION-4.14 = .275`` and the hash in ``include/kernel-version.mk``;
-    later releases keep them in ``include/kernel-<major.minor>``.
+    21.02 to 24.10 keep them in ``include/kernel-<major.minor>``, and 25.12 in
+    ``target/linux/generic/kernel-<major.minor>``.
     """
     parts = version.split(".")
     if len(parts) < 2 or not all(p.isdigit() for p in parts):
         raise RefDataError(f"kernel version {version!r} is not numeric")
     series = ".".join(parts[:2])
-    for rel in (f"include/kernel-{series}", "include/kernel-version.mk"):
+    for rel in (
+        f"include/kernel-{series}",
+        f"target/linux/generic/kernel-{series}",
+        "include/kernel-version.mk",
+    ):
         path = owrt / rel
         if not path.is_file():
             continue
@@ -222,7 +228,13 @@ def backports_source(owrt: Path) -> Source:
     url = expand(base).rstrip("/") + "/" + expand(name)
     if "$(" in url:
         raise RefDataError(f"{rel}: unexpanded variable in {url!r}")
-    version = re.sub(r"-\d+$", "", pkg_version)  # 4.19.237-1 is backports of 4.19.237
+    # 18.06 names OpenWrt's own source mirror over plain http; the same host serves https,
+    # and the tarball is checked against PKG_HASH either way.
+    url = re.sub(r"^http://(mirror2\.openwrt\.org|sources\.openwrt\.org)/", r"https://\1/", url)
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pkg_version):
+        version = pkg_version  # 18.06: a dated snapshot, not a kernel release
+    else:
+        version = re.sub(r"-\d+$", "", pkg_version)  # 4.19.237-1 is backports of 4.19.237
     return Source("backports", version, url, digest, rel)
 
 

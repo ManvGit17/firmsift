@@ -125,3 +125,25 @@
 3. The kernel export check found 18 files "built in, but export not seen". Why is that the harmless direction, and what would the harmful direction look like?
 4. Why can't FirmSift say "unused" for a library nobody links when another program on the image imports `dlopen`?
 5. A CVE matches both `linux` and `linux-backports`. Why can the backports pair be `not_built` while the CVE is still kept, and which count should a report quote?
+
+## Phase 6: evaluation, the resume number (2026-12-07)
+
+**Summary in plain English**
+1. Recall needs a definition of "real vulnerability" that doesn't come from the filter. Here: the code shipped in the image, the image's version has the bug, and a later release of the same firmware fixed it.
+2. Version diffing gives the second half: if OpenWrt's next release no longer has the bug (per the kernel CNA's version data, or the later image's matches), the earlier one really had it. That is the vendor's and the kernel team's word, not FirmSift's.
+3. It does not say the code was compiled in. So "shipped" comes from OpenWrt's own debug build (`kernel-debug.tar.zst`): every source file the compiler built is a DWARF compile unit of `vmlinux` or a module.
+4. On six releases of one router, the filter kept all 2,049 such vulnerabilities and removed 66% of the false positives; findings per image fell by 46%.
+5. 100% recall here means "on the CVEs truth can decide", about three quarters of them. Unknowns (headers only, no CNA file list) are counted, never folded in.
+6. The truth needed fixing twice. Unity builds (`#include "clock.c"`) and CONFIG-conditional parts of composite objects fooled a naive "no compile unit = not built" rule. The checks found both, not the filter.
+7. One blind spot is shared by truth and filter: OpenWrt ships `ath10k-ct`, a fork of the kernel's ath10k built outside the tree. Five downgraded ath10k CVEs might be real; worst-case recall is 2,049/2,054.
+8. Syft → Grype finds almost nothing on OpenWrt (51 CVEs over six images), so it "removes" every false positive by missing nearly every real bug. Precision alone flatters it.
+9. The EMBA-style heuristic has the best precision but recall of 5%: most kernel CVE descriptions name no source file.
+10. The library tiers still never fire: every image has `dlopen`/`dlsym` users. Removing the guard would downgrade musl's `iconv` CVE, which truth says ships. MIPS16e reachability remains untested by any downgrade.
+
+**Quiz for Manit**
+1. Why is "fixed in a later release" not enough, on its own, to label a downgraded kernel CVE a miss? What second fact is needed, and where does FirmSift get it?
+2. Grype's row shows "FPs removed: 100%". Why is that number useless without recall next to it?
+3. A file has no DWARF compile unit, but its directory's Makefile lists it as `bridge-$(CONFIG_BRIDGE_CFM) += br_cfm.o`. What does truth conclude, and how is that different from a file no Makefile names?
+4. For a security analyst, which error costs more: the filter keeping a false positive, or dropping a real vulnerability? How did that choice shape both the filter and the way recall is reported?
+5. Why is 19.07.10's truth weaker than the others, and what would make it as strong?
+

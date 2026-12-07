@@ -169,7 +169,30 @@ def test_dpkg_and_apk(tmp_path: Path) -> None:
     assert pkg["source"] == "openssl"
     assert pkg["files"] == ["usr/lib/libssl.so.1.1"]
     assert fs_r["apk_db"] is True
-    assert any("apk" in n for n in fs_r["notes"])
+    assert any("only dpkg" in n for n in fs_r["notes"])
+
+
+APK_DB = (
+    b"C:Q1abc=\nP:dnsmasq\nV:2.93-r1\nA:mips_24kc\nL:GPL-2.0\n"
+    b"o:feeds/base/network/services/dnsmasq\np:dnsmasq-any so:libx.so=1\n"
+    b"F:etc\nR:dnsmasq.conf\nZ:Q1x=\nF:usr/sbin\nR:dnsmasq\nR:../evil\n\n"
+    b"P:bad name\nV:1\n\n"
+    b"P:kernel\nV:6.12.112~7f15b2e770f44b07009c08f8e8971baf-r1\no:package/kernel/linux\n"
+)
+
+
+def test_apk_database(tmp_path: Path) -> None:
+    fs = rootfs(tmp_path / "extract")
+    put(fs / "lib/apk/db/installed", APK_DB)
+    (fs_r,) = run(tmp_path / "extract")["rootfs"]
+    assert fs_r["package_manager"] == "apk" and fs_r["apk_db"] is True
+    dns, kernel = fs_r["packages"]
+    assert (dns["name"], dns["version"], dns["source_name"]) == ("dnsmasq", "2.93-r1", "dnsmasq")
+    assert dns["files"] == ["etc/dnsmasq.conf", "usr/sbin/dnsmasq"]  # "../evil" dropped
+    assert dns["provides"] == ["dnsmasq-any", "so:libx.so"]
+    assert dns["cpe_id"] is None and dns["manager"] == "apk"
+    assert kernel["source"] == "package/kernel/linux"
+    assert any("invalid package name" in n for n in fs_r["notes"])
 
 
 def test_hostile_content(tmp_path: Path) -> None:

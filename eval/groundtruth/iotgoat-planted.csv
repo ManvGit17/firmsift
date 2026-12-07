@@ -1,0 +1,8 @@
+id,statement,check,component,cve,grype_package
+P1,"IoT #4 Lack of Secure Update Mechanism: insecure package update defaults, CVE-2020-7982 (opkg)",cve,openwrt,CVE-2020-7982,
+P2,"IoT #2 Insecure Network Services: dnsmasq has heap and stack overflows",overflow_cves,dnsmasq,,
+P3,"IoT #5 Outdated Components: dnsmasq with CVEs",component_cves,dnsmasq,,dnsmasq
+P4,"IoT #5 Outdated Components: pppd with CVEs",component_cves,ppp,,ppp
+P5,"IoT #5 Outdated Components: Linux kernel with CVEs",component_cves,linux,,linux
+P6,"IoT #5 Outdated Components: BusyBox with CVEs",component_cves,busybox,,busybox
+P7,"IoT #5 Outdated Components: wpa_supplicant with CVEs",component_cves,wpa_supplicant,,wpa_supplicant

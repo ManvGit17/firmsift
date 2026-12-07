@@ -313,9 +313,14 @@ def _component(
 def _os_component(ctx: _Context) -> Component | None:
     osr = ctx.rootfs.os_release or {}
     owrt = ctx.rootfs.openwrt_release or {}
-    os_id = osr.get("ID") or (
-        "openwrt" if owrt.get("DISTRIB_ID", "").lower() == "openwrt" else None
-    )
+    is_openwrt = owrt.get("DISTRIB_ID", "").lower() == "openwrt"
+    derivative = None
+    if is_openwrt and osr.get("ID") and osr["ID"].lower() != "openwrt":
+        # A product built on OpenWrt that rebrands os-release (vendor or training images):
+        # the base system, and its CVEs, are OpenWrt at DISTRIB_RELEASE.
+        derivative = " ".join(v for v in (osr.get("NAME") or osr["ID"], osr.get("VERSION")) if v)
+        osr = {}
+    os_id = osr.get("ID") or ("openwrt" if is_openwrt else None)
     if os_id is None:
         return None
     entry = ctx.catalog.os_entry(os_id)
@@ -324,6 +329,8 @@ def _os_component(ctx: _Context) -> Component | None:
     kind = VersionKind.RELEASE
     confidence = CONF_AGREE if len(claims) == 2 and len(set(claims)) == 1 else CONF_DB
     props = {"firmsift:rootfs": ctx.rootfs.path}
+    if derivative:
+        props["firmsift:derivative"] = derivative[:200]
     if len(set(claims)) > 1:
         confidence = CONF_CONFLICT
         props["firmsift:version-conflict"] = " vs ".join(claims)

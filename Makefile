@@ -12,7 +12,7 @@ ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
 	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
-	build-ghidra analyze binary refdata filter explain
+	build-ghidra analyze binary refdata filter explain eval-data eval
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -106,3 +106,10 @@ explain: ## The filter's evidence for one CVE: make explain JOB=<job id|image> C
 binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }
 	$(ENV) $(UV) run firmsift binary "$(SHA)" $(if $(DOT),--dot)
+
+eval-data: ## Phase 6 inputs (network): corpus images, pipeline jobs, refdata, build truth [FRESH=1]
+	$(ENV) $(UV) run python eval/data.py $(if $(FRESH),--fresh)
+
+eval: ## Phase 6 evaluation (offline): eval/run.py, then eval/report.py -> eval/reports/report.md
+	$(ENV) $(UV) run python eval/run.py
+	$(UV) run python eval/report.py

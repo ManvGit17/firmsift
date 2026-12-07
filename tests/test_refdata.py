@@ -55,6 +55,10 @@ def test_kernel_source_from_both_openwrt_layouts(tmp_path: Path) -> None:
     assert src.url.endswith("/v6.x/linux-6.6.144.tar.xz") and src.sha256.startswith("ec19b830")
     with pytest.raises(rd.RefDataError):
         rd.kernel_source(tmp_path / "b", "6.6.145")
+    # 25.12 moved the file to target/linux/generic/
+    _write(tmp_path / "c", "target/linux/generic/kernel-6.6", KERNEL_66)
+    src = rd.kernel_source(tmp_path / "c", "6.6.144")
+    assert src.hash_from == "target/linux/generic/kernel-6.6"
 
 
 def test_backports_source_expands_openwrt_variables(tmp_path: Path) -> None:
@@ -72,6 +76,15 @@ def test_backports_source_expands_openwrt_variables(tmp_path: Path) -> None:
         "https://github.com/openwrt/backports/releases/download/backports-v6.12.96/"
         "backports-6.12.96.tar.zst"
     )
+    _write(
+        tmp_path / "c",
+        "package/kernel/mac80211/Makefile",
+        "PKG_VERSION:=2017-11-01\nPKG_SOURCE_URL:=http://mirror2.openwrt.org/sources\n"
+        f"PKG_HASH:={'8' * 64}\nPKG_SOURCE:=backports-$(PKG_VERSION).tar.xz\n",
+    )
+    src = rd.backports_source(tmp_path / "c")  # 18.06
+    assert src.version == "2017-11-01"
+    assert src.url == "https://mirror2.openwrt.org/sources/backports-2017-11-01.tar.xz"
 
 
 def _opener(payloads: dict[str, bytes]) -> rd.Opener:

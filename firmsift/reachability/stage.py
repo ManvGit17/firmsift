@@ -83,6 +83,9 @@ class Inputs:
 class Filtering:
     verdicts: list[Verdict]
     summary: dict[str, Any]
+    # Facts read from the image along the way (kernel export names, BusyBox applets, arch,
+    # shipped modules). Not stored; the evaluation (ADR 0009) reuses them.
+    facts: dict[str, Any] = field(default_factory=dict)
 
 
 def version_pairs(
@@ -263,8 +266,14 @@ def filter_job(  # noqa: PLR0915 - one linear recipe
     components: Sequence[Component],
     matches: Sequence[CveMatch],
     settings: Settings,
+    *,
+    ignore_dynamic_loading: bool = False,
 ) -> Filtering:
-    """Judge every version-matched pair of a job whose extracted tree is still on its volume."""
+    """Judge every version-matched pair of a job whose extracted tree is still on its volume.
+
+    ``ignore_dynamic_loading`` is for the evaluation's ablation only (ADR 0009); see
+    :class:`UserlandContext`.
+    """
     started = time.monotonic()
     pairs = version_pairs(components, matches)
     if not pairs:
@@ -338,6 +347,7 @@ def filter_job(  # noqa: PLR0915 - one linear recipe
         analyses=analyses,
         applets=applets,
         installed=installed_names(components),
+        ignore_dynamic_loading=ignore_dynamic_loading,
     )
     inputs = Inputs(
         kernel=tier,
@@ -350,6 +360,14 @@ def filter_job(  # noqa: PLR0915 - one linear recipe
     )
     verdicts = decide(pairs, inputs)
     timings["seconds"] = round(time.monotonic() - started, 2)
+    facts = {
+        "kernel_symbols": sorted(tables[blob].symbol_names) if blob and blob in tables else None,
+        "applets": applets,
+        "arch": arch or None,
+        "modules": sorted(modules),
+        "linux_version": tier.linux_version,
+        "backports_version": tier.backports_version,
+    }
     return Filtering(
         verdicts,
         summarise(
@@ -371,6 +389,7 @@ def filter_job(  # noqa: PLR0915 - one linear recipe
             },
             **timings,
         ),
+        facts,
     )
 
 

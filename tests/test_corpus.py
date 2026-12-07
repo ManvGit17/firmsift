@@ -7,7 +7,7 @@ from typing import IO
 
 import pytest
 
-from firmsift.corpus import DEFAULT_CORPUS, CorpusError, CorpusImage, fetch, load_corpus
+from firmsift.corpus import DEFAULT_CORPUS, CorpusError, CorpusImage, fetch, load_corpus, record
 
 PAYLOAD = b"not really firmware" * 100
 
@@ -80,4 +80,33 @@ def test_load_corpus_rejects_plain_http(tmp_path: Path) -> None:
 def test_repo_corpus_is_valid() -> None:
     images = load_corpus(DEFAULT_CORPUS)
     assert images, "eval/corpus/images.csv must list at least one image"
-    assert all(i.url.startswith("https://downloads.openwrt.org/") for i in images)
+    for i in images:
+        if i.url.startswith("https://downloads.openwrt.org/"):
+            assert i.hash_source.endswith("/sha256sums")
+        else:
+            # The planted-bug image: GitHub publishes no checksum, so its hash is TOFU.
+            assert i.url.startswith("https://github.com/OWASP/IoTGoat/releases/download/")
+            assert i.hash_source.startswith("tofu:")
+
+
+def test_record_trusts_first_download(tmp_path: Path) -> None:
+    url = "https://example.invalid/new.img"
+    path, sha256 = record("new.img", url, len(PAYLOAD), tmp_path, [], OpenerStub(PAYLOAD))
+    assert sha256 == hashlib.sha256(PAYLOAD).hexdigest()
+    assert path.read_bytes() == PAYLOAD
+    assert path.stat().st_mode & 0o222 == 0
+
+
+def test_record_refuses_size_mismatch_and_unknown_file(tmp_path: Path) -> None:
+    with pytest.raises(CorpusError, match="expected 9999"):
+        record("a.img", "https://example.invalid/a", 9999, tmp_path, [], OpenerStub(PAYLOAD))
+    assert list(tmp_path.iterdir()) == []
+    (tmp_path / "b.img").write_bytes(b"x")
+    with pytest.raises(CorpusError, match="not in the corpus"):
+        record("b.img", "https://example.invalid/b", 1, tmp_path, [], OpenerStub(b"x"))
+
+
+def test_record_verifies_an_image_already_in_the_corpus(tmp_path: Path) -> None:
+    image = make_image(sha256="0" * 64)
+    with pytest.raises(CorpusError, match="SHA-256 mismatch"):
+        record(image.name, image.url, image.size, tmp_path, [image], OpenerStub(PAYLOAD))

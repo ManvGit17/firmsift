@@ -25,6 +25,11 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make filter JOB=<id|image> [OUT=file]`: re-run the reachability filter, write the filtered CSV
 - `make explain JOB=<id|image> CVE=<id>`: print one verdict's evidence
 - `uv run python eval/filter_measure.py <job> --label NAME`: filter report + CSV into `eval/reports/`
+- `make eval-data [FRESH=1]`: network: fetch the corpus, run the pipeline where no kept job exists, refdata and build truth (`eval/corpus/buildtruth.csv`) for every image
+- `make eval`: offline: `eval/run.py` (truth, four baselines, metrics into `eval/reports/eval/`) then `eval/report.py` (`eval/reports/report.md`, deterministic)
+- `uv run python eval/userland_parts.py`: regenerate `eval/groundtruth/userland-parts.csv` (review every row by hand before committing)
+- `uv run python eval/handcheck.py`: the deterministic hand-check sample and ath10k bound for docs/evaluation.md
+- `uv run python -m firmsift.corpus --record NAME --url URL --size N`: trust-on-first-use download for a corpus image with no published hash
 - `tests/fixtures/binaries/build.sh`: rebuild the MIPS fixture binaries (downloads zig, SHA-256-checked; compiles in a no-network container)
 
 ## Rules (PLAN.md section 7)

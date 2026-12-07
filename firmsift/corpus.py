@@ -109,15 +109,78 @@ def fetch(image: CorpusImage, dest_dir: Path, opener: Opener = _urlopen) -> Path
     return dest
 
 
+def record(
+    name: str,
+    url: str,
+    size: int,
+    dest_dir: Path,
+    corpus: list[CorpusImage],
+    opener: Opener = _urlopen,
+) -> tuple[Path, str]:
+    """Trust on first use, for an image whose publisher gives no checksum (IoTGoat).
+
+    Downloads ``url`` (capped at ``size`` bytes) as ``name`` and returns its path and SHA-256.
+    The caller then writes that hash into the corpus CSV with ``hash_source`` ``tofu:<date>``,
+    and every later fetch is verified against it. An image already in the corpus is fetched
+    and verified as usual, so a different download under a recorded name is refused. An
+    existing file under ``name`` that the corpus doesn't vouch for is refused too.
+    """
+    if "/" in name or name.startswith("."):
+        raise CorpusError(f"{name}: name must be a plain file name")
+    if not url.startswith("https://"):
+        raise CorpusError(f"{name}: only https URLs are allowed, got {url!r}")
+    known = {i.name: i for i in corpus}
+    if name in known:
+        image = known[name]
+        if image.url != url or image.size != size:
+            raise CorpusError(f"{name}: already in the corpus with a different URL or size")
+        return fetch(image, dest_dir, opener), image.sha256
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / name
+    if dest.exists():
+        raise CorpusError(f"{dest} exists but is not in the corpus; remove it first")
+    part = dest.with_name(dest.name + ".part")
+    try:
+        with opener(url) as response, part.open("wb") as out:
+            try:
+                sha256, written = copy_hashing(response, out, size)
+            except SizeLimitError:
+                raise CorpusError(f"{name}: download exceeds expected {size} bytes") from None
+        if written != size:
+            raise CorpusError(f"{name}: got {written} bytes, expected {size}")
+        part.chmod(0o444)
+        part.replace(dest)
+    finally:
+        part.unlink(missing_ok=True)
+    return dest, sha256
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fetch and SHA-256-verify corpus firmware images.")
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS)
     parser.add_argument("--dest", type=Path, default=None, help="default: $FIRMSIFT_DATA/images")
     parser.add_argument("--only", action="append", help="image name to fetch (repeatable)")
+    parser.add_argument(
+        "--record",
+        metavar="NAME",
+        help="trust on first use: download --url (exactly --size bytes) as NAME, print its SHA-256",
+    )
+    parser.add_argument("--url")
+    parser.add_argument("--size", type=int)
     args = parser.parse_args(argv)
 
     dest_dir: Path = args.dest or data_dir()
     images = load_corpus(args.corpus)
+    if args.record:
+        if not args.url or not args.size:
+            parser.error("--record needs --url and --size")
+        try:
+            path, sha256 = record(args.record, args.url, args.size, dest_dir, images)
+        except CorpusError as exc:
+            print(f"FAIL {exc}", file=sys.stderr)
+            return 1
+        print(f"RECORDED {path}  sha256={sha256}  (add it to {args.corpus} as tofu)")
+        return 0
     if args.only:
         wanted = set(args.only)
         images = [i for i in images if i.name in wanted]

@@ -1,0 +1,62 @@
+image,component,cve,truth,evidence
+iotgoat-v1.0-rpi2,openwrt,CVE-2022-38333,not_shipped,fix is only in OpenWrt package(s) cgi-io; no package database entry or file of that name in the image
+iotgoat-v1.0-rpi2,openwrt,CVE-2025-62525,not_shipped,fix is only in OpenWrt package(s) ltq-ptm; no package database entry or file of that name in the image
+iotgoat-v1.0-rpi2,openwrt,CVE-2026-55490,not_shipped,fix is only in OpenWrt package(s) ead; no package database entry or file of that name in the image
+iotgoat-v1.0-rpi2,openwrt,CVE-2026-62947,not_shipped,fix is only in OpenWrt package(s) cgi-io; no package database entry or file of that name in the image
+iotgoat-v1.0-rpi2,ppp,CVE-2022-4603,not_shipped,fix touches only pppdump/pppdump.c (built into pppdump); no pppdump among the image's 1354 files
+openwrt-19.07.10-archer-c7-v2,openwrt,CVE-2025-62525,not_shipped,fix is only in OpenWrt package(s) ltq-ptm; no package database entry or file of that name in the image
+openwrt-19.07.10-archer-c7-v2,openwrt,CVE-2026-55490,not_shipped,fix is only in OpenWrt package(s) ead; no package database entry or file of that name in the image
+openwrt-19.07.10-archer-c7-v2,ppp,CVE-2022-4603,not_shipped,fix touches only pppdump/pppdump.c (built into pppdump); no pppdump among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2022-30767,not_shipped,fix touches only net/nfs.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2022-34835,not_shipped,fix touches only cmd/i2c.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2024-57254,not_shipped,fix touches only fs/squashfs/sqfs_inode.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2024-57255,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2024-57256,not_shipped,fix touches only fs/ext4/ext4_common.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2024-57257,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2024-57259,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2026-29009,not_shipped,fix touches only net/nfs-common.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-19.07.10-archer-c7-v2,u-boot,CVE-2026-46728,not_shipped,fix touches only boot/image-fit-sig.c (built into u-boot.bin); no u-boot.bin among the image's 1055 files
+openwrt-21.02.7-archer-c7-v2,openwrt,CVE-2025-62525,not_shipped,fix is only in OpenWrt package(s) ltq-ptm; no package database entry or file of that name in the image
+openwrt-21.02.7-archer-c7-v2,openwrt,CVE-2026-55490,not_shipped,fix is only in OpenWrt package(s) ead; no package database entry or file of that name in the image
+openwrt-21.02.7-archer-c7-v2,ppp,CVE-2022-4603,not_shipped,fix touches only pppdump/pppdump.c (built into pppdump); no pppdump among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2022-30767,not_shipped,fix touches only net/nfs.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2022-33967,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2022-34835,not_shipped,fix touches only cmd/i2c.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2024-57254,not_shipped,fix touches only fs/squashfs/sqfs_inode.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2024-57255,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2024-57256,not_shipped,fix touches only fs/ext4/ext4_common.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2024-57257,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2024-57259,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2026-29009,not_shipped,fix touches only net/nfs-common.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-21.02.7-archer-c7-v2,u-boot,CVE-2026-46728,not_shipped,fix touches only boot/image-fit-sig.c (built into u-boot.bin); no u-boot.bin among the image's 1128 files
+openwrt-22.03.7-archer-c7-v2,openwrt,CVE-2025-62525,not_shipped,fix is only in OpenWrt package(s) ltq-ptm; no package database entry or file of that name in the image
+openwrt-22.03.7-archer-c7-v2,openwrt,CVE-2026-55490,not_shipped,fix is only in OpenWrt package(s) ead; no package database entry or file of that name in the image
+openwrt-22.03.7-archer-c7-v2,ppp,CVE-2022-4603,not_shipped,fix touches only pppdump/pppdump.c (built into pppdump); no pppdump among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2022-30767,not_shipped,fix touches only net/nfs.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2022-33967,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2022-34835,not_shipped,fix touches only cmd/i2c.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2024-57254,not_shipped,fix touches only fs/squashfs/sqfs_inode.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2024-57255,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2024-57256,not_shipped,fix touches only fs/ext4/ext4_common.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2024-57257,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2024-57259,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2026-29009,not_shipped,fix touches only net/nfs-common.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-22.03.7-archer-c7-v2,u-boot,CVE-2026-46728,not_shipped,fix touches only boot/image-fit-sig.c (built into u-boot.bin); no u-boot.bin among the image's 1256 files
+openwrt-23.05.6-archer-c7-v2,openwrt,CVE-2025-62525,not_shipped,fix is only in OpenWrt package(s) ltq-ptm; no package database entry or file of that name in the image
+openwrt-23.05.6-archer-c7-v2,openwrt,CVE-2026-55490,not_shipped,fix is only in OpenWrt package(s) ead; no package database entry or file of that name in the image
+openwrt-23.05.6-archer-c7-v2,ppp,CVE-2022-4603,not_shipped,fix touches only pppdump/pppdump.c (built into pppdump); no pppdump among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2024-57254,not_shipped,fix touches only fs/squashfs/sqfs_inode.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2024-57255,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2024-57256,not_shipped,fix touches only fs/ext4/ext4_common.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2024-57257,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2024-57259,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2026-29009,not_shipped,fix touches only net/nfs-common.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-23.05.6-archer-c7-v2,u-boot,CVE-2026-46728,not_shipped,fix touches only boot/image-fit-sig.c (built into u-boot.bin); no u-boot.bin among the image's 1265 files
+openwrt-24.10.8-archer-c7-v2,openwrt,CVE-2026-55490,not_shipped,fix is only in OpenWrt package(s) ead; no package database entry or file of that name in the image
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2024-57254,not_shipped,fix touches only fs/squashfs/sqfs_inode.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2024-57255,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2024-57256,not_shipped,fix touches only fs/ext4/ext4_common.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2024-57257,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2024-57259,not_shipped,fix touches only fs/squashfs/sqfs.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2026-29009,not_shipped,fix touches only net/nfs-common.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files
+openwrt-24.10.8-archer-c7-v2,u-boot,CVE-2026-46728,not_shipped,fix touches only boot/image-fit-sig.c (built into u-boot.bin); no u-boot.bin among the image's 1312 files

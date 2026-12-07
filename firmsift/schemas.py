@@ -107,7 +107,7 @@ class _Strict(BaseModel):
 class PackageRecord(_Strict):
     """One installed package from a package database inside the firmware."""
 
-    manager: Literal["opkg", "dpkg"]
+    manager: Literal["opkg", "apk", "dpkg"]
     name: str
     version: str
     architecture: str | None
@@ -124,7 +124,7 @@ class RootfsEvidence(_Strict):
     path: str
     os_release: dict[str, str] | None
     openwrt_release: dict[str, str] | None
-    package_manager: Literal["opkg", "dpkg"] | None
+    package_manager: Literal["opkg", "apk", "dpkg"] | None
     apk_db: bool
     packages: list[PackageRecord]
     module_dirs: list[str]

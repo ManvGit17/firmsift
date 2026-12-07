@@ -7,8 +7,9 @@ and confidence happens on the host (``firmsift.identify.resolve``).
 
 What it reads, per root filesystem:
 - ``usr/lib/os-release`` (or a regular ``etc/os-release``) and ``etc/openwrt_release``;
-- the opkg database (``usr/lib/opkg/status`` + ``info/<pkg>.control`` / ``.list``) or the
-  dpkg one (``var/lib/dpkg/status`` + ``info/<pkg>.list``); an apk database is only noted;
+- the opkg database (``usr/lib/opkg/status`` + ``info/<pkg>.control`` / ``.list``), the
+  apk one (``lib/apk/db/installed``, OpenWrt 25.12 and later) or the dpkg one
+  (``var/lib/dpkg/status`` + ``info/<pkg>.list``);
 - the version directories under ``lib/modules``.
 And over the whole tree: version banners ("signatures") in ELF files inside a root
 filesystem and in any regular file outside one (kernel images live there).
@@ -247,6 +248,74 @@ def opkg_packages(rootfs: bytes, notes: list[str]) -> list[dict[str, Any]] | Non
     return packages
 
 
+def parse_apk_installed(raw: bytes, notes: list[str]) -> list[dict[str, Any]]:
+    """apk's text database: one stanza per package, ``K:value`` lines, blank-line separated.
+
+    Keys used: ``P`` name, ``V`` version, ``A`` arch, ``L`` licence, ``o`` origin (the
+    source package path, as opkg's ``Source:``), ``p`` provides, ``F`` a directory and
+    ``R`` a file in the last ``F``. apk keeps no CPE.
+    """
+    packages: list[dict[str, Any]] = []
+    for block in raw.split(b"\n\n"):
+        fields: dict[str, str] = {}
+        provides: list[str] = []
+        files: list[str] = []
+        truncated = False
+        folder = b""
+        for line in block.split(b"\n"):
+            if len(line) < 2 or line[1:2] != b":":
+                continue
+            key, value = chr(line[0]), line[2:].rstrip(b"\r")
+            if key == "F":
+                folder = value.strip(b"/")
+            elif key == "R":
+                if len(files) >= MAX_FILES_PER_PACKAGE:
+                    truncated = True
+                elif value and b"/" not in value and value not in (b".", b".."):
+                    path = folder + b"/" + value if folder else value
+                    files.append(show(path)[:1024])
+            elif key == "p":
+                provides = [show(v.split(b"=", 1)[0])[:128] for v in value.split(b" ") if v][:64]
+            elif key in "PVALo" and key not in fields:
+                fields[key] = clip(show(value).strip())
+        if not fields:
+            continue
+        name = fields.get("P", "")
+        if not PACKAGE_NAME.match(name):
+            notes.append(f"skipped an apk entry with an invalid package name: {name[:80]!r}")
+            continue
+        origin = fields.get("o") or None
+        packages.append(
+            {
+                "manager": "apk",
+                "name": name,
+                "version": fields.get("V", ""),
+                "architecture": fields.get("A") or None,
+                "source": origin,
+                "source_name": origin.rsplit("/", 1)[-1] if origin else None,
+                "license": fields.get("L") or None,
+                "cpe_id": None,
+                "provides": provides,
+                "files": files,
+                "files_truncated": truncated,
+            }
+        )
+        if len(packages) >= MAX_PACKAGES:
+            notes.append("apk database has more packages than the limit; truncated")
+            break
+    return packages
+
+
+def apk_packages(rootfs: bytes, notes: list[str]) -> list[dict[str, Any]] | None:
+    raw = read_regular(os.path.join(rootfs, b"lib/apk/db/installed"), DB_LIMIT + 1)
+    if raw is None:
+        return None
+    if len(raw) > DB_LIMIT:
+        notes.append("apk database larger than the read limit; truncated")
+        raw = raw[:DB_LIMIT]
+    return parse_apk_installed(raw, notes)
+
+
 def dpkg_packages(rootfs: bytes, notes: list[str]) -> list[dict[str, Any]] | None:
     status = read_regular(os.path.join(rootfs, b"var/lib/dpkg/status"), DB_LIMIT + 1)
     if status is None:
@@ -322,15 +391,18 @@ def rootfs_evidence(root: bytes, rel_parts: list[bytes]) -> dict[str, Any]:
     notes: list[str] = []
     packages = opkg_packages(rootfs, notes)
     manager: str | None = "opkg" if packages is not None else None
-    dpkg = dpkg_packages(rootfs, notes)
-    if dpkg is not None:
+    for name, reader in (("dpkg", dpkg_packages), ("apk", apk_packages)):
+        found = reader(rootfs, notes)
+        if found is None:
+            continue
         if packages is None:
-            packages, manager = dpkg, "dpkg"
+            packages, manager = found, name
         else:
-            notes.append("both opkg and dpkg databases present; only opkg was used")
-    apk = read_regular(os.path.join(rootfs, b"lib/apk/db/installed"), 1) is not None
-    if apk:
-        notes.append("an apk package database is present; it is not parsed (coverage gap)")
+            notes.append(f"both {manager} and {name} databases present; only {manager} was used")
+    apk = (
+        manager == "apk"
+        or read_regular(os.path.join(rootfs, b"lib/apk/db/installed"), 1) is not None
+    )
     return {
         "path": show(b"/".join(rel_parts)) or ".",
         "os_release": read_release(rootfs, (b"usr/lib/os-release", b"etc/os-release")),

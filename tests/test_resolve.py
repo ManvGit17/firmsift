@@ -382,3 +382,18 @@ def test_invalid_document_is_rejected() -> None:
     bom["components"][0]["type"] = "not-a-type"
     with pytest.raises(SbomValidationError):
         validate(json.dumps(bom))
+
+
+def test_openwrt_derivative_is_identified_as_openwrt() -> None:
+    # IoTGoat-style: os-release rebranded, openwrt_release still OpenWrt's own
+    ev = evidence(
+        [],
+        [],
+        os_release={"ID": "iotgoat", "NAME": "IoTGoat", "VERSION": "v1.0"},
+        openwrt_release={"DISTRIB_ID": "OpenWrt", "DISTRIB_RELEASE": "18.06.2"},
+    )
+    comps = {c.name: c for c in resolve(ev, (), default_catalog()).components}
+    owrt = comps["openwrt"]
+    assert owrt.version == "18.06.2"
+    assert owrt.cpe is not None and owrt.cpe.startswith("cpe:2.3:o:openwrt:openwrt:18.06.2")
+    assert owrt.properties["firmsift:derivative"] == "IoTGoat v1.0"

@@ -106,7 +106,24 @@ The worker runs the filter after the binary analysis (`FIRMSIFT_FILTER=on`). A C
 | OpenWrt 19.07.10 | 5,586 | 2,539 (45.5%) | 99.22% agreement |
 | OpenWrt 24.10.8 | 1,395 | 633 (45.4%) | 99.13% agreement |
 
-Almost all downgrades are kernel CVEs. Config-based kernel filtering is established prior art: FirmSift's twist is rebuilding the config from OpenWrt's published files and checking it against the image's exported symbols. Most userland CVEs stay undecided, because a stripped binary doesn't name the functions their fixes touch. The hand-check found two unsafe BusyBox verdicts, both fixed. No recall is claimed until Phase 6. Details: [docs/reachability.md](docs/reachability.md); decisions: [ADR 0008](docs/adr/0008-reachability-filter.md).
+Almost all downgrades are kernel CVEs. Config-based kernel filtering is established prior art: FirmSift's twist is rebuilding the config from OpenWrt's published files and checking it against the image's exported symbols. Most userland CVEs stay undecided, because a stripped binary doesn't name the functions their fixes touch. The hand-check found two unsafe BusyBox verdicts, both fixed. Phase 6 measures recall (below). Details: [docs/reachability.md](docs/reachability.md); decisions: [ADR 0008](docs/adr/0008-reachability-filter.md).
+
+### Evaluation: the three numbers (Phase 6)
+
+```sh
+make eval-data   # network: corpus images, pipeline runs, refdata, OpenWrt's kernel-debug build truth
+make eval        # offline: eval/run.py + eval/report.py -> eval/reports/report.md
+```
+
+From [eval/reports/report.md](eval/reports/report.md): six OpenWrt releases of one device (TP-Link Archer C7 v2), 19.07.10 to 25.12.6, unique CVEs per image.
+
+| | Result |
+|---|---|
+| **Recall**: real vulnerabilities kept (code shipped, per the release's own build artefacts; fixed by a later release) | **2,049 / 2,049** (95% CI 99.8–100%) |
+| **False positives removed** (version-matched, code not in the image) | **9,486 / 14,351 (66.1%)** |
+| **Findings per image** | **3,711 → 1,993** on average (46.3% fewer) |
+
+Against the other baselines, Syft → Grype reports 51 CVEs in all and keeps 31 of the 2,049 real ones. An EMBA-style description heuristic (S26/S118) verifies 107 of them. Truth labels about three quarters of the CVEs; the rest are counted as unknown and excluded from both sides. VPChecker's 28%/30% (Debian x86-64, per binary) is a different corpus and unit; FirmSift's cut is mostly kernel build configuration. Method: [ADR 0009](docs/adr/0009-evaluation.md); hand-check and limits (including a shared blind spot for the out-of-tree `ath10k-ct` driver): [docs/evaluation.md](docs/evaluation.md).
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 

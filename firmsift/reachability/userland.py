@@ -138,13 +138,21 @@ class UserlandContext:
     applets: list[str] | None = None  # BusyBox's applet table, when the image has one
     installed: frozenset[str] = frozenset()  # package and component names
     limits: list[str] = field(default_factory=list)
+    # Evaluation only (ADR 0009): pretend no file imports dlopen/dlsym, to count what the
+    # `unused` and `unreachable` tiers would decide without that guard. Never set in the
+    # pipeline; verdicts made with it are not stored.
+    ignore_dynamic_loading: bool = False
 
     @property
     def dlopen_users(self) -> list[str]:
+        if self.ignore_dynamic_loading:
+            return []
         return sorted(p for p, e in self.elves.items() if e.imports & DLOPEN)
 
     @property
     def dlsym_users(self) -> list[str]:
+        if self.ignore_dynamic_loading:
+            return []
         return sorted(p for p, e in self.elves.items() if e.imports & DLSYM)
 
 

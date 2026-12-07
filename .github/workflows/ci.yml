@@ -38,7 +38,7 @@ jobs:
       - name: Pull the pinned unblob image (by digest)
         run: make pull-unblob
       - name: Fetch the SHA-256-verified corpus images (OpenWrt 19.07.10 and 24.10.8, public releases)
-        run: make fetch-corpus
+        run: make fetch-test-corpus || (sleep 60 && make fetch-test-corpus)  # one retry: the OpenWrt mirror returns 503s
       - name: Build the Ghidra 12.2 image (SHA-256-checked download; the ghidra tests need it)
         run: make build-ghidra
       - run: make check

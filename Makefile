@@ -11,7 +11,7 @@ GHIDRA_IMAGE ?= firmsift/ghidra:12.2-1
 ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
-	fetch-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
+	fetch-corpus fetch-test-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
 	build-ghidra analyze binary refdata filter explain eval-data eval
 
 help: ## List targets
@@ -50,6 +50,11 @@ fetch-sample: ## Download + SHA-256-verify the Phase 0 sample image into $$FIRMS
 
 fetch-corpus: ## Download + SHA-256-verify every image in eval/corpus/images.csv
 	$(ENV) $(UV) run python -m firmsift.corpus
+
+TEST_IMAGES := openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin openwrt-24.10.8-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
+
+fetch-test-corpus: ## Download + SHA-256-verify only the two images the tests use (CI)
+	$(ENV) $(UV) run python -m firmsift.corpus $(addprefix --only ,$(TEST_IMAGES))
 
 pull-unblob: ## Pull the pinned unblob image (by digest)
 	docker pull $(UNBLOB_IMAGE)

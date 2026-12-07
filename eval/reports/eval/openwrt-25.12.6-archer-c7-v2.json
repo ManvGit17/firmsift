@@ -1,0 +1,572 @@
+{
+  "ablation": {
+    "dlopen_users": 8,
+    "dlsym_users": 2,
+    "userland_verdicts": {
+      "undecided": 6,
+      "unreachable": 1
+    },
+    "would_change": [
+      {
+        "component": "musl",
+        "cve": "CVE-2025-26519",
+        "truth": "shipped_other",
+        "verdict": "unreachable",
+        "why": "iconv is exported but imported by no file, and not reached from the exports other files import"
+      }
+    ]
+  },
+  "build_truth": {
+    "backports_modules": 110,
+    "banner": "",
+    "builtin_files": 1295,
+    "kind": "dwarf",
+    "modules": 1361,
+    "unplaced_units": 87
+  },
+  "build_truth_check": {
+    "agreement": 0.9952,
+    "counts": {
+      "built_in_not_seen": 16,
+      "built_in_seen": 726,
+      "not_built_in_not_seen": 4719,
+      "not_built_in_seen": 10
+    },
+    "disagreements": [
+      {
+        "exports": [
+          "unwind_stack_by_address"
+        ],
+        "path": "arch/mips/kernel/process.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "cpu_clear_page_function_name",
+          "cpu_copy_page_function_name"
+        ],
+        "path": "arch/mips/mm/page-funcs.S",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "has_transparent_hugepage"
+        ],
+        "path": "arch/mips/mm/tlb-r4k.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "blkdev_compat_ptr_ioctl"
+        ],
+        "path": "block/ioctl.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "swnode_gpio_undefined"
+        ],
+        "path": "drivers/gpio/gpiolib-swnode.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "pci_disable_link_state",
+          "pci_disable_link_state_locked",
+          "pci_enable_link_state"
+        ],
+        "path": "drivers/pci/pcie/aspm.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "rtc_dev_update_irq_enable_emul"
+        ],
+        "path": "drivers/rtc/dev.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "dereference_function_descriptor"
+        ],
+        "path": "kernel/extable.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "irq_inject_interrupt"
+        ],
+        "path": "kernel/irq/resend.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "local_clock",
+          "sched_clock",
+          "sched_clock_cpu"
+        ],
+        "path": "kernel/sched/clock.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "complete",
+          "complete_all",
+          "completion_done"
+        ],
+        "path": "kernel/sched/completion.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "kcpustat_cpu_fetch",
+          "kcpustat_field",
+          "task_cputime_adjusted"
+        ],
+        "path": "kernel/sched/cputime.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "sched_smt_present"
+        ],
+        "path": "kernel/sched/fair.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "play_idle_precise"
+        ],
+        "path": "kernel/sched/idle.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "avenrun"
+        ],
+        "path": "kernel/sched/loadavg.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "__init_swait_queue_head",
+          "finish_swait",
+          "prepare_to_swait_event"
+        ],
+        "path": "kernel/sched/swait.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "sched_set_fifo",
+          "sched_set_fifo_low",
+          "sched_set_normal"
+        ],
+        "path": "kernel/sched/syscalls.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "__init_waitqueue_head",
+          "__wake_up",
+          "__wake_up_locked"
+        ],
+        "path": "kernel/sched/wait.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "__var_waitqueue",
+          "__wait_on_bit",
+          "__wait_on_bit_lock"
+        ],
+        "path": "kernel/sched/wait_bit.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "get_cpu_idle_time_us",
+          "get_cpu_iowait_time_us",
+          "tick_nohz_dep_clear_cpu"
+        ],
+        "path": "kernel/time/tick-sched.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "time64_to_tm"
+        ],
+        "path": "kernel/time/timeconv.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "ioread64_hi_lo",
+          "ioread64_lo_hi",
+          "ioread64be_hi_lo"
+        ],
+        "path": "lib/iomap.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "logic_inb",
+          "logic_inl",
+          "logic_insb"
+        ],
+        "path": "lib/logic_pio.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "xz_dec_end",
+          "xz_dec_init",
+          "xz_dec_microlzma_alloc"
+        ],
+        "path": "lib/xz/xz_dec_syms.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "mptcp_crypto_hmac_sha"
+        ],
+        "path": "net/mptcp/crypto.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "validate_xmit_xfrm",
+          "xfrm_dev_offload_ok",
+          "xfrm_dev_policy_add"
+        ],
+        "path": "net/xfrm/xfrm_device.c",
+        "truth_built_in": true
+      }
+    ],
+    "status": "ok"
+  },
+  "emba": {
+    "S118: applet tar named": 1,
+    "S118: no compiled applet named": 1,
+    "S26: named file(s) export no symbol the firmware defines": 3,
+    "S26: named paths not in the kernel tree or for another architecture": 2,
+    "S26: no source path in the description": 437,
+    "S26: verified: a named file exports a symbol the firmware defines": 1,
+    "outside S26/S118: kept as listed": 5
+  },
+  "filter_confusion": {
+    "downgraded:absent": {
+      "negative": 1
+    },
+    "downgraded:not_built": {
+      "negative": 152,
+      "unknown": 28
+    },
+    "kept:present": {
+      "negative": 23,
+      "shipped_other": 25
+    },
+    "kept:undecided": {
+      "negative": 132,
+      "shipped_other": 22,
+      "unknown": 67
+    }
+  },
+  "filter_limits": [],
+  "filter_tiers": {
+    "absent": 1,
+    "not_built": 280,
+    "present": 48,
+    "undecided": 228
+  },
+  "filter_version": "2",
+  "grype": {
+    "db_built": "2026-12-05T06:20:24Z",
+    "db_schema": "v6.1.10",
+    "matches": 5,
+    "raw": "fb5b9e9cae9301db4360f22f0604f4155b748107162902ae5414c4763fe534ce-syft-1.57.2-grype-0.122.1.grype.json",
+    "status": "ok"
+  },
+  "image": {
+    "hash_source": "https://downloads.openwrt.org/releases/25.12.6/targets/ath79/generic/sha256sums",
+    "name": "openwrt-25.12.6-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin",
+    "sha256": "fb5b9e9cae9301db4360f22f0604f4155b748107162902ae5414c4763fe534ce",
+    "size": 7405859,
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/ath79/generic/openwrt-25.12.6-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin"
+  },
+  "job": "2f0070cf-d736-4ddb-8bd0-78eb50afae71",
+  "kernel_validation": 0.9912,
+  "label": "openwrt-25.12.6-archer-c7-v2",
+  "label_sources": {
+    "negative:dwarf": 308,
+    "shipped_other:component": 7,
+    "shipped_other:dwarf": 40,
+    "unknown:dwarf": 87,
+    "unknown:none": 8
+  },
+  "labels": {
+    "negative": 308,
+    "shipped_other": 47,
+    "unknown": 95
+  },
+  "misses": [],
+  "pairs": 557,
+  "phase3_check": {
+    "status": "n/a"
+  },
+  "reference": {
+    "arch": "mips",
+    "backports": "6.18.55",
+    "linux": "6.12.112",
+    "openwrt": "64900e756efa667774214f9c6b17c113222e01f7"
+  },
+  "release": "25.12.6",
+  "scores": {
+    "emba_negatives": {
+      "findings": 448,
+      "findings_in_universe": 448,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 308,
+        "removed": 0,
+        "share": 0.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 355,
+        "share": 0.1324,
+        "shipped": 47
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.0044,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 47,
+        "of": 47,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "emba_verified_only": {
+      "findings": 7,
+      "findings_in_universe": 7,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 308,
+        "removed": 308,
+        "share": 1.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 7,
+        "share": 1.0,
+        "shipped": 7
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.9844,
+      "shipped_dropped": [
+        "CVE-2025-38207",
+        "CVE-2025-39677",
+        "CVE-2025-39775",
+        "CVE-2025-39910",
+        "CVE-2025-60876",
+        "CVE-2025-71117",
+        "CVE-2025-71202",
+        "CVE-2026-100074",
+        "CVE-2026-23385",
+        "CVE-2026-23472",
+        "CVE-2026-31526",
+        "CVE-2026-31692",
+        "CVE-2026-43009",
+        "CVE-2026-43083",
+        "CVE-2026-43101",
+        "CVE-2026-43115",
+        "CVE-2026-45932",
+        "CVE-2026-46017",
+        "CVE-2026-46153",
+        "CVE-2026-46279",
+        "CVE-2026-46324",
+        "CVE-2026-52991",
+        "CVE-2026-53000",
+        "CVE-2026-53091",
+        "CVE-2026-53106",
+        "CVE-2026-53257",
+        "CVE-2026-63858",
+        "CVE-2026-63979",
+        "CVE-2026-63998",
+        "CVE-2026-63999",
+        "CVE-2026-64006",
+        "CVE-2026-64024",
+        "CVE-2026-64036",
+        "CVE-2026-64117",
+        "CVE-2026-98058",
+        "CVE-2026-98062",
+        "CVE-2026-98073",
+        "CVE-2026-98134",
+        "CVE-2026-98147",
+        "CVE-2026-98432"
+      ],
+      "shipped_recall": {
+        "kept": 7,
+        "of": 47,
+        "share": 0.1489
+      },
+      "userland_reduction": 0.1429
+    },
+    "filter": {
+      "findings": 269,
+      "findings_in_universe": 269,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 308,
+        "removed": 153,
+        "share": 0.4968
+      },
+      "misses": [],
+      "precision": {
+        "of": 202,
+        "share": 0.2327,
+        "shipped": 47
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.4022,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 47,
+        "of": 47,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "firmsift_nofilter": {
+      "findings": 450,
+      "findings_in_universe": 450,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 308,
+        "removed": 0,
+        "share": 0.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 355,
+        "share": 0.1324,
+        "shipped": 47
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.0,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 47,
+        "of": 47,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "grype": {
+      "findings": 5,
+      "findings_in_universe": 3,
+      "findings_outside_universe": 2,
+      "fp_removed": {
+        "of": 308,
+        "removed": 308,
+        "share": 1.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 3,
+        "share": 1.0,
+        "shipped": 3
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.9933,
+      "shipped_dropped": [
+        "CVE-2023-4039",
+        "CVE-2025-26519",
+        "CVE-2025-38207",
+        "CVE-2025-39677",
+        "CVE-2025-39775",
+        "CVE-2025-39910",
+        "CVE-2025-66442",
+        "CVE-2025-71117",
+        "CVE-2025-71202",
+        "CVE-2026-100074",
+        "CVE-2026-22184",
+        "CVE-2026-23385",
+        "CVE-2026-23472",
+        "CVE-2026-31526",
+        "CVE-2026-31692",
+        "CVE-2026-43009",
+        "CVE-2026-43083",
+        "CVE-2026-43101",
+        "CVE-2026-43115",
+        "CVE-2026-45932",
+        "CVE-2026-46017",
+        "CVE-2026-46153",
+        "CVE-2026-46279",
+        "CVE-2026-46324",
+        "CVE-2026-52991",
+        "CVE-2026-53000",
+        "CVE-2026-53091",
+        "CVE-2026-53106",
+        "CVE-2026-53257",
+        "CVE-2026-63858",
+        "CVE-2026-63979",
+        "CVE-2026-63998",
+        "CVE-2026-63999",
+        "CVE-2026-64006",
+        "CVE-2026-64024",
+        "CVE-2026-64036",
+        "CVE-2026-64117",
+        "CVE-2026-98058",
+        "CVE-2026-98062",
+        "CVE-2026-98073",
+        "CVE-2026-98099",
+        "CVE-2026-98134",
+        "CVE-2026-98147",
+        "CVE-2026-98432"
+      ],
+      "shipped_recall": {
+        "kept": 3,
+        "of": 47,
+        "share": 0.0638
+      },
+      "userland_reduction": 0.5714
+    }
+  },
+  "snapshot": "b369373970a317f5",
+  "universe": 450,
+  "userland_cves": 7,
+  "versions": {
+    "busybox": "1.37.0",
+    "dnsmasq": "2.93",
+    "linux": "6.12.112",
+    "linux-backports": "6.18.55",
+    "openwrt": "25.12.6"
+  }
+}

@@ -1,0 +1,598 @@
+{
+  "ablation": {
+    "dlopen_users": 8,
+    "dlsym_users": 8,
+    "userland_verdicts": {
+      "not_built": 5,
+      "present": 6,
+      "reachable": 3,
+      "undecided": 122,
+      "unreachable": 2
+    },
+    "would_change": [
+      {
+        "component": "mbedtls",
+        "cve": "CVE-2021-44732",
+        "truth": "shipped_other",
+        "verdict": "unreachable",
+        "why": "mbedtls_ssl_set_session is exported but imported by no file, and not reached from the exports other files import"
+      },
+      {
+        "component": "musl",
+        "cve": "CVE-2025-26519",
+        "truth": "shipped_other",
+        "verdict": "unreachable",
+        "why": "iconv is exported but imported by no file, and not reached from the exports other files import"
+      }
+    ]
+  },
+  "build_truth": {
+    "kind": "none"
+  },
+  "build_truth_check": {
+    "status": "skipped"
+  },
+  "emba": {
+    "S26: named file(s) export no symbol the firmware defines": 422,
+    "S26: named paths not in the kernel tree or for another architecture": 134,
+    "S26: no source path in the description": 4298,
+    "S26: verified: a named file exports a symbol the firmware defines": 95,
+    "outside S26/S118: kept as listed": 128
+  },
+  "filter_confusion": {
+    "downgraded:absent": {
+      "negative": 353
+    },
+    "downgraded:not_built": {
+      "negative": 181,
+      "unknown": 1333
+    },
+    "kept:present": {
+      "negative": 61,
+      "unknown": 460
+    },
+    "kept:undecided": {
+      "negative": 188,
+      "shipped_other": 111,
+      "unknown": 2390
+    }
+  },
+  "filter_limits": [
+    "busybox: no applet table found; applet checks skipped"
+  ],
+  "filter_tiers": {
+    "absent": 353,
+    "not_built": 1514,
+    "present": 521,
+    "undecided": 2699
+  },
+  "filter_version": "2",
+  "grype": {
+    "db_built": "2026-12-05T06:20:24Z",
+    "db_schema": "v6.1.10",
+    "matches": 19,
+    "raw": "320b88ec8bdd7cae9f99669275b3b0f48dfea5284af9d809fa5aa6ec6a792515-syft-1.57.2-grype-0.122.1.grype.json",
+    "status": "ok"
+  },
+  "image": {
+    "hash_source": "tofu:2026-12-06 (GitHub publishes no checksum for this asset; SHA-256 recorded on first download)",
+    "name": "IoTGoat-raspberry-pi2.img",
+    "sha256": "320b88ec8bdd7cae9f99669275b3b0f48dfea5284af9d809fa5aa6ec6a792515",
+    "size": 33306530,
+    "url": "https://github.com/OWASP/IoTGoat/releases/download/v1.0/IoTGoat-raspberry-pi2.img"
+  },
+  "job": "9c0b3e69-513b-43cd-b4a1-d9f722ce911e",
+  "kernel_validation": 0.9898,
+  "label": "iotgoat-v1.0-rpi2",
+  "label_sources": {
+    "negative:hand": 5,
+    "negative:none": 778,
+    "shipped_other:component": 111,
+    "unknown:none": 4183
+  },
+  "labels": {
+    "negative": 783,
+    "shipped_other": 111,
+    "unknown": 4183
+  },
+  "misses": [],
+  "pairs": 5087,
+  "phase3_check": {
+    "status": "n/a"
+  },
+  "planted": [
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 1,
+          "of": 1,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 1,
+          "of": 1,
+          "pass": true
+        },
+        "filter": {
+          "kept": 1,
+          "of": 1,
+          "pass": true
+        },
+        "firmsift_nofilter": {
+          "kept": 1,
+          "of": 1,
+          "pass": true
+        },
+        "grype": {
+          "kept": 0,
+          "of": 1,
+          "pass": false
+        }
+      },
+      "check": "cve",
+      "component": "openwrt",
+      "id": "P1",
+      "statement": "IoT #4 Lack of Secure Update Mechanism: insecure package update defaults, CVE-2020-7982 (opkg)",
+      "version": "18.06.2",
+      "want": [
+        "CVE-2020-7982"
+      ]
+    },
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 8,
+          "of": 8,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 8,
+          "of": 8,
+          "pass": true
+        },
+        "filter": {
+          "kept": 8,
+          "of": 8,
+          "pass": true
+        },
+        "firmsift_nofilter": {
+          "kept": 8,
+          "of": 8,
+          "pass": true
+        },
+        "grype": {
+          "kept": 0,
+          "of": 8,
+          "pass": false
+        }
+      },
+      "check": "overflow_cves",
+      "component": "dnsmasq",
+      "id": "P2",
+      "statement": "IoT #2 Insecure Network Services: dnsmasq has heap and stack overflows",
+      "version": "2.73",
+      "want": [
+        "CVE-2017-14491",
+        "CVE-2017-14492",
+        "CVE-2017-14493",
+        "CVE-2020-25681",
+        "CVE-2020-25682",
+        "CVE-2020-25683",
+        "CVE-2020-25687",
+        "CVE-2026-12725"
+      ]
+    },
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 24,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 24,
+          "pass": true
+        },
+        "filter": {
+          "kept": 24,
+          "pass": true
+        },
+        "firmsift_nofilter": {
+          "kept": 24,
+          "pass": true
+        },
+        "grype": {
+          "kept": 0,
+          "pass": false
+        }
+      },
+      "check": "component_cves",
+      "component": "dnsmasq",
+      "id": "P3",
+      "statement": "IoT #5 Outdated Components: dnsmasq with CVEs",
+      "version": "2.73",
+      "want": []
+    },
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 1,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 1,
+          "pass": true
+        },
+        "filter": {
+          "kept": 0,
+          "pass": false
+        },
+        "firmsift_nofilter": {
+          "kept": 1,
+          "pass": true
+        },
+        "grype": {
+          "kept": 0,
+          "pass": false
+        }
+      },
+      "check": "component_cves",
+      "component": "ppp",
+      "id": "P4",
+      "statement": "IoT #5 Outdated Components: pppd with CVEs",
+      "version": "2.4.7",
+      "want": []
+    },
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 4815,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 95,
+          "pass": true
+        },
+        "filter": {
+          "kept": 3087,
+          "pass": true
+        },
+        "firmsift_nofilter": {
+          "kept": 4949,
+          "pass": true
+        },
+        "grype": {
+          "kept": 0,
+          "pass": false
+        }
+      },
+      "check": "component_cves",
+      "component": "linux",
+      "id": "P5",
+      "statement": "IoT #5 Outdated Components: Linux kernel with CVEs",
+      "version": "4.9.152",
+      "want": []
+    },
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 18,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 18,
+          "pass": true
+        },
+        "filter": {
+          "kept": 18,
+          "pass": true
+        },
+        "firmsift_nofilter": {
+          "kept": 18,
+          "pass": true
+        },
+        "grype": {
+          "kept": 19,
+          "pass": true
+        }
+      },
+      "check": "component_cves",
+      "component": "busybox",
+      "id": "P6",
+      "statement": "IoT #5 Outdated Components: BusyBox with CVEs",
+      "version": "1.28.4",
+      "want": []
+    },
+    {
+      "baselines": {
+        "emba_negatives": {
+          "kept": 12,
+          "pass": true
+        },
+        "emba_verified_only": {
+          "kept": 12,
+          "pass": true
+        },
+        "filter": {
+          "kept": 12,
+          "pass": true
+        },
+        "firmsift_nofilter": {
+          "kept": 12,
+          "pass": true
+        },
+        "grype": {
+          "kept": 0,
+          "pass": false
+        }
+      },
+      "check": "component_cves",
+      "component": "wpa_supplicant",
+      "id": "P7",
+      "statement": "IoT #5 Outdated Components: wpa_supplicant with CVEs",
+      "version": "2.7-devel",
+      "want": []
+    }
+  ],
+  "reference": {
+    "arch": "arm",
+    "backports": "2017-11-01",
+    "linux": "4.9.152",
+    "openwrt": "a02809f61bf9fda0387d37bd05d0bcfe8397e25d"
+  },
+  "release": null,
+  "scores": {
+    "emba_negatives": {
+      "findings": 4943,
+      "findings_in_universe": 4943,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 783,
+        "removed": 5,
+        "share": 0.0064
+      },
+      "misses": [],
+      "precision": {
+        "of": 889,
+        "share": 0.1249,
+        "shipped": 111
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.0264,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 111,
+        "of": 111,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "emba_verified_only": {
+      "findings": 223,
+      "findings_in_universe": 223,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 783,
+        "removed": 778,
+        "share": 0.9936
+      },
+      "misses": [],
+      "precision": {
+        "of": 116,
+        "share": 0.9569,
+        "shipped": 111
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.9561,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 111,
+        "of": 111,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "filter": {
+      "findings": 3210,
+      "findings_in_universe": 3210,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 783,
+        "removed": 534,
+        "share": 0.682
+      },
+      "misses": [],
+      "precision": {
+        "of": 360,
+        "share": 0.3083,
+        "shipped": 111
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.3677,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 111,
+        "of": 111,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0391
+    },
+    "firmsift_nofilter": {
+      "findings": 5077,
+      "findings_in_universe": 5077,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 783,
+        "removed": 0,
+        "share": 0.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 894,
+        "share": 0.1242,
+        "shipped": 111
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.0,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 111,
+        "of": 111,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "grype": {
+      "findings": 19,
+      "findings_in_universe": 18,
+      "findings_outside_universe": 1,
+      "fp_removed": {
+        "of": 783,
+        "removed": 783,
+        "share": 1.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 18,
+        "share": 1.0,
+        "shipped": 18
+      },
+      "recall": {
+        "kept": 0,
+        "of": 0,
+        "share": null,
+        "wilson95": null
+      },
+      "reduction": 0.9965,
+      "shipped_dropped": [
+        "CVE-2014-5461",
+        "CVE-2015-8899",
+        "CVE-2017-13704",
+        "CVE-2017-14491",
+        "CVE-2017-14492",
+        "CVE-2017-14493",
+        "CVE-2017-14494",
+        "CVE-2017-14495",
+        "CVE-2017-14496",
+        "CVE-2017-15107",
+        "CVE-2018-12886",
+        "CVE-2018-15599",
+        "CVE-2019-11555",
+        "CVE-2019-12953",
+        "CVE-2019-13377",
+        "CVE-2019-14513",
+        "CVE-2019-14697",
+        "CVE-2019-14834",
+        "CVE-2019-15847",
+        "CVE-2019-16275",
+        "CVE-2019-16910",
+        "CVE-2019-18222",
+        "CVE-2019-9494",
+        "CVE-2019-9495",
+        "CVE-2019-9496",
+        "CVE-2019-9497",
+        "CVE-2019-9498",
+        "CVE-2019-9499",
+        "CVE-2020-10941",
+        "CVE-2020-12762",
+        "CVE-2020-16150",
+        "CVE-2020-25681",
+        "CVE-2020-25682",
+        "CVE-2020-25683",
+        "CVE-2020-25684",
+        "CVE-2020-25685",
+        "CVE-2020-25686",
+        "CVE-2020-25687",
+        "CVE-2020-28928",
+        "CVE-2020-36254",
+        "CVE-2020-36421",
+        "CVE-2020-36422",
+        "CVE-2020-36423",
+        "CVE-2020-36424",
+        "CVE-2020-36425",
+        "CVE-2020-36426",
+        "CVE-2020-36475",
+        "CVE-2020-36476",
+        "CVE-2020-36477",
+        "CVE-2020-36478",
+        "CVE-2021-24119",
+        "CVE-2021-27803",
+        "CVE-2021-3448",
+        "CVE-2021-36369",
+        "CVE-2021-36647",
+        "CVE-2021-37322",
+        "CVE-2021-43519",
+        "CVE-2021-43666",
+        "CVE-2021-44732",
+        "CVE-2021-45451",
+        "CVE-2022-0934",
+        "CVE-2022-23303",
+        "CVE-2022-23304",
+        "CVE-2022-35409",
+        "CVE-2022-37660",
+        "CVE-2022-46392",
+        "CVE-2022-46393",
+        "CVE-2023-28450",
+        "CVE-2023-4039",
+        "CVE-2023-43615",
+        "CVE-2023-48795",
+        "CVE-2023-50387",
+        "CVE-2023-52160",
+        "CVE-2023-52353",
+        "CVE-2024-23170",
+        "CVE-2024-23775",
+        "CVE-2024-28960",
+        "CVE-2025-24912",
+        "CVE-2025-26519",
+        "CVE-2025-27809",
+        "CVE-2025-27810",
+        "CVE-2025-47917",
+        "CVE-2025-48965",
+        "CVE-2025-52496",
+        "CVE-2025-52497",
+        "CVE-2025-54764",
+        "CVE-2025-59438",
+        "CVE-2025-66442",
+        "CVE-2026-12725",
+        "CVE-2026-12969",
+        "CVE-2026-34871",
+        "CVE-2026-34872",
+        "CVE-2026-58374"
+      ],
+      "shipped_recall": {
+        "kept": 18,
+        "of": 111,
+        "share": 0.1622
+      },
+      "userland_reduction": 0.8594
+    }
+  },
+  "snapshot": "b369373970a317f5",
+  "universe": 5077,
+  "userland_cves": 128,
+  "versions": {
+    "busybox": "1.28.4",
+    "dnsmasq": "2.73",
+    "linux": "4.9.152",
+    "openwrt": "18.06.2"
+  }
+}

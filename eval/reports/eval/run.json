@@ -1,0 +1,280 @@
+{
+  "command": "make eval",
+  "commit": "79288ba4747699dbf7ea951b734279b40b24a8cf",
+  "filter_version": "2",
+  "images": [
+    {
+      "file": "openwrt-19.07.10-archer-c7-v2.json",
+      "label": "openwrt-19.07.10-archer-c7-v2"
+    },
+    {
+      "file": "openwrt-21.02.7-archer-c7-v2.json",
+      "label": "openwrt-21.02.7-archer-c7-v2"
+    },
+    {
+      "file": "openwrt-22.03.7-archer-c7-v2.json",
+      "label": "openwrt-22.03.7-archer-c7-v2"
+    },
+    {
+      "file": "openwrt-23.05.6-archer-c7-v2.json",
+      "label": "openwrt-23.05.6-archer-c7-v2"
+    },
+    {
+      "file": "openwrt-24.10.8-archer-c7-v2.json",
+      "label": "openwrt-24.10.8-archer-c7-v2"
+    },
+    {
+      "file": "openwrt-25.12.6-archer-c7-v2.json",
+      "label": "openwrt-25.12.6-archer-c7-v2"
+    },
+    {
+      "file": "iotgoat-v1.0-rpi2.json",
+      "label": "iotgoat-v1.0-rpi2"
+    }
+  ],
+  "refdata": {
+    "buildtruth:19.07.10": {
+      "hash_from": "https://downloads.openwrt.org/releases/19.07.10/targets/ath79/generic/sha256sums",
+      "index": "buildtruth/19.07.10.json.gz",
+      "kind": "config",
+      "sha256": "aaf12a88e4ff4cb89ff3a6dae31ff9fc16e70f0e735ada892185f00129dc1cde",
+      "size": 76939924,
+      "tarball_deleted": true,
+      "url": "https://downloads.openwrt.org/releases/19.07.10/targets/ath79/generic/openwrt-sdk-19.07.10-ath79-generic_gcc-7.5.0_musl.Linux-x86_64.tar.xz"
+    },
+    "buildtruth:21.02.7": {
+      "hash_from": "https://downloads.openwrt.org/releases/21.02.7/targets/ath79/generic/sha256sums",
+      "index": "buildtruth/21.02.7.json.gz",
+      "kind": "dwarf",
+      "sha256": "77d98db61d07ce7bb5384a973b048a2270e3551919ef91c1dd6be799928e9d6f",
+      "size": 97893703,
+      "tarball_deleted": true,
+      "url": "https://downloads.openwrt.org/releases/21.02.7/targets/ath79/generic/kernel-debug.tar.zst"
+    },
+    "buildtruth:22.03.7": {
+      "hash_from": "https://downloads.openwrt.org/releases/22.03.7/targets/ath79/generic/sha256sums",
+      "index": "buildtruth/22.03.7.json.gz",
+      "kind": "dwarf",
+      "sha256": "185204f04ac7d563d3e11b02d7f0db8775c9c68b6902326f9bf37014d5346a16",
+      "size": 75719943,
+      "tarball_deleted": true,
+      "url": "https://downloads.openwrt.org/releases/22.03.7/targets/ath79/generic/kernel-debug.tar.zst"
+    },
+    "buildtruth:23.05.6": {
+      "hash_from": "https://downloads.openwrt.org/releases/23.05.6/targets/ath79/generic/sha256sums",
+      "index": "buildtruth/23.05.6.json.gz",
+      "kind": "dwarf",
+      "sha256": "62a428753288f1aff2486b1ea74618838dc12b134b4bc2feaf2d4a32f5dff571",
+      "size": 82368807,
+      "tarball_deleted": true,
+      "url": "https://downloads.openwrt.org/releases/23.05.6/targets/ath79/generic/kernel-debug.tar.zst"
+    },
+    "buildtruth:24.10.8": {
+      "hash_from": "https://downloads.openwrt.org/releases/24.10.8/targets/ath79/generic/sha256sums",
+      "index": "buildtruth/24.10.8.json.gz",
+      "kind": "dwarf",
+      "sha256": "6aaa0139794d4df8a43d18ab9da53b5164bc053f50012b2ac3b374955970ad4d",
+      "size": 93092984,
+      "tarball_deleted": true,
+      "url": "https://downloads.openwrt.org/releases/24.10.8/targets/ath79/generic/kernel-debug.tar.zst"
+    },
+    "buildtruth:25.12.6": {
+      "hash_from": "https://downloads.openwrt.org/releases/25.12.6/targets/ath79/generic/sha256sums",
+      "index": "buildtruth/25.12.6.json.gz",
+      "kind": "dwarf",
+      "sha256": "c589eff4d2a6823ff04b9cda5328470e3b8c4e85dae37d5f4430751a280ba820",
+      "size": 102353480,
+      "tarball_deleted": true,
+      "url": "https://downloads.openwrt.org/releases/25.12.6/targets/ath79/generic/kernel-debug.tar.zst"
+    },
+    "nvd-refs": {
+      "cves": 189
+    },
+    "openwrt:v18.06.2:brcm2708/bcm2709": {
+      "commit": "a02809f61bf9fda0387d37bd05d0bcfe8397e25d",
+      "index": "openwrt/v18.06.2.json",
+      "ref": "v18.06.2",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "openwrt:v19.07.10:ath79/generic": {
+      "commit": "d03dc49943db1d02ff89e056a18eefe5e2d51dec",
+      "index": "openwrt/v19.07.10.json",
+      "ref": "v19.07.10",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "openwrt:v21.02.7:ath79/generic": {
+      "commit": "57a6d97ddf8f6541a52e0f8fad8c6f47685a1bc3",
+      "index": "openwrt/v21.02.7.json",
+      "ref": "v21.02.7",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "openwrt:v22.03.7:ath79/generic": {
+      "commit": "b5dc35c8bb260e56ab7280264fb9270544a7d69f",
+      "index": "openwrt/v22.03.7.json",
+      "ref": "v22.03.7",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "openwrt:v23.05.6:ath79/generic": {
+      "commit": "761ee326d7e0c9be4569ec1428816c008a202757",
+      "index": "openwrt/v23.05.6.json",
+      "ref": "v23.05.6",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "openwrt:v24.10.8:ath79/generic": {
+      "commit": "0b795ce79e23b553aa184080c390f9ce92a2b6d4",
+      "index": "openwrt/v24.10.8.json",
+      "ref": "v24.10.8",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "openwrt:v25.12.6:ath79/generic": {
+      "commit": "64900e756efa667774214f9c6b17c113222e01f7",
+      "index": "openwrt/v25.12.6.json",
+      "ref": "v25.12.6",
+      "url": "https://github.com/openwrt/openwrt.git"
+    },
+    "patches": {
+      "failed": 20,
+      "index": "patches/index.json",
+      "ok": 59
+    },
+    "tree:backports-2017-11-01": {
+      "files": 2198,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-2017-11-01.json.gz",
+      "sha256": "8437ab7886b988c8152e7a4db30b7f41009e49a3b2cb863edd05da1ecd7eb05a",
+      "size": 5550432,
+      "tarball_deleted": true,
+      "url": "https://mirror2.openwrt.org/sources/backports-2017-11-01.tar.xz"
+    },
+    "tree:backports-4.19.237": {
+      "files": 2663,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-4.19.237.json.gz",
+      "sha256": "e40ce1f4b707d5b1b5da3f4470f1ccf4f565602323424c89d956069df701bffd",
+      "size": 6679832,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/projects/backports/stable/v4.19.237/backports-4.19.237-1.tar.xz"
+    },
+    "tree:backports-5.10.168": {
+      "files": 2734,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-5.10.168.json.gz",
+      "sha256": "ba43215e99b367febaad507c94423b156c7af9a415d978fbc630e9e8d6641d73",
+      "size": 7048904,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/projects/backports/stable/v5.10.168/backports-5.10.168-1.tar.xz"
+    },
+    "tree:backports-5.15.162": {
+      "files": 2675,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-5.15.162.json.gz",
+      "sha256": "00444ab103f5e4ce34d3ba7895289d2b78b84f14a35f9021b60cb1a0270dfec5",
+      "size": 7014496,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/projects/backports/stable/v5.15.162/backports-5.15.162-1.tar.xz"
+    },
+    "tree:backports-6.1.145": {
+      "files": 2630,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-6.1.145.json.gz",
+      "sha256": "05f2c39f1be0aab49014a6e27a9492ce7ed0491f552db8a07f3ba0de33b9317d",
+      "size": 7253500,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/projects/backports/stable/v6.1.145/backports-6.1.145-1.tar.xz"
+    },
+    "tree:backports-6.12.96": {
+      "files": 2748,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-6.12.96.json.gz",
+      "sha256": "816882e80cd6eb7f10d2851f634ca7964eb47a62f64eff4bf6f92ffdf8593650",
+      "size": 11622513,
+      "tarball_deleted": true,
+      "url": "https://github.com/openwrt/backports/releases/download/backports-v6.12.96/backports-6.12.96.tar.zst"
+    },
+    "tree:backports-6.18.55": {
+      "files": 2879,
+      "hash_from": "package/kernel/mac80211/Makefile",
+      "index": "trees/backports-6.18.55.json.gz",
+      "sha256": "ca3666d1b89a0399747fb9b9fd7b0a4d0a1568548198d800acaf7ca0e8659979",
+      "size": 12322626,
+      "tarball_deleted": true,
+      "url": "https://github.com/openwrt/backports/releases/download/backports-v6.18.55/backports-6.18.55.tar.zst"
+    },
+    "tree:linux-4.14.275": {
+      "files": 61348,
+      "hash_from": "include/kernel-version.mk",
+      "index": "trees/linux-4.14.275.json.gz",
+      "sha256": "100a9960fb2d8e079c9feeef640715a7fb749ed728a57e427f9e2443212e58f9",
+      "size": 104573184,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.14.275.tar.xz"
+    },
+    "tree:linux-4.9.152": {
+      "files": 56279,
+      "hash_from": "include/kernel-version.mk",
+      "index": "trees/linux-4.9.152.json.gz",
+      "sha256": "90e47b85c09af47eefafe851685ee731538f640b0650a6a9cfa0234436708e39",
+      "size": 93404472,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.9.152.tar.xz"
+    },
+    "tree:linux-5.10.221": {
+      "files": 70636,
+      "hash_from": "include/kernel-5.10",
+      "index": "trees/linux-5.10.221.json.gz",
+      "sha256": "da1dd47febac4f7856654038a47703666da3afba348b8e96e39584e0972e2725",
+      "size": 120696852,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.10.221.tar.xz"
+    },
+    "tree:linux-5.15.189": {
+      "files": 73663,
+      "hash_from": "include/kernel-5.15",
+      "index": "trees/linux-5.15.189.json.gz",
+      "sha256": "e3d0025b87278e14733cb326700f17c7cceb54d920622b0d5fcd58a88c6850c3",
+      "size": 126768696,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.15.189.tar.xz"
+    },
+    "tree:linux-5.4.238": {
+      "files": 65719,
+      "hash_from": "include/kernel-5.4",
+      "index": "trees/linux-5.4.238.json.gz",
+      "sha256": "70a2b2da85598eba6a73cdc0749e441cbdf3011d9babcb7028a46aa8d98aa91f",
+      "size": 113013580,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.4.238.tar.xz"
+    },
+    "tree:linux-6.12.112": {
+      "files": 86646,
+      "hash_from": "target/linux/generic/kernel-6.12",
+      "index": "trees/linux-6.12.112.json.gz",
+      "sha256": "164dc9d1f6c93c61a15e1f071c48379b467f2b17c469cce7223471968208ed03",
+      "size": 148648524,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.112.tar.xz"
+    },
+    "tree:linux-6.6.144": {
+      "files": 81686,
+      "hash_from": "include/kernel-6.6",
+      "index": "trees/linux-6.6.144.json.gz",
+      "sha256": "ec19b8307b495078cdc03749e63cb3802ac23cf6122c82eb9719feeb4557ecc3",
+      "size": 140674336,
+      "tarball_deleted": true,
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.144.tar.xz"
+    },
+    "vulns": {
+      "commit": "22d2a6bbc9210f6db0548d6151045f3f73bf7d60",
+      "cves": 20692,
+      "index": "vulns-index.json.gz",
+      "url": "https://git.kernel.org/pub/scm/linux/security/vulns.git"
+    }
+  },
+  "snapshot": "b369373970a317f5",
+  "tools": {
+    "ghidra": "firmsift/ghidra:12.2-1",
+    "grype": "anchore/grype:v0.122.1",
+    "syft": "anchore/syft:v1.57.2",
+    "unblob": "ghcr.io/onekey-sec/unblob:26.11.26@sha256:6d80501604a3c7ab1f780e9a3c755419e85ea2d5211777d54f2241e8ed613bb9"
+  }
+}

@@ -1,0 +1,979 @@
+{
+  "ablation": {
+    "dlopen_users": 8,
+    "dlsym_users": 2,
+    "userland_verdicts": {
+      "not_built": 8,
+      "present": 2,
+      "undecided": 13,
+      "unreachable": 1
+    },
+    "would_change": [
+      {
+        "component": "musl",
+        "cve": "CVE-2025-26519",
+        "truth": "shipped_other",
+        "verdict": "unreachable",
+        "why": "iconv is exported but imported by no file, and not reached from the exports other files import"
+      }
+    ]
+  },
+  "build_truth": {
+    "backports_modules": 105,
+    "banner": "",
+    "builtin_files": 1269,
+    "kind": "dwarf",
+    "modules": 1316,
+    "unplaced_units": 89
+  },
+  "build_truth_check": {
+    "agreement": 0.9955,
+    "counts": {
+      "built_in_not_seen": 15,
+      "built_in_seen": 708,
+      "not_built_in_not_seen": 4571,
+      "not_built_in_seen": 9
+    },
+    "disagreements": [
+      {
+        "exports": [
+          "unwind_stack_by_address"
+        ],
+        "path": "arch/mips/kernel/process.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "cpu_clear_page_function_name",
+          "cpu_copy_page_function_name"
+        ],
+        "path": "arch/mips/mm/page-funcs.S",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "has_transparent_hugepage"
+        ],
+        "path": "arch/mips/mm/tlb-r4k.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "blkdev_compat_ptr_ioctl"
+        ],
+        "path": "block/ioctl.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "rtc_dev_update_irq_enable_emul"
+        ],
+        "path": "drivers/rtc/dev.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "dereference_function_descriptor"
+        ],
+        "path": "kernel/extable.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "irq_inject_interrupt"
+        ],
+        "path": "kernel/irq/resend.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "local_clock",
+          "sched_clock",
+          "sched_clock_cpu"
+        ],
+        "path": "kernel/sched/clock.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "complete",
+          "complete_all",
+          "completion_done"
+        ],
+        "path": "kernel/sched/completion.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "kcpustat_cpu_fetch",
+          "kcpustat_field",
+          "task_cputime_adjusted"
+        ],
+        "path": "kernel/sched/cputime.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "sched_smt_present"
+        ],
+        "path": "kernel/sched/fair.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "play_idle_precise"
+        ],
+        "path": "kernel/sched/idle.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "avenrun"
+        ],
+        "path": "kernel/sched/loadavg.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "__init_swait_queue_head",
+          "finish_swait",
+          "prepare_to_swait_event"
+        ],
+        "path": "kernel/sched/swait.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "__init_waitqueue_head",
+          "__wake_up",
+          "__wake_up_locked"
+        ],
+        "path": "kernel/sched/wait.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "__var_waitqueue",
+          "__wait_on_bit",
+          "__wait_on_bit_lock"
+        ],
+        "path": "kernel/sched/wait_bit.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "get_cpu_idle_time_us",
+          "get_cpu_iowait_time_us",
+          "tick_nohz_dep_clear_cpu"
+        ],
+        "path": "kernel/time/tick-sched.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "time64_to_tm"
+        ],
+        "path": "kernel/time/timeconv.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "ioread64_hi_lo",
+          "ioread64_lo_hi",
+          "ioread64be_hi_lo"
+        ],
+        "path": "lib/iomap.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "logic_inb",
+          "logic_inl",
+          "logic_insb"
+        ],
+        "path": "lib/logic_pio.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "xz_dec_end",
+          "xz_dec_init",
+          "xz_dec_microlzma_alloc"
+        ],
+        "path": "lib/xz/xz_dec_syms.c",
+        "truth_built_in": false
+      },
+      {
+        "exports": [
+          "validate_slab_cache"
+        ],
+        "path": "mm/slub.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "mptcp_crypto_hmac_sha"
+        ],
+        "path": "net/mptcp/crypto.c",
+        "truth_built_in": true
+      },
+      {
+        "exports": [
+          "validate_xmit_xfrm",
+          "xfrm_dev_offload_ok",
+          "xfrm_dev_policy_add"
+        ],
+        "path": "net/xfrm/xfrm_device.c",
+        "truth_built_in": true
+      }
+    ],
+    "status": "ok"
+  },
+  "emba": {
+    "S118: applet awk named": 2,
+    "S118: applet tar named": 1,
+    "S118: no compiled applet named": 4,
+    "S26: named file(s) export no symbol the firmware defines": 20,
+    "S26: named paths not in the kernel tree or for another architecture": 5,
+    "S26: no source path in the description": 1345,
+    "S26: verified: a named file exports a symbol the firmware defines": 1,
+    "outside S26/S118: kept as listed": 17
+  },
+  "filter_confusion": {
+    "downgraded:absent": {
+      "negative": 45
+    },
+    "downgraded:absent+not_built": {
+      "negative": 1
+    },
+    "downgraded:not_built": {
+      "negative": 529,
+      "unknown": 58
+    },
+    "kept:present": {
+      "negative": 29,
+      "positive": 82,
+      "shipped_other": 17,
+      "unknown": 2
+    },
+    "kept:undecided": {
+      "negative": 377,
+      "positive": 26,
+      "shipped_other": 16,
+      "unknown": 213
+    }
+  },
+  "filter_limits": [],
+  "filter_tiers": {
+    "absent": 46,
+    "not_built": 1104,
+    "present": 130,
+    "undecided": 645
+  },
+  "filter_version": "2",
+  "grype": {
+    "db_built": "2026-12-05T06:20:24Z",
+    "db_schema": "v6.1.10",
+    "matches": 8,
+    "raw": "6a1d16dd3cb7c6457edf873e39e724e8dd1ba4ca670b843d37b0d42b31902919-syft-1.57.2-grype-0.122.1.grype.json",
+    "status": "ok"
+  },
+  "image": {
+    "hash_source": "https://downloads.openwrt.org/releases/24.10.8/targets/ath79/generic/sha256sums",
+    "name": "openwrt-24.10.8-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin",
+    "sha256": "6a1d16dd3cb7c6457edf873e39e724e8dd1ba4ca670b843d37b0d42b31902919",
+    "size": 7012677,
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/ath79/generic/openwrt-24.10.8-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin"
+  },
+  "job": "194e9325-4284-40f7-b2f0-755f706fbc30",
+  "kernel_validation": 0.9913,
+  "label": "openwrt-24.10.8-archer-c7-v2",
+  "label_sources": {
+    "negative:dwarf": 973,
+    "negative:hand": 8,
+    "positive:component": 5,
+    "positive:dwarf": 103,
+    "shipped_other:component": 5,
+    "shipped_other:dwarf": 28,
+    "unknown:dwarf": 241,
+    "unknown:none": 32
+  },
+  "labels": {
+    "negative": 981,
+    "positive": 108,
+    "shipped_other": 33,
+    "unknown": 273
+  },
+  "misses": [],
+  "pairs": 1925,
+  "phase3_check": {
+    "phase3_unique": 1395,
+    "status": "ok",
+    "universe": 1395
+  },
+  "reference": {
+    "arch": "mips",
+    "backports": "6.12.96",
+    "linux": "6.6.144",
+    "openwrt": "0b795ce79e23b553aa184080c390f9ce92a2b6d4"
+  },
+  "release": "24.10.8",
+  "scores": {
+    "emba_negatives": {
+      "findings": 1390,
+      "findings_in_universe": 1390,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 981,
+        "removed": 2,
+        "share": 0.002
+      },
+      "misses": [],
+      "precision": {
+        "of": 1120,
+        "share": 0.1259,
+        "shipped": 141
+      },
+      "recall": {
+        "kept": 108,
+        "of": 108,
+        "share": 1.0,
+        "wilson95": [
+          0.9657,
+          1.0
+        ]
+      },
+      "reduction": 0.0036,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 141,
+        "of": 141,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "emba_verified_only": {
+      "findings": 21,
+      "findings_in_universe": 21,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 981,
+        "removed": 973,
+        "share": 0.9918
+      },
+      "misses": [
+        "CVE-2022-48174",
+        "CVE-2023-42363",
+        "CVE-2023-42366",
+        "CVE-2024-14040",
+        "CVE-2024-27010",
+        "CVE-2024-27012",
+        "CVE-2024-41045",
+        "CVE-2024-46698",
+        "CVE-2024-46701",
+        "CVE-2024-46754",
+        "CVE-2024-46834",
+        "CVE-2024-47702",
+        "CVE-2024-47703",
+        "CVE-2024-47794",
+        "CVE-2024-49885",
+        "CVE-2024-49888",
+        "CVE-2024-50028",
+        "CVE-2024-56702",
+        "CVE-2024-57974",
+        "CVE-2025-21696",
+        "CVE-2025-21768",
+        "CVE-2025-21825",
+        "CVE-2025-37807",
+        "CVE-2025-37834",
+        "CVE-2025-38060",
+        "CVE-2025-38279",
+        "CVE-2025-38591",
+        "CVE-2025-39754",
+        "CVE-2025-71072",
+        "CVE-2025-71227",
+        "CVE-2026-23152",
+        "CVE-2026-23247",
+        "CVE-2026-23276",
+        "CVE-2026-31487",
+        "CVE-2026-31516",
+        "CVE-2026-31531",
+        "CVE-2026-31663",
+        "CVE-2026-43036",
+        "CVE-2026-43198",
+        "CVE-2026-43216",
+        "CVE-2026-45897",
+        "CVE-2026-45901",
+        "CVE-2026-45949",
+        "CVE-2026-52988",
+        "CVE-2026-52990",
+        "CVE-2026-53005",
+        "CVE-2026-53078",
+        "CVE-2026-53089",
+        "CVE-2026-53090",
+        "CVE-2026-53120",
+        "CVE-2026-53156",
+        "CVE-2026-53258",
+        "CVE-2026-53400",
+        "CVE-2026-63829",
+        "CVE-2026-63978",
+        "CVE-2026-64017",
+        "CVE-2026-64279",
+        "CVE-2026-64294",
+        "CVE-2026-64299",
+        "CVE-2026-64306",
+        "CVE-2026-64326",
+        "CVE-2026-64352",
+        "CVE-2026-64355",
+        "CVE-2026-64368",
+        "CVE-2026-64370",
+        "CVE-2026-64371",
+        "CVE-2026-64375",
+        "CVE-2026-64378",
+        "CVE-2026-64422",
+        "CVE-2026-64423",
+        "CVE-2026-64424",
+        "CVE-2026-64508",
+        "CVE-2026-64523",
+        "CVE-2026-64525",
+        "CVE-2026-64530",
+        "CVE-2026-64538",
+        "CVE-2026-64542",
+        "CVE-2026-64545",
+        "CVE-2026-64548",
+        "CVE-2026-64554",
+        "CVE-2026-64560",
+        "CVE-2026-64563",
+        "CVE-2026-64568",
+        "CVE-2026-64570",
+        "CVE-2026-64572",
+        "CVE-2026-64574",
+        "CVE-2026-64576",
+        "CVE-2026-64579",
+        "CVE-2026-64580",
+        "CVE-2026-64581",
+        "CVE-2026-68118",
+        "CVE-2026-68121",
+        "CVE-2026-68132",
+        "CVE-2026-68136",
+        "CVE-2026-68138",
+        "CVE-2026-68145",
+        "CVE-2026-68149",
+        "CVE-2026-98063",
+        "CVE-2026-98064",
+        "CVE-2026-98075",
+        "CVE-2026-98095",
+        "CVE-2026-98096",
+        "CVE-2026-98101",
+        "CVE-2026-98102",
+        "CVE-2026-98103",
+        "CVE-2026-98158"
+      ],
+      "precision": {
+        "of": 15,
+        "share": 0.4667,
+        "shipped": 7
+      },
+      "recall": {
+        "kept": 2,
+        "of": 108,
+        "share": 0.0185,
+        "wilson95": [
+          0.0051,
+          0.065
+        ]
+      },
+      "reduction": 0.9849,
+      "shipped_dropped": [
+        "CVE-2022-48174",
+        "CVE-2023-42363",
+        "CVE-2023-42366",
+        "CVE-2024-14040",
+        "CVE-2024-27010",
+        "CVE-2024-27012",
+        "CVE-2024-41045",
+        "CVE-2024-46698",
+        "CVE-2024-46701",
+        "CVE-2024-46754",
+        "CVE-2024-46834",
+        "CVE-2024-47702",
+        "CVE-2024-47703",
+        "CVE-2024-47794",
+        "CVE-2024-49885",
+        "CVE-2024-49888",
+        "CVE-2024-50028",
+        "CVE-2024-56702",
+        "CVE-2024-57974",
+        "CVE-2025-21696",
+        "CVE-2025-21768",
+        "CVE-2025-21825",
+        "CVE-2025-37807",
+        "CVE-2025-37834",
+        "CVE-2025-38060",
+        "CVE-2025-38279",
+        "CVE-2025-38591",
+        "CVE-2025-39677",
+        "CVE-2025-39754",
+        "CVE-2025-39910",
+        "CVE-2025-60876",
+        "CVE-2025-71072",
+        "CVE-2025-71202",
+        "CVE-2025-71227",
+        "CVE-2026-100074",
+        "CVE-2026-23152",
+        "CVE-2026-23247",
+        "CVE-2026-23276",
+        "CVE-2026-23472",
+        "CVE-2026-31487",
+        "CVE-2026-31516",
+        "CVE-2026-31531",
+        "CVE-2026-31663",
+        "CVE-2026-31692",
+        "CVE-2026-43009",
+        "CVE-2026-43036",
+        "CVE-2026-43083",
+        "CVE-2026-43101",
+        "CVE-2026-43115",
+        "CVE-2026-43198",
+        "CVE-2026-43216",
+        "CVE-2026-45897",
+        "CVE-2026-45901",
+        "CVE-2026-45932",
+        "CVE-2026-45949",
+        "CVE-2026-46017",
+        "CVE-2026-46153",
+        "CVE-2026-46324",
+        "CVE-2026-52988",
+        "CVE-2026-52990",
+        "CVE-2026-52991",
+        "CVE-2026-53000",
+        "CVE-2026-53005",
+        "CVE-2026-53078",
+        "CVE-2026-53089",
+        "CVE-2026-53090",
+        "CVE-2026-53091",
+        "CVE-2026-53106",
+        "CVE-2026-53120",
+        "CVE-2026-53156",
+        "CVE-2026-53258",
+        "CVE-2026-53400",
+        "CVE-2026-63829",
+        "CVE-2026-63858",
+        "CVE-2026-63978",
+        "CVE-2026-63979",
+        "CVE-2026-63999",
+        "CVE-2026-64017",
+        "CVE-2026-64036",
+        "CVE-2026-64117",
+        "CVE-2026-64279",
+        "CVE-2026-64294",
+        "CVE-2026-64299",
+        "CVE-2026-64306",
+        "CVE-2026-64326",
+        "CVE-2026-64352",
+        "CVE-2026-64355",
+        "CVE-2026-64368",
+        "CVE-2026-64370",
+        "CVE-2026-64371",
+        "CVE-2026-64375",
+        "CVE-2026-64378",
+        "CVE-2026-64422",
+        "CVE-2026-64423",
+        "CVE-2026-64424",
+        "CVE-2026-64508",
+        "CVE-2026-64523",
+        "CVE-2026-64525",
+        "CVE-2026-64530",
+        "CVE-2026-64538",
+        "CVE-2026-64542",
+        "CVE-2026-64545",
+        "CVE-2026-64548",
+        "CVE-2026-64554",
+        "CVE-2026-64560",
+        "CVE-2026-64563",
+        "CVE-2026-64568",
+        "CVE-2026-64570",
+        "CVE-2026-64572",
+        "CVE-2026-64574",
+        "CVE-2026-64576",
+        "CVE-2026-64579",
+        "CVE-2026-64580",
+        "CVE-2026-64581",
+        "CVE-2026-68118",
+        "CVE-2026-68121",
+        "CVE-2026-68132",
+        "CVE-2026-68136",
+        "CVE-2026-68138",
+        "CVE-2026-68145",
+        "CVE-2026-68149",
+        "CVE-2026-98058",
+        "CVE-2026-98063",
+        "CVE-2026-98064",
+        "CVE-2026-98073",
+        "CVE-2026-98075",
+        "CVE-2026-98095",
+        "CVE-2026-98096",
+        "CVE-2026-98101",
+        "CVE-2026-98102",
+        "CVE-2026-98103",
+        "CVE-2026-98134",
+        "CVE-2026-98158",
+        "CVE-2026-98432"
+      ],
+      "shipped_recall": {
+        "kept": 7,
+        "of": 141,
+        "share": 0.0496
+      },
+      "userland_reduction": 0.1667
+    },
+    "filter": {
+      "findings": 762,
+      "findings_in_universe": 762,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 981,
+        "removed": 575,
+        "share": 0.5861
+      },
+      "misses": [],
+      "precision": {
+        "of": 547,
+        "share": 0.2578,
+        "shipped": 141
+      },
+      "recall": {
+        "kept": 108,
+        "of": 108,
+        "share": 1.0,
+        "wilson95": [
+          0.9657,
+          1.0
+        ]
+      },
+      "reduction": 0.4538,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 141,
+        "of": 141,
+        "share": 1.0
+      },
+      "userland_reduction": 0.3333
+    },
+    "firmsift_nofilter": {
+      "findings": 1395,
+      "findings_in_universe": 1395,
+      "findings_outside_universe": 0,
+      "fp_removed": {
+        "of": 981,
+        "removed": 0,
+        "share": 0.0
+      },
+      "misses": [],
+      "precision": {
+        "of": 1122,
+        "share": 0.1257,
+        "shipped": 141
+      },
+      "recall": {
+        "kept": 108,
+        "of": 108,
+        "share": 1.0,
+        "wilson95": [
+          0.9657,
+          1.0
+        ]
+      },
+      "reduction": 0.0,
+      "shipped_dropped": [],
+      "shipped_recall": {
+        "kept": 141,
+        "of": 141,
+        "share": 1.0
+      },
+      "userland_reduction": 0.0
+    },
+    "grype": {
+      "findings": 8,
+      "findings_in_universe": 7,
+      "findings_outside_universe": 1,
+      "fp_removed": {
+        "of": 981,
+        "removed": 981,
+        "share": 1.0
+      },
+      "misses": [
+        "CVE-2024-14040",
+        "CVE-2024-27010",
+        "CVE-2024-27012",
+        "CVE-2024-41045",
+        "CVE-2024-46698",
+        "CVE-2024-46701",
+        "CVE-2024-46754",
+        "CVE-2024-46834",
+        "CVE-2024-47702",
+        "CVE-2024-47703",
+        "CVE-2024-47794",
+        "CVE-2024-49885",
+        "CVE-2024-49888",
+        "CVE-2024-50028",
+        "CVE-2024-56702",
+        "CVE-2024-57974",
+        "CVE-2025-21696",
+        "CVE-2025-21768",
+        "CVE-2025-21825",
+        "CVE-2025-37807",
+        "CVE-2025-37834",
+        "CVE-2025-38060",
+        "CVE-2025-38279",
+        "CVE-2025-38591",
+        "CVE-2025-39754",
+        "CVE-2025-71072",
+        "CVE-2025-71227",
+        "CVE-2026-23152",
+        "CVE-2026-23247",
+        "CVE-2026-23276",
+        "CVE-2026-31487",
+        "CVE-2026-31516",
+        "CVE-2026-31531",
+        "CVE-2026-31663",
+        "CVE-2026-43036",
+        "CVE-2026-43198",
+        "CVE-2026-43216",
+        "CVE-2026-45897",
+        "CVE-2026-45901",
+        "CVE-2026-45949",
+        "CVE-2026-52988",
+        "CVE-2026-52990",
+        "CVE-2026-53005",
+        "CVE-2026-53078",
+        "CVE-2026-53089",
+        "CVE-2026-53090",
+        "CVE-2026-53120",
+        "CVE-2026-53156",
+        "CVE-2026-53258",
+        "CVE-2026-53400",
+        "CVE-2026-63829",
+        "CVE-2026-63978",
+        "CVE-2026-64017",
+        "CVE-2026-64279",
+        "CVE-2026-64294",
+        "CVE-2026-64299",
+        "CVE-2026-64306",
+        "CVE-2026-64326",
+        "CVE-2026-64352",
+        "CVE-2026-64355",
+        "CVE-2026-64368",
+        "CVE-2026-64370",
+        "CVE-2026-64371",
+        "CVE-2026-64375",
+        "CVE-2026-64378",
+        "CVE-2026-64422",
+        "CVE-2026-64423",
+        "CVE-2026-64424",
+        "CVE-2026-64508",
+        "CVE-2026-64523",
+        "CVE-2026-64525",
+        "CVE-2026-64530",
+        "CVE-2026-64538",
+        "CVE-2026-64542",
+        "CVE-2026-64545",
+        "CVE-2026-64548",
+        "CVE-2026-64554",
+        "CVE-2026-64560",
+        "CVE-2026-64563",
+        "CVE-2026-64568",
+        "CVE-2026-64570",
+        "CVE-2026-64572",
+        "CVE-2026-64574",
+        "CVE-2026-64576",
+        "CVE-2026-64579",
+        "CVE-2026-64580",
+        "CVE-2026-64581",
+        "CVE-2026-68118",
+        "CVE-2026-68121",
+        "CVE-2026-68132",
+        "CVE-2026-68136",
+        "CVE-2026-68138",
+        "CVE-2026-68145",
+        "CVE-2026-68149",
+        "CVE-2026-98063",
+        "CVE-2026-98064",
+        "CVE-2026-98075",
+        "CVE-2026-98095",
+        "CVE-2026-98096",
+        "CVE-2026-98101",
+        "CVE-2026-98102",
+        "CVE-2026-98103",
+        "CVE-2026-98158"
+      ],
+      "precision": {
+        "of": 7,
+        "share": 1.0,
+        "shipped": 7
+      },
+      "recall": {
+        "kept": 5,
+        "of": 108,
+        "share": 0.0463,
+        "wilson95": [
+          0.0199,
+          0.1038
+        ]
+      },
+      "reduction": 0.995,
+      "shipped_dropped": [
+        "CVE-2023-4039",
+        "CVE-2024-14040",
+        "CVE-2024-27010",
+        "CVE-2024-27012",
+        "CVE-2024-41045",
+        "CVE-2024-46698",
+        "CVE-2024-46701",
+        "CVE-2024-46754",
+        "CVE-2024-46834",
+        "CVE-2024-47702",
+        "CVE-2024-47703",
+        "CVE-2024-47794",
+        "CVE-2024-49885",
+        "CVE-2024-49888",
+        "CVE-2024-50028",
+        "CVE-2024-56702",
+        "CVE-2024-57974",
+        "CVE-2025-21696",
+        "CVE-2025-21768",
+        "CVE-2025-21825",
+        "CVE-2025-26519",
+        "CVE-2025-37807",
+        "CVE-2025-37834",
+        "CVE-2025-38060",
+        "CVE-2025-38279",
+        "CVE-2025-38591",
+        "CVE-2025-39677",
+        "CVE-2025-39754",
+        "CVE-2025-39910",
+        "CVE-2025-66442",
+        "CVE-2025-71072",
+        "CVE-2025-71202",
+        "CVE-2025-71227",
+        "CVE-2026-100074",
+        "CVE-2026-23152",
+        "CVE-2026-23247",
+        "CVE-2026-23276",
+        "CVE-2026-23472",
+        "CVE-2026-31487",
+        "CVE-2026-31516",
+        "CVE-2026-31531",
+        "CVE-2026-31663",
+        "CVE-2026-31692",
+        "CVE-2026-43009",
+        "CVE-2026-43036",
+        "CVE-2026-43083",
+        "CVE-2026-43101",
+        "CVE-2026-43115",
+        "CVE-2026-43198",
+        "CVE-2026-43216",
+        "CVE-2026-45897",
+        "CVE-2026-45901",
+        "CVE-2026-45932",
+        "CVE-2026-45949",
+        "CVE-2026-46017",
+        "CVE-2026-46153",
+        "CVE-2026-46324",
+        "CVE-2026-52988",
+        "CVE-2026-52990",
+        "CVE-2026-52991",
+        "CVE-2026-53000",
+        "CVE-2026-53005",
+        "CVE-2026-53078",
+        "CVE-2026-53089",
+        "CVE-2026-53090",
+        "CVE-2026-53091",
+        "CVE-2026-53106",
+        "CVE-2026-53120",
+        "CVE-2026-53156",
+        "CVE-2026-53258",
+        "CVE-2026-53400",
+        "CVE-2026-63829",
+        "CVE-2026-63858",
+        "CVE-2026-63978",
+        "CVE-2026-63979",
+        "CVE-2026-63999",
+        "CVE-2026-64017",
+        "CVE-2026-64036",
+        "CVE-2026-64117",
+        "CVE-2026-64279",
+        "CVE-2026-64294",
+        "CVE-2026-64299",
+        "CVE-2026-64306",
+        "CVE-2026-64326",
+        "CVE-2026-64352",
+        "CVE-2026-64355",
+        "CVE-2026-64368",
+        "CVE-2026-64370",
+        "CVE-2026-64371",
+        "CVE-2026-64375",
+        "CVE-2026-64378",
+        "CVE-2026-64422",
+        "CVE-2026-64423",
+        "CVE-2026-64424",
+        "CVE-2026-64508",
+        "CVE-2026-64523",
+        "CVE-2026-64525",
+        "CVE-2026-64530",
+        "CVE-2026-64538",
+        "CVE-2026-64542",
+        "CVE-2026-64545",
+        "CVE-2026-64548",
+        "CVE-2026-64554",
+        "CVE-2026-64560",
+        "CVE-2026-64563",
+        "CVE-2026-64568",
+        "CVE-2026-64570",
+        "CVE-2026-64572",
+        "CVE-2026-64574",
+        "CVE-2026-64576",
+        "CVE-2026-64579",
+        "CVE-2026-64580",
+        "CVE-2026-64581",
+        "CVE-2026-68118",
+        "CVE-2026-68121",
+        "CVE-2026-68132",
+        "CVE-2026-68136",
+        "CVE-2026-68138",
+        "CVE-2026-68145",
+        "CVE-2026-68149",
+        "CVE-2026-98058",
+        "CVE-2026-98063",
+        "CVE-2026-98064",
+        "CVE-2026-98073",
+        "CVE-2026-98075",
+        "CVE-2026-98095",
+        "CVE-2026-98096",
+        "CVE-2026-98099",
+        "CVE-2026-98101",
+        "CVE-2026-98102",
+        "CVE-2026-98103",
+        "CVE-2026-98134",
+        "CVE-2026-98158",
+        "CVE-2026-98432"
+      ],
+      "shipped_recall": {
+        "kept": 7,
+        "of": 141,
+        "share": 0.0496
+      },
+      "userland_reduction": 0.7083
+    }
+  },
+  "snapshot": "b369373970a317f5",
+  "universe": 1395,
+  "userland_cves": 24,
+  "versions": {
+    "busybox": "1.36.1",
+    "dnsmasq": "2.93",
+    "linux": "6.6.144",
+    "linux-backports": "6.12.96",
+    "openwrt": "24.10.8"
+  }
+}

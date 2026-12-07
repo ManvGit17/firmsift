@@ -1,0 +1,42 @@
+{
+ "by_severity": {
+  "high": 1,
+  "info": 0,
+  "low": 1,
+  "medium": 0
+ },
+ "findings": [
+  {
+   "confidence": "high",
+   "detail": "OpenWrt ships root with an empty password and sets it at first console login; on a deployed device this is a risk only if a login service is exposed before that.",
+   "line": 1,
+   "path": "etc/shadow",
+   "rule_id": "cred.empty_password",
+   "severity": "high",
+   "subject": "root",
+   "title": "root has an empty password",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "dropbear permits root password authentication, which invites brute force when a password is set and the service is reachable.",
+   "line": 1,
+   "path": "etc/config/dropbear",
+   "rule_id": "svc.ssh_root_password",
+   "severity": "low",
+   "subject": "dropbear",
+   "title": "SSH allows password login for root",
+   "weak": false
+  }
+ ],
+ "job": "b26ad698-0512-4293-9cef-dd0c57dfc331",
+ "label": "openwrt-19.07.10-archer-c7-v2",
+ "rules_version": "1",
+ "services_enabled": 20,
+ "sha256": "2631b76f02d610607f9f37b4d005640280234c9f9bfea510c214da8d82cb2460",
+ "total": 2,
+ "wordlists": [
+  "defaults.txt",
+  "mirai-botnet.txt"
+ ]
+}

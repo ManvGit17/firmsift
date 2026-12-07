@@ -1,0 +1,53 @@
+{
+ "by_severity": {
+  "high": 1,
+  "info": 0,
+  "low": 2,
+  "medium": 0
+ },
+ "findings": [
+  {
+   "confidence": "high",
+   "detail": "OpenWrt ships root with an empty password and sets it at first console login; on a deployed device this is a risk only if a login service is exposed before that.",
+   "line": 1,
+   "path": "etc/shadow",
+   "rule_id": "cred.empty_password",
+   "severity": "high",
+   "subject": "root",
+   "title": "root has an empty password",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "uhttpd listens on port 80 on all interfaces without redirecting to HTTPS, so the admin UI and its login can be used over clear text.",
+   "line": 2,
+   "path": "etc/config/uhttpd",
+   "rule_id": "svc.http_admin",
+   "severity": "low",
+   "subject": "uhttpd",
+   "title": "the web admin is served over plain HTTP",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "dropbear permits root password authentication, which invites brute force when a password is set and the service is reachable.",
+   "line": 2,
+   "path": "etc/config/dropbear",
+   "rule_id": "svc.ssh_root_password",
+   "severity": "low",
+   "subject": "dropbear",
+   "title": "SSH allows password login for root",
+   "weak": false
+  }
+ ],
+ "job": "194e9325-4284-40f7-b2f0-755f706fbc30",
+ "label": "openwrt-24.10.8-archer-c7-v2",
+ "rules_version": "1",
+ "services_enabled": 23,
+ "sha256": "6a1d16dd3cb7c6457edf873e39e724e8dd1ba4ca670b843d37b0d42b31902919",
+ "total": 3,
+ "wordlists": [
+  "defaults.txt",
+  "mirai-botnet.txt"
+ ]
+}

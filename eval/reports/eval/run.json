@@ -1,6 +1,6 @@
 {
   "command": "make eval",
-  "commit": "79288ba4747699dbf7ea951b734279b40b24a8cf",
+  "commit": "e05a7cc14c9c884bcd7a98841ce4605474216238",
   "filter_version": "2",
   "images": [
     {
@@ -268,6 +268,14 @@
       "cves": 20692,
       "index": "vulns-index.json.gz",
       "url": "https://git.kernel.org/pub/scm/linux/security/vulns.git"
+    },
+    "wordlist:mirai-botnet.txt": {
+      "commit": "8cdbce84561f7e8bb2eb369c6221d6d4b78a5b85",
+      "file": "wordlists/mirai-botnet.txt",
+      "ref": "2024.3",
+      "sha256": "9a3c87e86249235a954f7812ed6d37aedc3052b416807f801a92b1874321b0c1",
+      "size": 778,
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/2024.3/Passwords/Malware/mirai-botnet.txt"
     }
   },
   "snapshot": "b369373970a317f5",

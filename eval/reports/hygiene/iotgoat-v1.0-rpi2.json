@@ -1,0 +1,141 @@
+{
+ "by_severity": {
+  "high": 4,
+  "info": 0,
+  "low": 1,
+  "medium": 6
+ },
+ "findings": [
+  {
+   "confidence": "high",
+   "detail": "A password hash for iotgoatuser is compiled into the image, so every device runs the same one (md5crypt). The password is in a known list: mirai-botnet.txt line 43.",
+   "line": 8,
+   "path": "etc/shadow",
+   "rule_id": "cred.hardcoded_hash",
+   "severity": "high",
+   "subject": "iotgoatuser",
+   "title": "iotgoatuser has a hard-coded password hash",
+   "weak": true
+  },
+  {
+   "confidence": "high",
+   "detail": "dnsmasq_setup.sh (script, mode 0o777) can be modified by any user or process on the device.",
+   "line": null,
+   "path": "dnsmasq_setup.sh",
+   "rule_id": "perm.world_writable",
+   "severity": "high",
+   "subject": "dnsmasq_setup.sh",
+   "title": "dnsmasq_setup.sh is world-writable",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "etc/config/network.og (config, mode 0o777) can be modified by any user or process on the device.",
+   "line": null,
+   "path": "etc/config/network.og",
+   "rule_id": "perm.world_writable",
+   "severity": "high",
+   "subject": "etc/config/network.og",
+   "title": "etc/config/network.og is world-writable",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "miniupnpd is enabled and secure_mode is off, a perm_rule allows all ports for 0.0.0.0/0. UPnP lets devices on the network open ports and change forwarding.",
+   "line": 1,
+   "path": "etc/config/upnpd",
+   "rule_id": "svc.upnp",
+   "severity": "high",
+   "subject": "miniupnpd",
+   "title": "UPnP/NAT-PMP is enabled",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "A backup copy of passwd/shadow is in the image and still holds password hashes, giving an attacker a second copy to crack.",
+   "line": null,
+   "path": "etc/shadow.bak",
+   "rule_id": "cred.backup_file",
+   "severity": "medium",
+   "subject": "etc/shadow.bak",
+   "title": "A credential backup file ships with hashes",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "A password hash for root is compiled into the image, so every device runs the same one (md5crypt). The hash uses a weak algorithm that is cheap to crack offline.",
+   "line": 1,
+   "path": "etc/shadow",
+   "rule_id": "cred.hardcoded_hash",
+   "severity": "medium",
+   "subject": "root",
+   "title": "root has a hard-coded password hash",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "A configured wifi interface uses no encryption.",
+   "line": 7,
+   "path": "etc/config/wireless",
+   "rule_id": "crypto.wifi_open",
+   "severity": "medium",
+   "subject": "OWASP IoTGoat",
+   "title": "wifi network OWASP IoTGoat is open",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "usr/lib/lua/luci/controller/iotgoat/sensordata.db is a sqlite database (12288 bytes) shipped in the firmware; it may hold data that should not be baked in.",
+   "line": null,
+   "path": "usr/lib/lua/luci/controller/iotgoat/sensordata.db",
+   "rule_id": "data.database",
+   "severity": "medium",
+   "subject": "usr/lib/lua/luci/controller/iotgoat/sensordata.db",
+   "title": "a database ships in the image",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "etc/dnsmasq.conf.og (config, mode 0o777) can be modified by any user or process on the device.",
+   "line": null,
+   "path": "etc/dnsmasq.conf.og",
+   "rule_id": "perm.world_writable",
+   "severity": "medium",
+   "subject": "etc/dnsmasq.conf.og",
+   "title": "etc/dnsmasq.conf.og is world-writable",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "usr/lib/lua/luci/controller/iotgoat/sensordata.db (other, mode 0o777) can be modified by any user or process on the device.",
+   "line": null,
+   "path": "usr/lib/lua/luci/controller/iotgoat/sensordata.db",
+   "rule_id": "perm.world_writable",
+   "severity": "medium",
+   "subject": "usr/lib/lua/luci/controller/iotgoat/sensordata.db",
+   "title": "usr/lib/lua/luci/controller/iotgoat/sensordata.db is world-writable",
+   "weak": false
+  },
+  {
+   "confidence": "high",
+   "detail": "dropbear permits root password authentication, which invites brute force when a password is set and the service is reachable.",
+   "line": 1,
+   "path": "etc/config/dropbear",
+   "rule_id": "svc.ssh_root_password",
+   "severity": "low",
+   "subject": "dropbear",
+   "title": "SSH allows password login for root",
+   "weak": false
+  }
+ ],
+ "job": "9c0b3e69-513b-43cd-b4a1-d9f722ce911e",
+ "label": "iotgoat-v1.0-rpi2",
+ "rules_version": "1",
+ "services_enabled": 19,
+ "sha256": "320b88ec8bdd7cae9f99669275b3b0f48dfea5284af9d809fa5aa6ec6a792515",
+ "total": 11,
+ "wordlists": [
+  "defaults.txt",
+  "mirai-botnet.txt"
+ ]
+}

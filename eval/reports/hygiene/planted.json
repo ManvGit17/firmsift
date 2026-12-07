@@ -1,0 +1,104 @@
+[
+ {
+  "category": "I1",
+  "evidence": "cred.hardcoded_hash root (etc/shadow)",
+  "id": "H1",
+  "kind": "rule",
+  "notes": "root has an md5crypt hash in etc/shadow",
+  "outcome": "detected",
+  "statement": "Hard-coded root account with a password compiled into the image"
+ },
+ {
+  "category": "I1",
+  "evidence": "cred.hardcoded_hash iotgoatuser (etc/shadow)",
+  "id": "H2",
+  "kind": "rule",
+  "notes": "iotgoatuser has an md5crypt hash in etc/shadow",
+  "outcome": "detected",
+  "statement": "Hard-coded iotgoatuser account with a password compiled into the image"
+ },
+ {
+  "category": "I1",
+  "evidence": "A password hash for iotgoatuser is compiled into the image, so every device runs the same one (md5crypt). The password is in a known list: mirai-botnet.txt line 43.",
+  "id": "H3",
+  "kind": "weak",
+  "notes": "the finding must carry a wordlist match for iotgoatuser",
+  "outcome": "detected",
+  "statement": "iotgoatuser password is a known default (Mirai list)"
+ },
+ {
+  "category": "I3",
+  "id": "H4",
+  "kind": "known_miss",
+  "notes": "shellback is a packaged compiled binary; static config rules cannot flag it (needs binary analysis)",
+  "outcome": "known_miss",
+  "statement": "Persistent backdoor daemon started at boot"
+ },
+ {
+  "category": "I2",
+  "evidence": "svc.upnp miniupnpd (etc/config/upnpd)",
+  "id": "H5",
+  "kind": "rule",
+  "notes": "upnpd enabled with secure_mode 0 and an allow-all perm_rule",
+  "outcome": "detected",
+  "statement": "Vulnerable MiniUPnP configuration allowing unauthorized config changes"
+ },
+ {
+  "category": "I7",
+  "evidence": "crypto.wifi_open OWASP IoTGoat (etc/config/wireless)",
+  "id": "H6",
+  "kind": "rule_any",
+  "notes": "interpretation: no file is named; the open wifi (encryption none) is the one static crypto finding",
+  "outcome": "detected",
+  "statement": "Improperly configured encryption settings"
+ },
+ {
+  "category": "I6",
+  "evidence": "data.database usr/lib/lua/luci/controller/iotgoat/sensordata.db (usr/lib/lua/luci/controller/iotgoat/sensordata.db)",
+  "id": "H7",
+  "kind": "rule",
+  "notes": "interpretation: the shipped LuCI SQLite database, also world-writable",
+  "outcome": "detected",
+  "statement": "PII captured and stored insecurely"
+ },
+ {
+  "category": "I3",
+  "id": "X1",
+  "kind": "out_of_scope",
+  "notes": "a LuCI Lua controller; needs web/app analysis",
+  "outcome": "out_of_scope",
+  "statement": "Secret developer diagnostics page running commands as root (cmdinject)"
+ },
+ {
+  "category": "I3",
+  "id": "X2",
+  "kind": "out_of_scope",
+  "notes": "web application flaw",
+  "outcome": "out_of_scope",
+  "statement": "Stored XSS in firewall/forward/wireless names"
+ },
+ {
+  "category": "I9",
+  "id": "X3",
+  "kind": "out_of_scope",
+  "notes": "web application flaw",
+  "outcome": "out_of_scope",
+  "statement": "Missing anti-framing and CSRF protection"
+ },
+ {
+  "category": "I8",
+  "id": "X4",
+  "kind": "out_of_scope",
+  "notes": "not visible to static file rules",
+  "outcome": "out_of_scope",
+  "statement": "Logging/monitoring/auditing not enabled"
+ },
+ {
+  "category": "I4",
+  "id": "X5",
+  "kind": "out_of_scope",
+  "notes": "needs the update protocol",
+  "outcome": "out_of_scope",
+  "statement": "Insecure over-the-air firmware update system"
+ }
+]

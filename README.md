@@ -2,12 +2,15 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 5 done**:
+> Status: **Phase 8 done**:
 > - sandboxed unpacking and inventory (Phase 1);
 > - component identification and a validated CycloneDX 1.6 SBOM (Phase 2);
 > - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3);
 > - binary analysis with Ghidra headless: imports, functions, call graphs and reachability for the binaries of CVE-matched components, cached by hash (Phase 4);
-> - the reachability filter: a verdict with evidence for every version-matched CVE, from the rebuilt kernel configuration, the image's own symbols and BusyBox applets, and the call graphs (Phase 5).
+> - the reachability filter: a verdict with evidence for every version-matched CVE, from the rebuilt kernel configuration, the image's own symbols and BusyBox applets, and the call graphs (Phase 5);
+> - evaluation: recall, false-positive reduction and findings-per-image on six OpenWrt releases, every number from a committed script (Phase 6);
+> - configuration and hygiene checks over the extracted filesystem, each finding citing a file and line (Phase 7);
+> - an evidence-grounded triage writer that folds kept CVEs and hygiene findings into one report (Phase 8).
 >
 > See [PLAN.md](PLAN.md).
 
@@ -136,6 +139,18 @@ make hygiene JOB=<job id|image>   # findings for one job
 From [eval/reports/hygiene.md](eval/reports/hygiene.md): on IoTGoat v1.0 the checks produce **11 findings covering 6 of its 6 statically detectable planted issues** (hard-coded root and `iotgoatuser` hashes, the `iotgoatuser` password from the Mirai list, the insecure UPnP config, the open wifi, and a shipped LuCI database). The seventh, a compiled packaged backdoor, is a documented known miss that needs binary analysis. The six clean OpenWrt releases yield only 2–3 low-severity defaults each (empty first-boot root password, root SSH password auth, plain-HTTP admin). Method: [ADR 0010](docs/adr/0010-config-checks.md); hand-check: [docs/hygiene.md](docs/hygiene.md).
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
+
+### Triage report (Phase 8)
+
+FirmSift folds a job's kept CVEs (Phase 5) and hygiene findings (Phase 7) into one short, evidence-grounded report: for each finding, what it is, why it was kept, a suggested action, and the exact evidence the tools produced.
+
+```sh
+make triage JOB=<job id|image>              # the default template writer: deterministic, no model
+FIRMSIFT_TRIAGE=llm make triage JOB=<...>   # optional LiteLLM writer (uv sync --extra llm)
+curl 127.0.0.1:8000/jobs/<id>/triage        # the same report as JSON
+```
+
+Grounding is the point, because a wrong auto-triage is worse than none. A note may name only the CVE ids the pipeline matched, and the severity and reachability verdict are copied from the pipeline, never from a model; firmware strings are wrapped as data, never instructions. A model that invents a CVE or "obeys" an injected instruction is rejected and the deterministic template note is used instead — pinned by the hallucination/injection tests. The LLM is optional and never runs on the worker path (the 6 GB budget; never alongside Ghidra). Method: [ADR 0011](docs/adr/0011-triage-writer.md); worked example and the grounding rules: [docs/triage.md](docs/triage.md).
 
 Firmware is untrusted input and is never committed or redistributed: see [docs/legal.md](docs/legal.md).
 

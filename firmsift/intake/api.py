@@ -32,6 +32,7 @@ from firmsift.schemas import (
     JobStatus,
     MatchKind,
     Severity,
+    TriageReport,
     VerdictKind,
 )
 from firmsift.store import binaries, findings, jobs
@@ -104,6 +105,7 @@ def create_app(
     app.get("/jobs/{job_id}/cves")(list_cves)
     app.get("/jobs/{job_id}/binaries")(list_binaries)
     app.get("/jobs/{job_id}/findings")(list_findings)
+    app.get("/jobs/{job_id}/triage")(get_triage)
     app.get("/binaries/{sha256}")(get_binary)
     return app
 
@@ -308,3 +310,31 @@ def get_binary(*, conn: DbConn, sha256: str) -> BinaryAnalysis:
     if analysis is None:
         raise HTTPException(404, "no analysis for this file")
     return analysis
+
+
+def get_triage(*, conn: DbConn, settings: AppSettings, job_id: UUID) -> TriageReport:
+    """Evidence-grounded triage notes for the job's kept findings (ADR 0011).
+
+    Folds kept CVEs (Phase 5) and hygiene findings (Phase 7) into one severity-ordered report.
+    A note names only CVE ids and evidence the pipeline produced; firmware strings are data,
+    never instructions. The default ``template`` writer needs no model; ``llm`` mode calls the
+    configured model (set FIRMSIFT_TRIAGE and FIRMSIFT_TRIAGE_MODEL).
+    """
+    from firmsift.triage import collect, report  # noqa: PLC0415
+    from firmsift.triage.client import Client, LiteLLMClient  # noqa: PLC0415
+
+    job = jobs.get_job(conn, job_id)
+    if job is None:
+        raise HTTPException(404, "job not found")
+    if settings.triage_mode == "off":
+        raise HTTPException(409, "triage is disabled")
+    items = collect.collect(conn, job, settings)
+    client: Client | None = None
+    if settings.triage_mode == "llm":
+        client = LiteLLMClient(settings.triage_model, settings.triage_timeout_s)
+    provenance = {
+        "writer": settings.triage_mode,
+        "min_score": settings.triage_min_score,
+        "max_items": settings.triage_max_items,
+    }
+    return report.build(job.id, job.original_name, items, settings.triage_mode, client, provenance)

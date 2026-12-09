@@ -461,6 +461,41 @@ def _explain(settings: Settings, ref: str, cve: str) -> int:
     return 0
 
 
+def _triage(settings: Settings, ref: str, out: Path | None) -> int:
+    """Write evidence-grounded triage notes for a finished job's kept findings."""
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+    from firmsift.triage import collect, report  # noqa: PLC0415
+    from firmsift.triage.client import Client, LiteLLMClient  # noqa: PLC0415
+
+    if settings.triage_mode == "off":
+        print("triage is off (set FIRMSIFT_TRIAGE=template or llm)", file=sys.stderr)
+        return 1
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        job = _find_job(conn, ref)
+        if job is None:
+            print(f"{ref}: no such job, and no succeeded job for that image", file=sys.stderr)
+            return 1
+        items = collect.collect(conn, job, settings)
+    client: Client | None = None
+    if settings.triage_mode == "llm":
+        client = LiteLLMClient(settings.triage_model, settings.triage_timeout_s)
+    provenance = {
+        "writer": settings.triage_mode,
+        "min_score": settings.triage_min_score,
+        "max_items": settings.triage_max_items,
+    }
+    rep = report.build(job.id, job.original_name, items, settings.triage_mode, client, provenance)
+    text = report.render_markdown(rep)
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"wrote {out}")
+    else:
+        print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR0915 - one per command
     parser = argparse.ArgumentParser(prog="firmsift", description=__doc__)
     parser.add_argument("--version", action="version", version=f"firmsift {__version__}")
@@ -511,6 +546,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR09
     hygiene = sub.add_parser("hygiene", help="re-run the config/hygiene checks on a finished job")
     hygiene.add_argument("job", help="job id, image path, or corpus image name")
     hygiene.add_argument("-o", "--out", type=Path, help="also write the findings as CSV")
+    triage = sub.add_parser("triage", help="write grounded triage notes for a job's kept findings")
+    triage.add_argument("job", help="job id, image path, or corpus image name")
+    triage.add_argument("-o", "--out", type=Path, help="write the report here (else stdout)")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -546,6 +584,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR09
             return _explain(settings, args.job, args.cve)
         case "hygiene":
             return _hygiene(settings, args.job, args.out)
+        case "triage":
+            return _triage(settings, args.job, args.out)
     parser.print_help()
     return 0
 

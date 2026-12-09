@@ -18,6 +18,7 @@ UNBLOB_IMAGE = (
 
 GHIDRA_IMAGE = "firmsift/ghidra:12.2-1"
 ANALYZE_MODES = ("matched", "all", "off")
+TRIAGE_MODES = ("template", "llm", "off")
 
 MIB = 1 << 20
 GIB = 1 << 30
@@ -95,6 +96,22 @@ class Settings:
     config_checks_timeout_s: int = field(
         default_factory=lambda: _env_int("FIRMSIFT_CONFIG_CHECKS_TIMEOUT_S", 300)
     )
+    # Phase 8 (ADR 0011): the evidence-grounded triage writer. "template" (default, no model,
+    # deterministic, CI/demo path), "llm" (LiteLLM: Ollama for dev, a hosted model for quality),
+    # or "off". The LLM is never run from the worker (6 GB budget; never alongside Ghidra).
+    triage_mode: str = field(default_factory=lambda: _env("FIRMSIFT_TRIAGE", "template"))
+    triage_model: str = field(
+        default_factory=lambda: _env("FIRMSIFT_TRIAGE_MODEL", "ollama/llama3")
+    )
+    triage_timeout_s: int = field(
+        default_factory=lambda: _env_int("FIRMSIFT_TRIAGE_TIMEOUT_S", 120)
+    )
+    # Which kept findings get a note: all hygiene findings, plus kept CVEs that are confidently
+    # present/reachable or score at least this, capped at triage_max_items (ranked by severity).
+    triage_min_score: float = field(
+        default_factory=lambda: float(_env("FIRMSIFT_TRIAGE_MIN_SCORE", "7.0"))
+    )
+    triage_max_items: int = field(default_factory=lambda: _env_int("FIRMSIFT_TRIAGE_MAX_ITEMS", 50))
     # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
     nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
 

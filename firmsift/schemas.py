@@ -478,3 +478,76 @@ class FindingPage(BaseModel):
     limit: int
     counts: dict[str, int]  # by severity
     items: list[ConfigFinding]
+
+
+# --- Phase 8: evidence-grounded triage writer (ADR 0011) -----------------------------------
+# The triage writer turns kept CVEs (Phase 5 verdicts) and hygiene findings (Phase 7) into
+# short analyst notes. Grounding is mandatory: a note may name only CVE ids and evidence the
+# pipeline produced, and firmware-derived strings are data, never instructions. The template
+# writer builds a note deterministically from a TriagePacket; the optional LiteLLM writer is
+# validated against the same packet. severity/confidence/verdict always come from the pipeline.
+
+TriageKind = Literal["cve", "hygiene"]
+WriterMode = Literal["template", "llm"]
+
+
+class TriageEvidence(_Strict):
+    """One citable fact the pipeline produced. ``source`` names the stage it came from;
+    ``untrusted`` marks a value derived from the firmware image (attacker-controllable)."""
+
+    label: str  # "symbol", "call path", "file", "verdict", "config line", ...
+    value: str
+    source: Literal["reachability", "hygiene", "nvd", "sbom"]
+    untrusted: bool = False
+
+
+class TriageItem(_Strict):
+    """A kept finding to triage, with everything collect.py gathered for it (pipeline data
+    only). ``id`` is a CVE id, or ``<rule_id>:<subject>`` for a hygiene finding."""
+
+    kind: TriageKind
+    id: str
+    title: str
+    subject: str  # the component (CVE) or the finding subject (hygiene)
+    severity: Severity
+    confidence: Confidence | None = None
+    description: str | None = None  # NVD description (CVE) or the finding's detail (hygiene)
+    verdict: VerdictKind | None = None  # the reachability verdict, CVE only
+    fix_source: FixSource | None = None
+    cvss_score: float | None = None
+    evidence: list[TriageEvidence]
+
+
+class TriagePacket(_Strict):
+    """Everything the writer may use for one item, and nothing else: the item plus the closed
+    set of CVE ids it is allowed to name. The prompt is built only from this."""
+
+    item: TriageItem
+    allowed_cve_ids: list[str]
+
+
+class TriageNote(_Strict):
+    """The grounded note for one item. ``severity``/``confidence`` are copied from the pipeline,
+    never from the model; ``cve_ids`` is validated to be a subset of the packet's allowed set."""
+
+    id: str
+    kind: TriageKind
+    subject: str
+    severity: Severity
+    confidence: Confidence | None = None
+    verdict: VerdictKind | None = None
+    what_it_is: str
+    rationale: str
+    suggested_action: str
+    cited: list[str]  # the evidence values the note leans on
+    cve_ids: list[str]  # CVE ids named in the note; a subset of allowed_cve_ids
+    writer: WriterMode
+
+
+class TriageReport(_Strict):
+    job_id: UUID
+    image: str | None = None
+    counts: dict[str, int]  # by severity
+    notes: list[TriageNote]
+    writer: WriterMode
+    provenance: dict[str, Any]  # commit, filter/rules versions, snapshot, how it was scoped

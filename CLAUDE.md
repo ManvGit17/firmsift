@@ -25,6 +25,7 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make filter JOB=<id|image> [OUT=file]`: re-run the reachability filter, write the filtered CSV
 - `make explain JOB=<id|image> CVE=<id>`: print one verdict's evidence
 - `make hygiene JOB=<id|image> [OUT=file]`: re-run the Phase 7 config/hygiene checks on a finished job, print the findings (ADR 0010)
+- `make triage JOB=<id|image> [OUT=file]`: Phase 8 evidence-grounded triage report for a job's kept CVEs + hygiene findings (ADR 0011). Default `template` writer (deterministic, no model); `FIRMSIFT_TRIAGE=llm` with `uv sync --extra llm` uses LiteLLM. Also `GET /jobs/{id}/triage`. Never run the LLM on the worker (6 GB; not with Ghidra)
 - `uv run python eval/filter_measure.py <job> --label NAME`: filter report + CSV into `eval/reports/`
 - `make eval-data [FRESH=1]`: network: fetch the corpus, run the pipeline where no kept job exists, refdata (now also the pinned hygiene wordlist) and build truth for every image
 - `make eval`: offline: `eval/run.py` + `eval/report.py` (Phase 6, `eval/reports/report.md`), then `eval/hygiene.py` (Phase 7, `eval/reports/hygiene.md`); all deterministic

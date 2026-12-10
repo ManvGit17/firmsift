@@ -13,6 +13,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from firmsift import __version__
 from firmsift.config import MIB, Settings
@@ -31,6 +32,7 @@ from firmsift.schemas import (
     JobSource,
     JobStatus,
     MatchKind,
+    ReleaseDiff,
     Severity,
     TriageReport,
     VerdictKind,
@@ -106,7 +108,11 @@ def create_app(
     app.get("/jobs/{job_id}/binaries")(list_binaries)
     app.get("/jobs/{job_id}/findings")(list_findings)
     app.get("/jobs/{job_id}/triage")(get_triage)
+    app.get("/diff")(get_diff)
     app.get("/binaries/{sha256}")(get_binary)
+    # The built console, when present, under /ui. The API runs normally without it.
+    if settings.console_dir.is_dir():
+        app.mount("/ui", StaticFiles(directory=settings.console_dir, html=True), name="console")
     return app
 
 
@@ -338,3 +344,26 @@ def get_triage(*, conn: DbConn, settings: AppSettings, job_id: UUID) -> TriageRe
         "max_items": settings.triage_max_items,
     }
     return report.build(job.id, job.original_name, items, settings.triage_mode, client, provenance)
+
+
+def get_diff(
+    *,
+    conn: DbConn,
+    base: Annotated[UUID, Query(description="the older job")],
+    target: Annotated[UUID, Query(description="the newer job")],
+) -> ReleaseDiff:
+    """Release-to-release diff of two jobs' kept findings (ADR 0012).
+
+    Classifies each kept CVE (Phase 5) and hygiene finding (Phase 7) as fixed (gone in the
+    newer job), introduced (new in the newer job), or still open; hygiene as added/removed/
+    unchanged. ``base`` and ``target`` are job ids.
+    """
+    from firmsift.diff import collect, compare  # noqa: PLC0415
+
+    base_job = jobs.get_job(conn, base)
+    target_job = jobs.get_job(conn, target)
+    if base_job is None or target_job is None:
+        raise HTTPException(404, "job not found")
+    return compare.compare(
+        base_job, target_job, collect.collect(conn, base), collect.collect(conn, target)
+    )

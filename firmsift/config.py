@@ -48,6 +48,12 @@ def _url_hosts() -> frozenset[str]:
     return frozenset(h.strip().lower() for h in raw.split(",") if h.strip())
 
 
+def _console_dir() -> Path:
+    """The built console (``console/dist``): the repo's by default, or FIRMSIFT_CONSOLE_DIR."""
+    env = _env("FIRMSIFT_CONSOLE_DIR", "")
+    return Path(env) if env else Path(__file__).resolve().parent.parent / "console" / "dist"
+
+
 @dataclass(frozen=True)
 class Settings:
     # repr=False: the URL holds the Postgres password; keep it out of logs and test output.
@@ -114,6 +120,9 @@ class Settings:
     triage_max_items: int = field(default_factory=lambda: _env_int("FIRMSIFT_TRIAGE_MAX_ITEMS", 50))
     # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
     nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
+    # Phase 9 (ADR 0012): the built React console. Served at /ui when the directory exists;
+    # the API runs normally without it (no build needed for tests or a headless deployment).
+    console_dir: Path = field(default_factory=_console_dir)
 
     @property
     def store_dir(self) -> Path:

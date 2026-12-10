@@ -26,6 +26,9 @@ Read [PLAN.md](PLAN.md) first. The positioning is in [docs/adr/0003-positioning-
 - `make explain JOB=<id|image> CVE=<id>`: print one verdict's evidence
 - `make hygiene JOB=<id|image> [OUT=file]`: re-run the Phase 7 config/hygiene checks on a finished job, print the findings (ADR 0010)
 - `make triage JOB=<id|image> [OUT=file]`: Phase 8 evidence-grounded triage report for a job's kept CVEs + hygiene findings (ADR 0011). Default `template` writer (deterministic, no model); `FIRMSIFT_TRIAGE=llm` with `uv sync --extra llm` uses LiteLLM. Also `GET /jobs/{id}/triage`. Never run the LLM on the worker (6 GB; not with Ghidra)
+- `make diff BASE=<id|image> TARGET=<id|image> [OUT=file]` / `firmsift diff <base> <target>`: Phase 9 release-to-release diff of two jobs' kept findings — CVEs fixed/introduced/still-open, hygiene added/removed (ADR 0012). Also `GET /diff?base=&target=` (job ids). Classified server-side in `firmsift/diff/`
+- `make console [FORCE=1]`: build the React console (`console/`, Vite+React+TS) into `console/dist`; the API serves it at `/ui` when present. Needs Node; not required for `make check` or a headless deploy
+- `make demo`: Phase 9 demo — brings up the stack, builds the console, prints the `/ui` + release-diff links (via `eval/demo.py`, reusing stored corpus jobs), then serves the API
 - `uv run python eval/filter_measure.py <job> --label NAME`: filter report + CSV into `eval/reports/`
 - `make eval-data [FRESH=1]`: network: fetch the corpus, run the pipeline where no kept job exists, refdata (now also the pinned hygiene wordlist) and build truth for every image
 - `make eval`: offline: `eval/run.py` + `eval/report.py` (Phase 6, `eval/reports/report.md`), then `eval/hygiene.py` (Phase 7, `eval/reports/hygiene.md`); all deterministic

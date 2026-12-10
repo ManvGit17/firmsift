@@ -496,6 +496,32 @@ def _triage(settings: Settings, ref: str, out: Path | None) -> int:
     return 0
 
 
+def _diff(settings: Settings, base_ref: str, target_ref: str, out: Path | None) -> int:
+    """Render a release-to-release diff of two finished jobs' kept findings."""
+    from firmsift.diff import collect, compare, render  # noqa: PLC0415
+    from firmsift.store.db import connect, migrate  # noqa: PLC0415
+
+    with connect(settings.database_url) as conn:
+        migrate(conn)
+        base = _find_job(conn, base_ref)
+        target = _find_job(conn, target_ref)
+        for ref, job in ((base_ref, base), (target_ref, target)):
+            if job is None:
+                print(f"{ref}: no such job, and no succeeded job for that image", file=sys.stderr)
+                return 1
+        diff = compare.compare(
+            base, target, collect.collect(conn, base.id), collect.collect(conn, target.id)
+        )
+    text = render.render_markdown(diff)
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"wrote {out}")
+    else:
+        print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR0915 - one per command
     parser = argparse.ArgumentParser(prog="firmsift", description=__doc__)
     parser.add_argument("--version", action="version", version=f"firmsift {__version__}")
@@ -549,6 +575,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR09
     triage = sub.add_parser("triage", help="write grounded triage notes for a job's kept findings")
     triage.add_argument("job", help="job id, image path, or corpus image name")
     triage.add_argument("-o", "--out", type=Path, help="write the report here (else stdout)")
+    diff = sub.add_parser("diff", help="release-to-release diff of two jobs' kept findings")
+    diff.add_argument("base", help="the older job: id, image path, or corpus image name")
+    diff.add_argument("target", help="the newer job: id, image path, or corpus image name")
+    diff.add_argument("-o", "--out", type=Path, help="write the diff here (else stdout)")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -586,6 +616,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912, PLR09
             return _hygiene(settings, args.job, args.out)
         case "triage":
             return _triage(settings, args.job, args.out)
+        case "diff":
+            return _diff(settings, args.base, args.target, args.out)
     parser.print_help()
     return 0
 

@@ -16,13 +16,13 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from firmsift.cve.feeds import FeedError, snapshot_path
+from firmsift.cve.severity import cve_severity
 from firmsift.cve.store import Snapshot
 from firmsift.reachability.stage import headline
 from firmsift.schemas import (
     ConfigFinding,
     CveMatch,
     Job,
-    Severity,
     TriageEvidence,
     TriageItem,
     Verdict,
@@ -69,7 +69,7 @@ def _scope(
         if (m.verdict in _PRESENT)
         or (m.cvss_score is not None and m.cvss_score >= settings.triage_min_score)
     ]
-    chosen.sort(key=lambda m: (_SEV_RANK[_cve_severity(m)], -(m.cvss_score or 0.0), m.cve_id))
+    chosen.sort(key=lambda m: (_SEV_RANK[cve_severity(m)], -(m.cvss_score or 0.0), m.cve_id))
     return chosen[: settings.triage_max_items]
 
 
@@ -89,20 +89,6 @@ def _descriptions(settings: Settings, matches: list[CveMatch]) -> dict[str, str]
             if rec.description:
                 out[rec.id] = rec.description
     return out
-
-
-def _cve_severity(m: CveMatch) -> Severity:
-    s = (m.severity or "").lower()
-    if s in ("critical", "high"):
-        return "high"
-    if s == "medium":
-        return "medium"
-    if s == "low":
-        return "low"
-    score = m.cvss_score or 0.0
-    if score >= 7.0:
-        return "high"
-    return "medium" if score >= 4.0 else "low" if score > 0.0 else "info"
 
 
 def _cve_item(m: CveMatch, v: Verdict | None, description: str | None) -> TriageItem:
@@ -135,7 +121,7 @@ def _cve_item(m: CveMatch, v: Verdict | None, description: str | None) -> Triage
         id=m.cve_id,
         title=f"{m.component} {m.cve_id}",
         subject=m.component,
-        severity=_cve_severity(m),
+        severity=cve_severity(m),
         confidence=v.confidence if v is not None else m.confidence,
         description=description,
         verdict=m.verdict,

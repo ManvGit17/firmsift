@@ -1,0 +1,248 @@
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --line: #262b36;
+  --fg: #e6e8ec;
+  --muted: #8b93a1;
+  --accent: #6ea8fe;
+  --high: #f0616d;
+  --medium: #e0a44a;
+  --low: #5bc0a6;
+  --info: #7b8494;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.app {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.brand {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--fg);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+nav {
+  display: flex;
+  gap: 18px;
+}
+nav a,
+.crumb a,
+.brand {
+  color: var(--accent);
+  text-decoration: none;
+}
+nav a:hover,
+a:hover {
+  text-decoration: underline;
+}
+h2 {
+  margin: 8px 0 4px;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+}
+.muted {
+  color: var(--muted);
+}
+.error {
+  color: var(--high);
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.crumb {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+th,
+td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+tr.click {
+  cursor: pointer;
+}
+tr.click:hover td {
+  background: var(--panel);
+}
+.chev {
+  width: 20px;
+  color: var(--muted);
+}
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f1115;
+}
+.sev-high {
+  background: var(--high);
+}
+.sev-medium {
+  background: var(--medium);
+}
+.sev-low {
+  background: var(--low);
+}
+.sev-info {
+  background: var(--info);
+}
+.tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.tag.cve {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.verdict {
+  font-size: 12px;
+}
+.verdict.kept {
+  color: var(--medium);
+}
+.verdict.down {
+  color: var(--low);
+}
+.verdict.none {
+  color: var(--muted);
+}
+.evidence td {
+  background: var(--panel);
+}
+.evidence .title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.evidence ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.evidence li {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0;
+}
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip.on {
+  outline: 2px solid var(--accent);
+}
+.chip.sev-high.on,
+.chip.sev-medium.on,
+.chip.sev-low.on,
+.chip.sev-info.on {
+  color: #0f1115;
+}
+.chip.sev-high {
+  border-color: var(--high);
+}
+.chip.sev-medium {
+  border-color: var(--medium);
+}
+.chip.sev-low {
+  border-color: var(--low);
+}
+.sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 4px;
+}
+.pickers {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  margin: 12px 0 20px;
+  flex-wrap: wrap;
+}
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.picker span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.picker select {
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-width: 260px;
+}
+.arrow {
+  color: var(--muted);
+  padding-bottom: 8px;
+}
+.counts {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 8px 0;
+}
+.difflist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.difflist li {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}

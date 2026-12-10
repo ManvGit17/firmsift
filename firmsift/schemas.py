@@ -551,3 +551,42 @@ class TriageReport(_Strict):
     notes: list[TriageNote]
     writer: WriterMode
     provenance: dict[str, Any]  # commit, filter/rules versions, snapshot, how it was scoped
+
+
+# --- Phase 9: release-to-release diff (ADR 0012) -------------------------------------------
+# A diff compares two jobs' kept findings: the kept CVEs (Phase 5) and the hygiene findings
+# (Phase 7). Each is keyed and classified server-side so the console only renders. CVEs are
+# keyed by (component, cve_id): fixed = in base, gone in target; introduced = new in target;
+# still_open = in both (both verdicts carried, so a verdict change shows). Hygiene is keyed by
+# (rule_id, subject): removed / added / unchanged.
+
+DiffState = Literal["fixed", "introduced", "still_open", "added", "removed", "unchanged"]
+
+
+class DiffEntry(_Strict):
+    """One finding placed on the base→target timeline. ``id`` is a CVE id, or
+    ``<rule_id>:<subject>`` for a hygiene finding; ``kind`` says which."""
+
+    kind: TriageKind
+    id: str
+    subject: str  # the component (CVE) or the finding subject (hygiene)
+    title: str
+    severity: Severity
+    state: DiffState
+    base_verdict: VerdictKind | None = None  # CVE only; the base job's reachability verdict
+    target_verdict: VerdictKind | None = None  # CVE only; the target job's verdict
+    cvss_score: float | None = None  # CVE only
+
+
+class ReleaseDiff(_Strict):
+    """What changed between two jobs. ``entries`` holds every finding with its ``state``;
+    ``counts`` tallies the states. Deterministic: entries are severity/kind/id ordered."""
+
+    base_job: UUID
+    target_job: UUID
+    base_image: str | None = None
+    target_image: str | None = None
+    base_release: str | None = None  # OpenWrt release parsed from the image name, when it is one
+    target_release: str | None = None
+    counts: dict[str, int]  # by DiffState
+    entries: list[DiffEntry]

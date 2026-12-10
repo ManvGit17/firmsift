@@ -12,7 +12,7 @@ ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
 	fetch-corpus fetch-test-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
-	build-ghidra analyze binary refdata filter explain hygiene triage eval-data eval
+	build-ghidra analyze binary refdata filter explain hygiene triage diff console demo eval-data eval
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -115,6 +115,17 @@ hygiene: ## Re-run the config/hygiene checks on a finished job: make hygiene JOB
 triage: ## Grounded triage notes for a job's kept findings: make triage JOB=<job id|image> [OUT=file]
 	@test -n "$(JOB)" || { echo "usage: make triage JOB=<job id, image path or corpus name>"; exit 2; }
 	$(ENV) $(UV) run firmsift triage "$(JOB)" $(if $(OUT),--out "$(OUT)")
+
+diff: ## Release diff of two jobs' kept findings: make diff BASE=<job id|image> TARGET=<job id|image> [OUT=file]
+	@test -n "$(BASE)" -a -n "$(TARGET)" || { echo "usage: make diff BASE=<older job> TARGET=<newer job>"; exit 2; }
+	$(ENV) $(UV) run firmsift diff "$(BASE)" "$(TARGET)" $(if $(OUT),--out "$(OUT)")
+
+console: ## Build the React console into console/dist (only if missing; use FORCE=1 to rebuild)
+	@test -z "$(FORCE)" -a -d console/dist || (cd console && npm ci && npm run build)
+
+demo: up migrate console ## Phase 9 demo: print the console + release-diff links, then serve them
+	$(ENV) $(UV) run python eval/demo.py
+	$(ENV) $(UV) run firmsift api
 
 binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }

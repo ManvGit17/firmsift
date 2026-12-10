@@ -41,3 +41,6 @@ node_modules/
 .vscode/
 .idea/
 .DS_Store
+
+# TypeScript incremental build cache (console)
+*.tsbuildinfo

@@ -2,7 +2,7 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 8 done**:
+> Status: **Phase 9 done**:
 > - sandboxed unpacking and inventory (Phase 1);
 > - component identification and a validated CycloneDX 1.6 SBOM (Phase 2);
 > - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3);
@@ -10,7 +10,8 @@
 > - the reachability filter: a verdict with evidence for every version-matched CVE, from the rebuilt kernel configuration, the image's own symbols and BusyBox applets, and the call graphs (Phase 5);
 > - evaluation: recall, false-positive reduction and findings-per-image on six OpenWrt releases, every number from a committed script (Phase 6);
 > - configuration and hygiene checks over the extracted filesystem, each finding citing a file and line (Phase 7);
-> - an evidence-grounded triage writer that folds kept CVEs and hygiene findings into one report (Phase 8).
+> - an evidence-grounded triage writer that folds kept CVEs and hygiene findings into one report (Phase 8);
+> - a React console (image list, filterable findings, evidence drill-down) and a release-to-release diff, served by the API (Phase 9).
 >
 > See [PLAN.md](PLAN.md).
 
@@ -151,6 +152,19 @@ curl 127.0.0.1:8000/jobs/<id>/triage        # the same report as JSON
 ```
 
 Grounding is the point, because a wrong auto-triage is worse than none. A note may name only the CVE ids the pipeline matched, and the severity and reachability verdict are copied from the pipeline, never from a model; firmware strings are wrapped as data, never instructions. A model that invents a CVE or "obeys" an injected instruction is rejected and the deterministic template note is used instead — pinned by the hallucination/injection tests. The LLM is optional and never runs on the worker path (the 6 GB budget; never alongside Ghidra). Method: [ADR 0011](docs/adr/0011-triage-writer.md); worked example and the grounding rules: [docs/triage.md](docs/triage.md).
+
+### Console and release diff (Phase 9)
+
+A small React console, served by the API at `/ui`, lists the analysed images, shows a job's kept CVEs and hygiene findings with severity, confidence and the reachability verdict, and drills into the evidence behind each. Because a kernel image keeps thousands of undecided high-CVSS CVEs, the list has filters (severity, kind, reachable/present only) — that is what makes it readable.
+
+The console's centre is the **release-to-release diff**: what a newer firmware version fixed, introduced, or left open. It is classified server-side over each job's full kept set, so the console, the CLI and the docs all render the same answer.
+
+```sh
+make demo                                     # stack up, build console, print links, serve /ui
+firmsift diff <older job> <newer job>         # the diff as Markdown (also GET /diff?base=&target=)
+```
+
+From a live run on 2026-12-10, OpenWrt **19.07.10 → 24.10.8** on the Archer C7 v2 reports **3479 CVEs fixed, 491 introduced, 438 still open, and 3 hygiene findings added** — the upgrade clears thousands of old kernel CVEs while a few newer ones appear. Method: [ADR 0012](docs/adr/0012-console-and-diff.md); views and the endpoint: [docs/console.md](docs/console.md).
 
 Firmware is untrusted input and is never committed or redistributed: see [docs/legal.md](docs/legal.md).
 

@@ -190,3 +190,25 @@
 3. Where does a triage note's `severity` and reachability `verdict` come from — the model or the pipeline — and what attack does that choice shut down?
 4. The prompt wraps firmware strings in `<untrusted>…</untrusted>`. If the grounding guard already blocks invented CVEs and locked verdicts, why bother with the wrapping too?
 5. Explain why running the triage LLM as a stage inside the unpack worker would have been a mistake on this particular machine.
+
+
+## Phase 9: console and release diff (2026-12-10)
+
+**Summary in plain English**
+1. Everything the pipeline finds has been reachable as JSON for a while, but a person can't read JSON all day. Phase 9 adds the screen an analyst actually uses: a small web console, served by the same API.
+2. It has three views — a list of the analysed images, one image's findings (its kept CVEs and hygiene problems together), and the release diff. Clicking a finding opens the evidence behind it.
+3. The findings list is long and mostly noise: a router kernel keeps thousands of CVEs the filter couldn't decide, all marked high. So the list has filters — by severity, by CVE-vs-hygiene, and "only the ones shown reachable" — and that is what makes it usable at all.
+4. The real point of the phase is the diff: given an old firmware version and a new one, what did the upgrade actually fix, what did it introduce, and what is still open? That is the question a vendor or an owner actually asks.
+5. The diff is computed on the server, not in the browser. Each kept CVE is keyed by component plus CVE id and sorted into fixed / introduced / still-open; hygiene findings into added / removed / unchanged. The browser just draws the result.
+6. Doing the judgement once, in Python, next to the data, means the console, the command line and the docs all show the same diff — and it's the part that gets a unit test, not the UI.
+7. The console is built to static files with Vite and served by FastAPI at /ui, mounted only if the build exists. So the API, the tests and CI never need Node, but the demo is still one process on one origin with no CORS.
+8. `make demo` reuses the corpus jobs that are already in the database rather than running the whole pipeline live — a real run (Ghidra and all) is far longer than three minutes and would hammer the machine. "End to end" here means the whole view path, on real stored results.
+9. Running it live caught two real bugs the tests hadn't: the console asked for more findings than the endpoint's limit allowed (a 422), and the same CVE can match two components, which collided as a React list key. Both were one-line fixes, but only the live run surfaced them.
+10. On 19.07.10 → 24.10.8 the diff is 3479 fixed, 491 introduced, 438 still open. Seeing that number is the whole argument for the tool: the upgrade quietly closes thousands of old kernel holes, and the handful it opens are exactly what an analyst should look at next.
+
+**Quiz for Manit**
+1. The diff classification lives in `firmsift/diff/compare.py`, not in the React code. Give two concrete benefits of computing it server-side rather than in the browser.
+2. The findings list defaults to showing everything but leans on filters. Why is an undecided, high-CVSS kernel CVE kept in the list at all, instead of being hidden so the list looks clean?
+3. The same CVE id appeared twice in one diff and broke a React key. What legitimate pipeline fact causes one CVE id to produce two separate diff entries?
+4. `make demo` does not run the pipeline on a fresh image. What does "runs an image end to end" mean here, and why was reusing stored jobs the right call for a 3-minute demo on this machine?
+5. The API serves the console only when `console/dist` exists, and the whole test suite runs without Node. Why was it worth keeping the Python side independent of the front-end build?

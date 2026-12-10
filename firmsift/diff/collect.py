@@ -1,7 +1,7 @@
-"""Gather one job's full kept finding set for a release diff (Phase 9, ADR 0012).
+"""Gather one job's full kept finding set for a release diff (ADR 0012).
 
-Pure assembly over already-stored pipeline data: every kept CVE (Phase 5 — uncapped, unlike
-the triage scope) and every config/hygiene finding (Phase 7). No firmware is read; this only
+Pure assembly over already-stored pipeline data: every kept CVE (uncapped, unlike
+the triage scope) and every config/hygiene finding. No firmware is read; this only
 reads back what earlier stages stored. Each ``CveMatch`` already carries its reachability
 verdict, so the diff needs nothing more to compare two jobs.
 """

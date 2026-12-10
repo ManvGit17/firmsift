@@ -1,4 +1,4 @@
-"""Phase 6 baselines and metrics (ADR 0009): Grype parsing, EMBA-style S26/S118, scores."""
+"""evaluation baselines and metrics (ADR 0009): Grype parsing, EMBA-style S26/S118, scores."""
 
 import json
 

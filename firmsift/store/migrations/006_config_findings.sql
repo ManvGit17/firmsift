@@ -1,4 +1,4 @@
--- Phase 7: configuration and hygiene findings over the extracted filesystem (ADR 0010).
+-- configuration and hygiene findings over the extracted filesystem (ADR 0010).
 -- One row per (rule, subject); the evidence cites the file and line/offset.
 
 ALTER TABLE jobs DROP CONSTRAINT jobs_status_check;

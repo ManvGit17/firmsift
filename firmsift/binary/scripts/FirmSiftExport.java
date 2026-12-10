@@ -1,4 +1,4 @@
-// FirmSift Phase 4: export functions, call edges, indirect call sites and address-taken
+// FirmSift export functions, call edges, indirect call sites and address-taken
 // functions of the program Ghidra just analysed, as one JSON line on stdout (ADR 0007).
 //
 // Runs as a headless post-script inside the sandbox. The line starts with "FIRMSIFT-JSON ";

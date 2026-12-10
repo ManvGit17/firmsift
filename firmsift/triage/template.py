@@ -1,5 +1,5 @@
 """The deterministic template writer: a ``TriagePacket`` to a ``TriageNote`` with fixed phrasing
-(Phase 8, ADR 0011).
+(ADR 0011).
 
 This is the default writer and the CI/demo path — no model, no network, byte-stable output. It
 is also the ground truth the optional LiteLLM writer is measured against, and the fallback when

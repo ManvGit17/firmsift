@@ -1,4 +1,4 @@
-# Common default / weak passwords for the hygiene checks (Phase 7).
+# Common default / weak passwords for the hygiene checks.
 # Hand-written from public vendor-default and weak-password knowledge; no third-party list.
 # Format: one password per line, or "user password" pairs (the password part is also tried).
 # Comment lines (#) and blank lines are ignored. Entry = the 1-based line number here.

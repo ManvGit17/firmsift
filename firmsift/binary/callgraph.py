@@ -6,7 +6,7 @@ assumed to call **every address-taken function** of the same binary. A call to a
 counts as such a site too: library code can call back through any pointer the binary handed
 it (``__libc_start_main(main)``, ``qsort``, ``signal``, ``atexit``). That over-approximates
 (more functions look reachable than really are) but never under-approximates, which is the
-safe direction for Phase 5: "unreachable" must mean unreachable.
+safe direction for The reachability filter: "unreachable" must mean unreachable.
 
 When the analysis is incomplete (it failed, timed out, or is a kernel module with no call
 graph), nothing is declared unreachable: ``decided`` is False and every function counts as

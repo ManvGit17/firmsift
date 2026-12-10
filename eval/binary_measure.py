@@ -1,4 +1,4 @@
-"""Measure the Phase 4 binary analysis on a finished job (ADR 0007, docs/binary-analysis.md).
+"""Measure the binary analysis on a finished job (ADR 0007, docs/binary-analysis.md).
 
 Runs the analysis **without the cache** (so the time and memory are real), stores the
 results like the worker does, and writes a JSON report with, per ELF file: functions, how

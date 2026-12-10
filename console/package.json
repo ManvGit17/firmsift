@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "FirmSift analyst console: images, findings, evidence, release diff (Phase 9, ADR 0012).",
+  "description": "FirmSift analyst console: images, findings, evidence, release diff (ADR 0012).",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

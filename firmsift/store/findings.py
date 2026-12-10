@@ -1,4 +1,4 @@
-"""Configuration/hygiene findings of a job (Phase 7, ADR 0010)."""
+"""Configuration/hygiene findings of a job (ADR 0010)."""
 
 from __future__ import annotations
 

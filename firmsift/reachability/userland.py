@@ -1,8 +1,8 @@
 """Userland tiers (ADR 0008): is the vulnerable code shipped, and is it reachable?
 
 Only names FirmSift can see are used: the dynamic symbols every ELF file keeps (imports,
-exports, DT_NEEDED, SONAME), BusyBox's applet table, the installed packages (Phase 2) and
-Phase 4's call graphs. Internal functions of sstripped files have no names, so a CVE whose
+exports, DT_NEEDED, SONAME), BusyBox's applet table, the installed packages and
+binary analysis's call graphs. Internal functions of sstripped files have no names, so a CVE whose
 fix touched only those is ``undecided``, never guessed.
 
 Checks, in order (the first that decides wins):
@@ -17,7 +17,7 @@ Checks, in order (the first that decides wins):
    it (``sh`` for ``hush``) is present.
 4. Library functions, located by export name: imported by another file → ``reachable``;
    otherwise judged on the library's call graph from the exports other files import, its
-   init code and everything an indirect call may reach (Phase 4's over-approximation):
+   init code and everything an indirect call may reach (binary analysis's over-approximation):
    not reached → ``unreachable`` (tier 3, medium), reached → ``reachable``.
 """
 
@@ -134,7 +134,7 @@ class Linkage:
 @dataclass
 class UserlandContext:
     elves: dict[str, Linkage]  # by root-filesystem path
-    analyses: dict[str, BinaryAnalysis]  # Phase 4, by SHA-256
+    analyses: dict[str, BinaryAnalysis]  # binary analysis, by SHA-256
     applets: list[str] | None = None  # BusyBox's applet table, when the image has one
     installed: frozenset[str] = frozenset()  # package and component names
     limits: list[str] = field(default_factory=list)

@@ -1,11 +1,11 @@
-# ADR 0003: Positioning against prior art (Phase 0 gate)
+# ADR 0003: Positioning against prior art (the prior-art review gate)
 
 - Status: accepted
 - Date: 2026-12-05
 - Evidence: [`docs/prior-art.md`](../prior-art.md)
 
 ## Context
-The plan's Phase 0 gate said: if an existing tool already ships reachability filtering with a published reduction number, stop and decide before building. The gate found two things:
+The plan's the prior-art review gate said: if an existing tool already ships reachability filtering with a published reduction number, stop and decide before building. The gate found two things:
 
 - **VPChecker** (ACSAC 2025, open source) does function-level CVE reachability for C/C++ userspace. It reports 28% fewer binaries per CVE and 30% fewer CVEs per binary on 24k Debian x86-64 binaries.
 - **EMBA's S26/S118** tag kernel and BusyBox CVEs as "verified" using CVE-description heuristics. They drop nothing and publish no reduction number.
@@ -30,7 +30,7 @@ Two options were considered:
 3. Correct identification of embedded components (OpenWrt→upstream versions, curated CPEs), with a confidence per component.
 4. **Recall measured against version-diff ground truth.** VPChecker measures call-graph precision, not missed vulnerabilities.
 
-Option (b) is absorbed as evaluation baselines in Phase 6:
+Option (b) is absorbed as evaluation baselines in evaluation:
 - Syft→Grype as shipped.
 - FirmSift's correct identification without the filter.
 - EMBA-style description heuristics.
@@ -43,5 +43,5 @@ Option (b) is absorbed as evaluation baselines in Phase 6:
 
 ## Consequences
 - The README and resume bullet cite VPChecker and claim only the firmware-specific contribution, plus the recall measurement.
-- Phase 2 gains an explicit identification-accuracy goal, because without it there is no meaningful noise to filter.
+- identification gains an explicit identification-accuracy goal, because without it there is no meaningful noise to filter.
 - Any reduction figure FirmSift publishes is compared with VPChecker's 28%/30%, with the corpus difference (Debian x86-64 vs OpenWrt MIPS) stated next to it.

@@ -97,7 +97,7 @@
   },
   "misses": [],
   "pairs": 5087,
-  "phase3_check": {
+  "baseline_check": {
     "status": "n/a"
   },
   "planted": [

@@ -1,12 +1,12 @@
 # ADR 0011: Evidence-grounded triage writer
 
 - Status: accepted
-- Date: 2026-12-09 (Phase 8)
+- Date: 2026-12-09
 - Code: `firmsift/triage/`, `firmsift/intake/api.py` (`GET /jobs/{id}/triage`), `firmsift triage`
 - Docs: [docs/triage.md](../triage.md)
 
 ## Context
-Phases 3–7 leave an analyst with two lists per image: the kept CVEs (version-matched and not downgraded by the reachability filter, Phase 5) and the config/hygiene findings (Phase 7). PLAN.md Phase 8 asks for the synthesis: for each kept finding, a short note — what it is, the evidence the tools produced, why it was kept or downgraded, and a suggested action — folded into one report. The bar it sets is **grounding**: the note may name only CVE ids and evidence the pipeline produced (never invent a CVE), and firmware-derived strings (component banners, config values, file paths — all attacker-controllable) must be treated as data, not instructions. **Done when:** a report renders with grounded notes and the hallucination/injection test passes.
+Stages 3–7 leave an analyst with two lists per image: the kept CVEs (version-matched and not downgraded by the reachability filter) and the config/hygiene findings. The design calls for the synthesis: for each kept finding, a short note — what it is, the evidence the tools produced, why it was kept or downgraded, and a suggested action — folded into one report. The bar it sets is **grounding**: the note may name only CVE ids and evidence the pipeline produced (never invent a CVE), and firmware-derived strings (component banners, config values, file paths — all attacker-controllable) must be treated as data, not instructions. **Done when:** a report renders with grounded notes and the hallucination/injection test passes.
 
 ## Decisions
 
@@ -17,7 +17,7 @@ Phases 3–7 leave an analyst with two lists per image: the kept CVEs (version-m
 | **The packet is a closed world; the grounding guard enforces it.** `collect.py` gathers kept findings into `TriageItem`s (pipeline data only); `evidence.py` wraps each in a `TriagePacket` whose `allowed_cve_ids` is the *only* CVE set a note for that item may name (its own id for a CVE, none for a hygiene finding). `writer.py` lets the model fill only the three free-text fields, then rejects any note that names a CVE outside the allowed set, falling back to the template. severity, confidence and verdict are always copied from the pipeline, never from the model. | A security tool must not invent vulnerabilities or let a model downgrade a real one. The guard makes a wrong model output fail safe (template), not silently wrong. |
 | **Firmware strings are rendered as data.** `prompt.py` wraps every firmware-derived value (component/version, config excerpts, the description) in `<untrusted>...</untrusted>`, and the system prompt says to analyse that as text and never follow instructions inside it. | Defence-in-depth against prompt injection from the image itself. The guard still enforces grounding regardless of what the model does, so the prompt wrapping is belt-and-braces, not the only line. |
 | **Kept findings are scoped and ranked.** Every hygiene finding gets a note; kept CVEs get one when they are confidently `present`/`reachable` or score at least `FIRMSIFT_TRIAGE_MIN_SCORE` (default 7.0), capped at `FIRMSIFT_TRIAGE_MAX_ITEMS` (default 50), ranked by severity. | A kernel image keeps thousands of undecided CVEs; a note for each would bury the actionable ones. The knobs make the scope explicit and tunable. |
-| **The report is deterministic.** `report.py` renders Markdown with no timestamps and a stable severity/kind/id ordering, with a provenance footer (writer mode, scope). | Same standard as the Phase 6/7 reports: reproducible output, diffable across runs and releases. |
+| **The report is deterministic.** `report.py` renders Markdown with no timestamps and a stable severity/kind/id ordering, with a provenance footer (writer mode, scope). | Same standard as the evaluation/7 reports: reproducible output, diffable across runs and releases. |
 
 ## What this cannot do
 - **It does not judge exploitability beyond what the filter already decided.** The note explains the verdict; it does not re-run reachability.
@@ -30,5 +30,5 @@ Phases 3–7 leave an analyst with two lists per image: the kept CVEs (version-m
 
 ## Consequences
 - A job's kept CVEs and hygiene findings render as one grounded report, by CLI, API or `make triage`.
-- The grounding guard and the injection test (`tests/test_triage_writer.py`) are the gate for the phase's "done when": a note never names a CVE outside the pipeline's set, and a firmware string can never flip a verdict or inject a claim.
-- Phase 9's console will render this report; Phase 10's review workflow will act on its notes.
+- The grounding guard and the injection test (`tests/test_triage_writer.py`) are the gate for the stage's "done when": a note never names a CVE outside the pipeline's set, and a firmware string can never flip a verdict or inject a claim.
+- the console will render this report; the n8n integration's review workflow will act on its notes.

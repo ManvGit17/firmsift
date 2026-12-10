@@ -15,7 +15,7 @@ dependencies = [
     "uvicorn>=0.55.0",
 ]
 
-# The triage writer's "llm" mode only (Phase 8, ADR 0011). The default template writer, the
+# The triage writer's "llm" mode only (ADR 0011). The default template writer, the
 # tests and CI need none of this: `uv sync --extra llm` to call a model (Ollama or hosted).
 [project.optional-dependencies]
 llm = ["litellm>=1.0"]

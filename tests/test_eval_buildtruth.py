@@ -1,4 +1,4 @@
-"""Phase 6 build truth (ADR 0009): readelf compile units → built-in and module file lists."""
+"""evaluation build truth (ADR 0009): readelf compile units → built-in and module file lists."""
 
 import pytest
 

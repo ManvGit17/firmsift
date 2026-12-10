@@ -1,4 +1,4 @@
-# Environment readiness check (before Phase 0)
+# Environment readiness check (before the prior-art review)
 
 Checked 2026-12-05 against `firmware-security-plan.md`. Host: Windows 11, 22 logical CPUs, 15.6 GB RAM, C: 57.7 GB free, D: 102.9 GB free. WSL2 Ubuntu 24.04 (Python 3.12.3).
 
@@ -7,7 +7,7 @@ Checked 2026-12-05 against `firmware-security-plan.md`. Host: Windows 11, 22 log
 | Need (plan section) | Status | Notes |
 |---|---|---|
 | git | OK 2.56 | Project folder is **not** a git repo yet |
-| gh CLI | OK 2.79, authenticated | Enough for the Phase 0 name check |
+| gh CLI | OK 2.79, authenticated | Enough for the prior-art review name check |
 | Python 3.12 + uv | OK on Windows (uv 0.13.7, managed 3.12.16) | WSL has system 3.12.3 but **no uv** |
 | ruff, mypy, pytest | Not global | Fine: they become uv dev dependencies |
 | make | OK (Windows ezwinports 4.4.1; WSL GNU make) | Makefile recipes assume a POSIX shell, so run from WSL |
@@ -17,13 +17,13 @@ Checked 2026-12-05 against `firmware-security-plan.md`. Host: Windows 11, 22 log
 | Ghidra / pyghidra | **Missing** | Not on PATH, `GHIDRA_INSTALL_DIR` is unset |
 | unblob | **Missing** (Windows + WSL) | Linux/macOS only. Its extractors (sasquatch, jefferson, ubireader, lz4, zstd) are also missing in WSL |
 | binwalk | **Broken** in WSL | apt binwalk 2.3.4 crashes: `capstone` has no `CS_ARCH_ARM64` (a newer capstone shadows the old one) |
-| 7z, unsquashfs, file, gcc | OK in WSL | gcc is useful for the Phase 4 hand-compiled test binary |
-| Syft, Grype, Trivy, cve-bin-tool | **Missing** | Used for the Phase 0 prior-art check |
+| 7z, unsquashfs, file, gcc | OK in WSL | gcc is useful for the binary analysis hand-compiled test binary |
+| Syft, Grype, Trivy, cve-bin-tool | **Missing** | Used for the prior-art review prior-art check |
 | EMBA, FACT | **Missing** | Linux only and heavy; the plan allows reading FACT's docs instead of installing it |
 | Postgres, n8n, Prometheus, Grafana | Not installed locally | Not needed locally: all run as Compose services |
 | Ollama | OK 0.32 (0.40 update available), model `qwen2.5:7b-instruct` | Runs on the Windows host, outside the WSL memory cap. Containers reach it at `host.docker.internal:11434` |
 | LiteLLM | Missing | Fine: becomes a Python dependency |
-| Hosted-model API key | **None found** | Phase 8's "hosted model for quality" needs a key in `.env`, or run local-only |
+| Hosted-model API key | **None found** | The triage writer's "hosted model for quality" needs a key in `.env`, or run local-only |
 | NVD API key | **None found** | Without a key the NVD API is heavily rate-limited |
 | QEMU | Missing | Stretch goal only |
 | jq | Missing | Optional convenience |
@@ -57,7 +57,7 @@ Estimated need on the Docker disk (estimates, not measurements):
 | Corpus, extracted trees and analysis cache | ~8 GB |
 | Build-cache headroom | ~10 GB |
 | **Steady total** | **~30 GB** |
-| EMBA, Phase 0 only (removable afterwards) | +~20–25 GB |
+| EMBA, the prior-art review only (removable afterwards) | +~20–25 GB |
 
 **CVE sources.** OSV vs NVD on four typical OpenWrt components:
 

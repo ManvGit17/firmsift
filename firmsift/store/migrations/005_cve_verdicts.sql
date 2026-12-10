@@ -1,4 +1,4 @@
--- Phase 5: the reachability filter's verdict per (component, CVE) pair (ADR 0008).
+-- The reachability filter: the reachability filter's verdict per (component, CVE) pair (ADR 0008).
 -- Verdicts never delete a match: a downgraded pair stays in cve_matches with its evidence.
 
 ALTER TABLE jobs DROP CONSTRAINT jobs_status_check;

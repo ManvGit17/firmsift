@@ -1,4 +1,4 @@
-"""Phase 7 evaluation (ADR 0010): run the config/hygiene checks on every corpus image and
+"""Evaluation of the hygiene checks (ADR 0010): run them on every corpus image and
 render ``eval/reports/hygiene.md``.
 
 For each image in ``eval/corpus/images.csv`` it takes the latest succeeded job (``make
@@ -202,7 +202,7 @@ def render(images: list[dict[str, Any]], scored: list[dict[str, Any]], commit: s
     detected = sum(1 for r in scored if r["outcome"] == "detected")
     scorable = sum(1 for r in scored if r["kind"] in ("rule", "rule_any", "weak"))
     out: list[str] = []
-    out.append("# Configuration and hygiene checks: results (Phase 7)\n")
+    out.append("# Configuration and hygiene checks: results\n")
     out.append(
         "Method and rules: [ADR 0010](../../docs/adr/0010-config-checks.md). Hand-check "
         "and limits: [docs/hygiene.md](../../docs/hygiene.md). Regenerate with "

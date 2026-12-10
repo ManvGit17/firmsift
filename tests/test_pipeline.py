@@ -70,7 +70,7 @@ def test_sample_unpacks_and_lists_rootfs(
     assert summary["unblob"]["chunks"].get("squashfs_v4_le") == 1
     assert summary["sandbox"]["network"] == "none"
     assert summary["memory_peak_bytes"] is None or summary["memory_peak_bytes"] > 0
-    assert volume_exists(volume_name(job["id"]))  # kept for the next phases
+    assert volume_exists(volume_name(job["id"]))  # kept for the next stages
 
     page = client.get(
         f"/jobs/{job['id']}/files", params={"rootfs_only": True, "limit": 5000}
@@ -91,7 +91,7 @@ def test_sample_unpacks_and_lists_rootfs(
     assert files["etc/config/dropbear"]["kind"] == "config"
     assert any(f["kind"] == "kernel_module" for f in files.values())
 
-    # Cross-check with Phase 0's independent count of the same extraction (docs/prior-art.md):
+    # Cross-check against the independent prior-art count (docs/prior-art.md):
     # 864 regular files, 143 of them ELF.
     counts = summary["counts"]
     assert summary["files"] - counts["symlink"] == 864
@@ -110,7 +110,7 @@ def test_sample_unpacks_and_lists_rootfs(
 
 
 def assert_handcheck(client: TestClient, job_id: str, summary: dict[str, Any]) -> None:
-    """Phase 2: the SBOM validates and the hand-checked components are exactly right."""
+    """Identification: the SBOM validates and the hand-checked components are exactly right."""
     r = client.get(f"/jobs/{job_id}/sbom")
     assert r.status_code == 200
     validate(r.text)
@@ -215,7 +215,7 @@ FIXTURE_CVES = [
 def test_reidentify_kept_volume(
     client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
 ) -> None:
-    """Phase 2 re-identify, and Phase 3 matching against a fixture NVD snapshot."""
+    """identification re-identify, and CVE matching matching against a fixture NVD snapshot."""
     snapshot = make_snapshot(settings.nvd_dir, {2021: FIXTURE_CVES})
     job = submit(client, sample_image.name, sample_image.read_bytes())
     assert worker.run_once(conn, settings) is JobStatus.SUCCEEDED
@@ -264,7 +264,7 @@ def assert_fixture_cves(client: TestClient, job_id: str, snapshot_id: str) -> li
 def test_filter_stage_without_reference_data(
     client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
 ) -> None:
-    """Phase 5: the job passes through `filtering`; with no `make refdata` every
+    """The reachability filter: the job passes through `filtering`; with no `make refdata` every
     version-matched pair stays `undecided` (kept) and the summary says why."""
     from firmsift.store import verdicts  # noqa: PLC0415
 
@@ -340,7 +340,7 @@ def test_truncated_image_fails_cleanly(
 def test_analysis_stage_on_sample(
     client: TestClient, conn: Conn, settings: Settings, unblob_image: str, sample_image: Path
 ) -> None:
-    """Phase 4: with FIRMSIFT_ANALYZE=matched the job passes through `analyzing`, analyses the
+    """With FIRMSIFT_ANALYZE=matched the job passes through `analyzing`, analyses the
     ELF files of components with version-matched CVEs, and a re-run comes from the cache."""
     from firmsift.unpack.sandbox import image_present  # noqa: PLC0415
 

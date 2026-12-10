@@ -1,6 +1,6 @@
 # Prior art: what exists, where it stops, what FirmSift adds
 
-Phase 0, 2026-12-05.
+the prior-art review, 2026-12-05.
 
 - **Run hands-on:** unblob, Syft, Grype, Trivy, cve-bin-tool.
 - **Covered from source, not run:** EMBA. Its installer on WSL adds a second Docker Engine and needs 18+ GB, and its WSL support is labelled experimental. The decision is in [ADR 0001](adr/0001-environment-and-tooling.md).
@@ -95,7 +95,7 @@ None of these failures produced an error exit, which makes them easy to miss.
 - The 4.14.275 kernel alone would draw a large number of version-range matches.
 - Some matches are on the wrong product. Grype's BusyBox list includes CVEs for applets that may not be compiled in.
 
-So correct identification (Phase 2) comes first. The reachability filter (Phase 5) is measured against a correctly identified noisy baseline, not against Grype's under-report.
+So correct identification comes first. The reachability filter is measured against a correctly identified noisy baseline, not against Grype's under-report.
 
 ## 4. Tools covered from source and docs
 
@@ -133,7 +133,7 @@ A firmware analysis framework (FKIE) with a plugin system: unpacking, software i
 | SBOM reality-check study ([arXiv 2511.20313](https://arxiv.org/html/2511.20313v2)) | Metadata-driven reachability for Go | 74.4% reduction in a Go case study | Not C/C++, not firmware |
 | Finite State (commercial) | Claims binary-level reachability for firmware | No independent number found | Marketing claim; not reproducible |
 
-## 5. The gap FirmSift fills (after the Phase 0 gate)
+## 5. The gap FirmSift fills (after the prior-art review gate)
 
 VPChecker shows the idea works for desktop Linux binaries. What it does **not** do, and what FirmSift does:
 

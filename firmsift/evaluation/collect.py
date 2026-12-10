@@ -4,7 +4,7 @@ Reads the job's stored components, matches and files; re-runs the reachability f
 the kept volume (storing its verdicts, as ``firmsift filter`` does); runs Syft and Grype in
 their pinned containers against the job's root filesystem; and loads the reference data
 the truth labels and the EMBA-style baseline need. Everything that touches firmware bytes
-runs in a sandboxed container with no network, as in every earlier phase.
+runs in a sandboxed container with no network, as in every earlier stage.
 """
 
 from __future__ import annotations
@@ -158,7 +158,7 @@ def grype_spec(job: Job, sbom: Path) -> SandboxSpec:
         },
         memory="3g",
         cpus="2",
-        # The DB volume was filled by Grype itself (Phase 0) as the image's non-root user,
+        # The DB volume was filled by Grype itself as the image's non-root user,
         # mode 0700: read it as that user. Still non-root, read-only, no network.
         user="65532:65532",
     )

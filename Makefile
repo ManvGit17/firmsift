@@ -46,7 +46,7 @@ up: ## Start the stack (needs .env, copy from .env.example)
 down: ## Stop the stack (volumes kept)
 	$(COMPOSE) down
 
-fetch-sample: ## Download + SHA-256-verify the Phase 0 sample image into $$FIRMSIFT_DATA/images
+fetch-sample: ## Download + SHA-256-verify the prior-art review sample image into $$FIRMSIFT_DATA/images
 	$(ENV) $(UV) run python -m firmsift.corpus --only $(SAMPLE)
 
 fetch-corpus: ## Download + SHA-256-verify every image in eval/corpus/images.csv
@@ -138,10 +138,10 @@ binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }
 	$(ENV) $(UV) run firmsift binary "$(SHA)" $(if $(DOT),--dot)
 
-eval-data: ## Phase 6 inputs (network): corpus images, pipeline jobs, refdata, build truth [FRESH=1]
+eval-data: ## evaluation inputs (network): corpus images, pipeline jobs, refdata, build truth [FRESH=1]
 	$(ENV) $(UV) run python eval/data.py $(if $(FRESH),--fresh)
 
-eval: ## Phase 6+7 evaluation (offline): CVE filter report + config/hygiene report
+eval: ## evaluation+7 evaluation (offline): CVE filter report + config/hygiene report
 	$(ENV) $(UV) run python eval/run.py
 	$(UV) run python eval/report.py
 	$(ENV) $(UV) run python eval/hygiene.py

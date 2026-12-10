@@ -1,1 +1,1 @@
-"""Component and version identification, CycloneDX SBOM output (Phase 2)."""
+"""Component and version identification, CycloneDX SBOM output."""

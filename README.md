@@ -2,18 +2,18 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
-> Status: **Phase 9 done**:
-> - sandboxed unpacking and inventory (Phase 1);
-> - component identification and a validated CycloneDX 1.6 SBOM (Phase 2);
-> - CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline (Phase 3);
-> - binary analysis with Ghidra headless: imports, functions, call graphs and reachability for the binaries of CVE-matched components, cached by hash (Phase 4);
-> - the reachability filter: a verdict with evidence for every version-matched CVE, from the rebuilt kernel configuration, the image's own symbols and BusyBox applets, and the call graphs (Phase 5);
-> - evaluation: recall, false-positive reduction and findings-per-image on six OpenWrt releases, every number from a committed script (Phase 6);
-> - configuration and hygiene checks over the extracted filesystem, each finding citing a file and line (Phase 7);
-> - an evidence-grounded triage writer that folds kept CVEs and hygiene findings into one report (Phase 8);
-> - a React console (image list, filterable findings, evidence drill-down) and a release-to-release diff, served by the API (Phase 9).
->
-> See [PLAN.md](PLAN.md).
+**What it does**, end to end:
+
+- sandboxed unpacking and inventory;
+- component identification and a validated CycloneDX 1.6 SBOM;
+- CVE matching against a verified, immutable NVD snapshot, saved as the pre-filter baseline;
+- binary analysis with Ghidra headless: imports, functions, call graphs and reachability for the binaries of CVE-matched components, cached by hash;
+- the reachability filter: a verdict with evidence for every version-matched CVE, from the rebuilt kernel configuration, the image's own symbols and BusyBox applets, and the call graphs;
+- evaluation: recall, false-positive reduction and findings-per-image on six OpenWrt releases, every number from a committed script;
+- configuration and hygiene checks over the extracted filesystem, each finding citing a file and line;
+- an evidence-grounded triage writer that folds kept CVEs and hygiene findings into one report;
+- a React console (image list, filterable findings, evidence drill-down) and a release-to-release diff, served by the API;
+- n8n workflows for intake, human review and release watch.
 
 ## Where it fits
 
@@ -32,7 +32,7 @@ make fetch-sample     # download + verify the sample OpenWrt image into ~/firmsi
 make pull-unblob      # the pinned unblob image, by digest
 ```
 
-### Submit an image (Phase 1)
+### Submit an image
 
 ```sh
 make api              # terminal 1: intake API on 127.0.0.1:8000 (OpenAPI docs at /docs)
@@ -45,7 +45,7 @@ curl '127.0.0.1:8000/jobs/<id>/files?kind=binary&rootfs_only=true'  # binary|lib
 make clean-jobs       # delete the extracted-tree volumes
 ```
 
-### SBOM of an image (Phase 2)
+### SBOM of an image
 
 ```sh
 make fetch-corpus     # every image in eval/corpus/images.csv, SHA-256-verified
@@ -59,7 +59,7 @@ uv run python eval/sbom_check.py <file.cdx.json>                 # score against
 
 On the 10 hand-checked components of OpenWrt 19.07.10, `eval/sbom_check.py` scores FirmSift 10/10 and Syft 1/10 ([docs/sbom-handcheck.md](docs/sbom-handcheck.md)). How components, versions and confidence are decided: [ADR 0005](docs/adr/0005-identification-and-sbom.md).
 
-### CVEs of an image (Phase 3)
+### CVEs of an image
 
 ```sh
 make nvd-sync         # mirror NVD's yearly feeds (SHA-256-checked), build the current SQLite snapshot
@@ -78,7 +78,7 @@ The baselines are in [eval/baselines/](eval/baselines/):
 
 NVD snapshot `b369373970a317f5`. NVD's own API agrees on every version-matched pair of both images ([docs/cve-matching.md](docs/cve-matching.md)). Every match says how strong its version evidence is: an unknown version is "needs review", never "affected" ([ADR 0006](docs/adr/0006-cve-matching.md)).
 
-### Binaries of an image (Phase 4)
+### Binaries of an image
 
 ```sh
 make build-ghidra     # the Ghidra 12.2 image (JDK 25, checksum-pinned download), ~1 GB
@@ -91,7 +91,7 @@ uv run python eval/binary_measure.py <job> --label NAME   # corpus measurement r
 
 The worker runs this stage after matching (`FIRMSIFT_ANALYZE=matched`, the default). The results were hand-checked on MIPS binaries compiled here. On the two OpenWrt images, 3.4–3.5 % of call sites stay unresolved, and indirect calls are over-approximated Sysfilter-style. Most OpenWrt userland is MIPS16e, which FirmSift seeds explicitly, and reachability in MIPS16e code is not yet validated against ground truth. Numbers: [docs/binary-analysis.md](docs/binary-analysis.md); decisions: [ADR 0007](docs/adr/0007-binary-analysis.md).
 
-### Filtered CVEs of an image (Phase 5)
+### Filtered CVEs of an image
 
 ```sh
 make refdata          # public reference data: OpenWrt tree at the tag, kernel + backports sources,
@@ -110,9 +110,9 @@ The worker runs the filter after the binary analysis (`FIRMSIFT_FILTER=on`). A C
 | OpenWrt 19.07.10 | 5,586 | 2,539 (45.5%) | 99.22% agreement |
 | OpenWrt 24.10.8 | 1,395 | 633 (45.4%) | 99.13% agreement |
 
-Almost all downgrades are kernel CVEs. Config-based kernel filtering is established prior art: FirmSift's twist is rebuilding the config from OpenWrt's published files and checking it against the image's exported symbols. Most userland CVEs stay undecided, because a stripped binary doesn't name the functions their fixes touch. The hand-check found two unsafe BusyBox verdicts, both fixed. Phase 6 measures recall (below). Details: [docs/reachability.md](docs/reachability.md); decisions: [ADR 0008](docs/adr/0008-reachability-filter.md).
+Almost all downgrades are kernel CVEs. Config-based kernel filtering is established prior art: FirmSift's twist is rebuilding the config from OpenWrt's published files and checking it against the image's exported symbols. Most userland CVEs stay undecided, because a stripped binary doesn't name the functions their fixes touch. The hand-check found two unsafe BusyBox verdicts, both fixed. Evaluation measures recall (below). Details: [docs/reachability.md](docs/reachability.md); decisions: [ADR 0008](docs/adr/0008-reachability-filter.md).
 
-### Evaluation: the three numbers (Phase 6)
+### Evaluation: the three numbers
 
 ```sh
 make eval-data   # network: corpus images, pipeline runs, refdata, OpenWrt's kernel-debug build truth
@@ -129,7 +129,7 @@ From [eval/reports/report.md](eval/reports/report.md): six OpenWrt releases of o
 
 Against the other baselines, Syft → Grype reports 51 CVEs in all and keeps 31 of the 2,049 real ones. An EMBA-style description heuristic (S26/S118) verifies 107 of them. Truth labels about three quarters of the CVEs; the rest are counted as unknown and excluded from both sides. VPChecker's 28%/30% (Debian x86-64, per binary) is a different corpus and unit; FirmSift's cut is mostly kernel build configuration. Method: [ADR 0009](docs/adr/0009-evaluation.md); hand-check and limits (including a shared blind spot for the out-of-tree `ath10k-ct` driver): [docs/evaluation.md](docs/evaluation.md).
 
-### Configuration and hygiene checks (Phase 7)
+### Configuration and hygiene checks
 
 Beyond CVEs, FirmSift runs rules over the extracted filesystem for the issues that actually get attackers in: default or weak passwords, exposed services, shipped private keys, weak crypto and world-writable files. Each finding cites the file and line. Secrets never leave the sandbox: a password hash is a classification, a weak-password hit is a wordlist name and line, a key is a digest.
 
@@ -141,9 +141,9 @@ From [eval/reports/hygiene.md](eval/reports/hygiene.md): on IoTGoat v1.0 the che
 
 Each image is unpacked by unblob with no network, a read-only root, no capabilities, a non-root user, and memory/CPU/PID/file-size/time limits. The extracted tree lives only in a per-job Docker volume. See [ADR 0004](docs/adr/0004-intake-and-sandbox.md).
 
-### Triage report (Phase 8)
+### Triage report
 
-FirmSift folds a job's kept CVEs (Phase 5) and hygiene findings (Phase 7) into one short, evidence-grounded report: for each finding, what it is, why it was kept, a suggested action, and the exact evidence the tools produced.
+FirmSift folds a job's kept CVEs and hygiene findings into one short, evidence-grounded report: for each finding, what it is, why it was kept, a suggested action, and the exact evidence the tools produced.
 
 ```sh
 make triage JOB=<job id|image>              # the default template writer: deterministic, no model
@@ -153,7 +153,7 @@ curl 127.0.0.1:8000/jobs/<id>/triage        # the same report as JSON
 
 Grounding is the point, because a wrong auto-triage is worse than none. A note may name only the CVE ids the pipeline matched, and the severity and reachability verdict are copied from the pipeline, never from a model; firmware strings are wrapped as data, never instructions. A model that invents a CVE or "obeys" an injected instruction is rejected and the deterministic template note is used instead — pinned by the hallucination/injection tests. The LLM is optional and never runs on the worker path (the 6 GB budget; never alongside Ghidra). Method: [ADR 0011](docs/adr/0011-triage-writer.md); worked example and the grounding rules: [docs/triage.md](docs/triage.md).
 
-### Console and release diff (Phase 9)
+### Console and release diff
 
 A small React console, served by the API at `/ui`, lists the analysed images, shows a job's kept CVEs and hygiene findings with severity, confidence and the reachability verdict, and drills into the evidence behind each. Because a kernel image keeps thousands of undecided high-CVSS CVEs, the list has filters (severity, kind, reachable/present only) — that is what makes it readable.
 

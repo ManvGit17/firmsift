@@ -226,7 +226,7 @@ def userland_analysis(
     if scan.linkage == "static":
         limits.append(
             "statically linked: library code inside is not identified (no MIPS/musl function"
-            " ID database); Phase 2's version banners are the only evidence for it"
+            " ID database); identification's version banners are the only evidence for it"
         )
     indirect = sum(len(f.indirect_sites) for f in functions)
     taken_n = sum(f.address_taken for f in functions)
@@ -240,7 +240,7 @@ def userland_analysis(
         limits.append(
             f"MIPS16e file: {m32} of {len(functions)} function(s) decoded as MIPS32; outside"
             " the start code these are usually misdecoded bytes. Unreachable verdicts in"
-            " MIPS16e code are not yet checked against ground truth (Phase 5)"
+            " MIPS16e code are not yet checked against ground truth"
         )
     if program.stats.seeds_without_function:
         limits.append(

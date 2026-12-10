@@ -1,7 +1,7 @@
 """Hand-checked CVEs against the real NVD snapshot (``make nvd-sync``).
 
 Each CVE below was confirmed against NVD before it was asserted (docs/cve-matching.md).
-No Postgres or Docker: the components are built here with the versions Phase 2 identified
+No Postgres or Docker: the components are built here with the versions identification identified
 for OpenWrt 19.07.10 and 24.10.8. Without a snapshot these tests skip (CI does not download
 250 MB of feeds); ``FIRMSIFT_REQUIRE_NVD=1`` turns a missing snapshot into a failure.
 """

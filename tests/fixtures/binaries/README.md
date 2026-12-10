@@ -1,4 +1,4 @@
-# Phase 4 fixture binaries
+# binary analysis fixture binaries
 
 Small MIPS programs whose call graph is known by construction, for checking the binary
 analysis (`firmsift/binary/`, ADR 0007) against ground truth. They are our own code, not

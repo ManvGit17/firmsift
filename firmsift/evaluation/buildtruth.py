@@ -1,7 +1,7 @@
 """Build truth (ADR 0009): which kernel source files a release's real build compiled.
 
 The reachability filter *reconstructs* each image's kernel build from OpenWrt's published
-config files (ADR 0008). To measure it, Phase 6 needs the build itself. OpenWrt publishes
+config files (ADR 0008). To measure it, evaluation needs the build itself. OpenWrt publishes
 two artefacts of the real build next to each release:
 
 - ``kernel-debug.tar.zst`` (21.02 and later): the ``vmlinux`` and every ``.ko`` with DWARF

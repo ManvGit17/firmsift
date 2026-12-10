@@ -1,4 +1,4 @@
-# Configuration and hygiene checks: hand-check (Phase 7)
+# Configuration and hygiene checks: hand-check
 
 Method and rules: [ADR 0010](adr/0010-config-checks.md). The numbers are in
 [eval/reports/hygiene.md](../eval/reports/hygiene.md), which `make eval` regenerates. This page

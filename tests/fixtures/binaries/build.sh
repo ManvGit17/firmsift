@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the Phase 4 fixture binaries (MIPS big-endian, musl, like the OpenWrt corpus).
+# Rebuild the binary analysis fixture binaries (MIPS big-endian, musl, like the OpenWrt corpus).
 #
 # The built files are committed, so tests and CI need no compiler. This script records how
 # they were made: zig 0.17.1 (SHA-256-checked tarball) run inside a pinned container, with

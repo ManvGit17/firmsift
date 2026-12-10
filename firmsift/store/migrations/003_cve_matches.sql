@@ -1,4 +1,4 @@
--- Phase 3: CVEs matched to each job's components against one NVD snapshot (ADR 0006).
+-- CVEs matched to each job's components against one NVD snapshot (ADR 0006).
 
 ALTER TABLE jobs DROP CONSTRAINT jobs_status_check;
 ALTER TABLE jobs ADD CONSTRAINT jobs_status_check

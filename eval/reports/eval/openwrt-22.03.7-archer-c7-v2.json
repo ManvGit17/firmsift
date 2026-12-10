@@ -219,7 +219,7 @@
   },
   "misses": [],
   "pairs": 9125,
-  "phase3_check": {
+  "baseline_check": {
     "status": "n/a"
   },
   "reference": {

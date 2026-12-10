@@ -98,7 +98,7 @@ class WalkOutput(BaseModel):
     memory_peak_bytes: int | None
 
 
-# --- Phase 2: what firmsift/identify/scan.py prints (validated before use) ---------------
+# --- Identification: what firmsift/identify/scan.py prints (validated before use) ---------------
 
 
 class _Strict(BaseModel):
@@ -162,7 +162,7 @@ class IdentifyOutput(_Strict):
     scanned: ScanStats
 
 
-# --- Phase 2: identified components ---------------------------------------------------
+# --- Identification: identified components ---------------------------------------------------
 
 
 class VersionKind(StrEnum):
@@ -210,7 +210,7 @@ class ComponentPage(BaseModel):
     items: list[Component]
 
 
-# --- Phase 3: CVE matches -------------------------------------------------------------------
+# --- CVE matches -------------------------------------------------------------------
 
 
 class MatchKind(StrEnum):
@@ -223,7 +223,7 @@ class MatchKind(StrEnum):
     VERSION_UNKNOWN = "version_unknown"  # the component has no version (CPE version '*')
 
 
-# --- Phase 5: reachability verdicts (ADR 0008) ---------------------------------------------
+# --- reachability verdicts (ADR 0008) ---------------------------------------------
 
 VerdictKind = Literal[
     "not_built", "unused", "absent", "unreachable", "present", "reachable", "undecided"
@@ -266,7 +266,7 @@ class CveMatch(_Strict):
     cvss_version: str | None
     published: str | None
     snapshot_id: str
-    # Phase 5 (ADR 0008): the reachability filter's verdict, when the pair has one.
+    # the reachability filter (ADR 0008): the reachability filter's verdict, when the pair has one.
     verdict: VerdictKind | None = None
     tier: int | None = None
     confidence: Confidence | None = None
@@ -281,7 +281,7 @@ class CvePage(BaseModel):
     items: list[CveMatch]
 
 
-# --- Phase 4: binary analysis (ADR 0007) --------------------------------------------------
+# --- binary analysis (ADR 0007) --------------------------------------------------
 # Addresses are hex strings ("0x4038ac") in the ELF file's own virtual addresses, whatever
 # base Ghidra loaded the image at, so results don't depend on the analyser's choices.
 
@@ -329,7 +329,7 @@ class CallEdge(_Strict):
 
 
 class BinaryAnalysis(_Strict):
-    """Everything Phase 5 needs to ask "is this function present and reachable?"."""
+    """Everything the reachability filter needs to ask "is this function present and reachable?"."""
 
     schema_version: Literal[1]
     sha256: str
@@ -367,7 +367,7 @@ class BinaryPage(BaseModel):
     items: list[BinarySummary]
 
 
-# --- Phase 7: configuration and hygiene checks (ADR 0010) ----------------------------------
+# --- configuration and hygiene checks (ADR 0010) ----------------------------------
 # The scanner (firmsift/config_checks/scan.py) runs in the sandbox and emits evidence only:
 # password hashes, key bytes and secret values never leave it. The rules turn evidence into
 # findings on the host.
@@ -480,8 +480,8 @@ class FindingPage(BaseModel):
     items: list[ConfigFinding]
 
 
-# --- Phase 8: evidence-grounded triage writer (ADR 0011) -----------------------------------
-# The triage writer turns kept CVEs (Phase 5 verdicts) and hygiene findings (Phase 7) into
+# --- evidence-grounded triage writer (ADR 0011) -----------------------------------
+# The triage writer turns kept CVEs (the reachability filter verdicts) and hygiene findings into
 # short analyst notes. Grounding is mandatory: a note may name only CVE ids and evidence the
 # pipeline produced, and firmware-derived strings are data, never instructions. The template
 # writer builds a note deterministically from a TriagePacket; the optional LiteLLM writer is
@@ -553,9 +553,9 @@ class TriageReport(_Strict):
     provenance: dict[str, Any]  # commit, filter/rules versions, snapshot, how it was scoped
 
 
-# --- Phase 9: release-to-release diff (ADR 0012) -------------------------------------------
-# A diff compares two jobs' kept findings: the kept CVEs (Phase 5) and the hygiene findings
-# (Phase 7). Each is keyed and classified server-side so the console only renders. CVEs are
+# --- release-to-release diff (ADR 0012) -------------------------------------------
+# A diff compares two jobs' kept findings: the kept CVEs and the hygiene findings
+# . Each is keyed and classified server-side so the console only renders. CVEs are
 # keyed by (component, cve_id): fixed = in base, gone in target; introduced = new in target;
 # still_open = in both (both verdicts carried, so a verdict change shows). Hygiene is keyed by
 # (rule_id, subject): removed / added / unchanged.
@@ -592,7 +592,7 @@ class ReleaseDiff(_Strict):
     entries: list[DiffEntry]
 
 
-# --- Phase 10: human review decisions (ADR 0013) -------------------------------------------
+# --- human review decisions (ADR 0013) -------------------------------------------
 # A reviewer approves or dismisses a finding that needs a human (typically a kept CVE the filter
 # left ``undecided``, or a high-severity hygiene finding). This is a separate, persisted human
 # layer: it never changes the filter's own verdict (ADR 0008). n8n's review workflow records a

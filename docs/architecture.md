@@ -1,6 +1,6 @@
 # Architecture
 
-Source of truth: section 1 of [PLAN.md](../PLAN.md), copied here at the end of Phase 0 (2026-12-05). Positioning: [ADR 0003](adr/0003-positioning-vs-prior-art.md). Environment: [ADR 0001](adr/0001-environment-and-tooling.md).
+Positioning: [ADR 0003](adr/0003-positioning-vs-prior-art.md). Environment: [ADR 0001](adr/0001-environment-and-tooling.md).
 
 
 ```mermaid
@@ -55,15 +55,15 @@ flowchart LR
 | Decision | Why |
 |---|---|
 | **Repo lives in the WSL Ubuntu filesystem** (e.g. `~/firmsift`), not on a Windows drive. **Unpacked firmware lives only in Docker named volumes**, never in a host folder. | Extracted images contain symlinks, device nodes, case-sensitive names and Unix permissions that NTFS mangles; Windows bind mounts are also slow. |
-| **Every external tool is a pinned container image**, not a host install: `ghcr.io/onekey-sec/unblob:26.11.26`; a custom worker image with Ghidra 12.2 + Temurin JDK 25 + pyghidra; `anchore/syft`, `anchore/grype`, `aquasec/trivy`, `embeddedanalyzer/emba` for the Phase 0 comparison only. Re-check versions when each phase starts. | Reproducible versions, and the Phase 1 sandbox (`--network none`, read-only input, CPU/memory/time limits) comes with the container. |
+| **Every external tool is a pinned container image**, not a host install: `ghcr.io/onekey-sec/unblob:26.11.26`; a custom worker image with Ghidra 12.2 + Temurin JDK 25 + pyghidra; `anchore/syft`, `anchore/grype`, `aquasec/trivy`, `embeddedanalyzer/emba` for the prior-art review comparison only. Re-check versions when each stage starts. | Reproducible versions, and the intake sandbox (`--network none`, read-only input, CPU/memory/time limits) comes with the container. |
 | **unblob only, no binwalk fallback.** Unpack failures are recorded as findings about coverage, not hidden. | unblob is actively released (26.11.26, Nov 2026). binwalk v3's last release was v3.1.0 (Oct 2024), and the apt binwalk 2.3.4 in WSL is broken. A second unpacker doubles the sandbox surface for little gain. |
 | **CVE matching uses NVD CPE matching as the primary source, from NVD's daily JSON 2.0 bulk feeds mirrored locally. OSV is a cross-check only.** | Tested on BusyBox 1.30.1, dnsmasq 2.80, OpenSSL 1.1.1d and Dropbear 2019.78. OSV returned **0** for `pkg:generic` and `pkg:openwrt` PURLs. It only answers through distro ecosystems (Debian etc.), whose version schemes don't match upstream firmware versions, or through name-only queries (520 mixed-distro hits for BusyBox). NVD CPE matching returned 16 / 14 / 56 / 3 CVEs. Bulk feeds avoid the API rate limit and make runs deterministic. |
 | **Ghidra 12.2 needs Java 25 or newer** (`application.java.min=25` in the 12.2 `application.properties`) and supports Python 3.9–3.15 for pyghidra. | The worker image pins Temurin 25. |
 | **Memory budget: design to fit inside the current 6 GB WSL cap.** Run one Ghidra job at a time with an explicit `-Xmx` (≈3 GB). Prometheus + Grafana and n8n sit behind Compose profiles and are off by default. Use Postgres as the job queue (no Redis). Run EMBA alone with the stack down. Never run Ollama triage at the same time as Ghidra. | The host has 15.6 GB of soldered RAM (not upgradable) and only ~6 GB available with WSL and Docker stopped. Ollama runs on the Windows side and loads a 7B model (~5 GB) into system RAM because the iGPU shares it. |
-| **Docker's disk image stays on C:** (user decision 2026-12-05). EMBA is not installed: it was covered from its source in Phase 0. | Phase 0 used ~10 GB, leaving 49 GB free on C:. The rest of the project is estimated at ~20–25 GB steady, ~30 GB peak. Trivy and cve-bin-tool data (~3.5 GB) can be removed after Phase 0. |
+| **Docker's disk image stays on C:** (user decision 2026-12-05). EMBA is not installed: it was covered from its source in the prior-art review. | the prior-art review used ~10 GB, leaving 49 GB free on C:. The rest of the project is estimated at ~20–25 GB steady, ~30 GB peak. Trivy and cve-bin-tool data (~3.5 GB) can be removed after the prior-art review. |
 
 
-## Phase 1 as built: intake and sandboxed unpacking
+## intake as built: intake and sandboxed unpacking
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ Job states: `queued → (fetching) → unpacking → walking → succeeded | fai
 Decisions and residual risks: [ADR 0004](adr/0004-intake-and-sandbox.md).
 
 
-## Phase 2 as built: component identification and the SBOM
+## identification as built: component identification and the SBOM
 
 ```mermaid
 flowchart LR
@@ -142,7 +142,7 @@ Finding zero components is not a failure: the job gets an empty SBOM and a cover
 
 Decisions, the confidence scale and limitations: [ADR 0005](adr/0005-identification-and-sbom.md). Hand-check: [sbom-handcheck.md](sbom-handcheck.md).
 
-## Phase 3 as built: CVE matching, the pre-filter baseline
+## CVE matching as built: CVE matching, the pre-filter baseline
 
 ```mermaid
 flowchart LR
@@ -172,7 +172,7 @@ With no snapshot, matching is skipped (`summary.cve.status = "skipped"` plus a w
 
 Decisions, results and limitations: [ADR 0006](adr/0006-cve-matching.md). Hand-check and oracle: [cve-matching.md](cve-matching.md).
 
-## Phase 4 as built: binary analysis (functions, call graphs, reachability)
+## binary analysis as built: binary analysis (functions, call graphs, reachability)
 
 ```mermaid
 flowchart LR
@@ -206,7 +206,7 @@ A failed or timed-out analysis never fails the job: it is stored with that statu
 
 Decisions and limitations: [ADR 0007](adr/0007-binary-analysis.md). Hand-check and corpus measurements: [binary-analysis.md](binary-analysis.md).
 
-## Phase 5 as built: the reachability filter
+## the reachability filter as built: the reachability filter
 
 ```mermaid
 flowchart LR

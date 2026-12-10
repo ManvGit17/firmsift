@@ -1,4 +1,4 @@
-"""The LLM client behind the optional ``llm`` triage mode (Phase 8, ADR 0011).
+"""The LLM client behind the optional ``llm`` triage mode (ADR 0011).
 
 A thin wrapper over LiteLLM so the model is configurable (``ollama/llama3`` for dev, a hosted id
 for quality). ``litellm`` is imported lazily, so the package and the default template path load

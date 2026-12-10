@@ -1,4 +1,4 @@
-# The reachability filter: results and hand-check (Phase 5)
+# The reachability filter: results and hand-check
 
 Decisions are in [ADR 0008](adr/0008-reachability-filter.md).
 
@@ -9,12 +9,12 @@ Decisions are in [ADR 0008](adr/0008-reachability-filter.md).
 Every number below comes from one of them, unless a test is named.
 
 **Inputs.**
-- NVD snapshot `b369373970a317f5`, the same as the Phase 3 baselines.
+- NVD snapshot `b369373970a317f5`, the same as the CVE matching baselines.
 - vulns.git at `22d2a6bbc921`.
 - OpenWrt `v19.07.10` (`d03dc49943db`) and `v24.10.8` (`0b795ce79e23`).
 - Linux 4.14.275 with backports 4.19.237, and Linux 6.6.144 with backports 6.12.96.
 
-**What is not claimed.** No recall is claimed: whether a downgraded CVE truly couldn't affect the device is Phase 6's measurement, against fixed-later truth.
+**What is not claimed.** No recall is claimed: whether a downgraded CVE truly couldn't affect the device is evaluation's measurement, against fixed-later truth.
 
 ## What the filter decided
 

@@ -34,7 +34,7 @@ __pycache__/
 dist/
 build/
 
-# Node (console, Phase 9)
+# Node (console)
 node_modules/
 
 # Editors / OS

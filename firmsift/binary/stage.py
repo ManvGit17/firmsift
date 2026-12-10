@@ -3,7 +3,7 @@
 Which files (``FIRMSIFT_ANALYZE``):
 
 - ``matched`` (default): the ELF files of components with at least one ``exact`` or
-  ``in_range`` CVE, which are the files Phase 5 will ask about;
+  ``in_range`` CVE, which are the files the reachability filter will ask about;
 - ``all``: every ELF file of the job;
 - ``off``: none.
 

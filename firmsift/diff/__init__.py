@@ -1,1 +1,1 @@
-"""Release-to-release diff of two jobs' kept findings (Phase 9, ADR 0012)."""
+"""Release-to-release diff of two jobs' kept findings (ADR 0012)."""

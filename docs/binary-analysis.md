@@ -1,4 +1,4 @@
-# Binary analysis: hand-check and corpus measurements (Phase 4)
+# Binary analysis: hand-check and corpus measurements
 
 Decisions are in [ADR 0007](adr/0007-binary-analysis.md). Every number below comes from a test in `tests/` or from a report that `eval/binary_measure.py` wrote under [eval/reports/](../eval/reports/); the report file is named next to each table.
 
@@ -20,7 +20,7 @@ Decisions are in [ADR 0007](adr/0007-binary-analysis.md). Every number below com
 
 ## 2. Corpus: the two OpenWrt images (mode `matched`)
 
-Reports: `eval/reports/binary-openwrt-19.07.10-archer-c7-v2.json` and `…-24.10.8-…json`, with `-repeat` copies from a second, identical run. The analysed files are the ELF files of components with at least one `exact`/`in_range` CVE (Phase 3).
+Reports: `eval/reports/binary-openwrt-19.07.10-archer-c7-v2.json` and `…-24.10.8-…json`, with `-repeat` copies from a second, identical run. The analysed files are the ELF files of components with at least one `exact`/`in_range` CVE.
 
 | | OpenWrt 19.07.10 | OpenWrt 24.10.8 |
 |---|---|---|
@@ -66,15 +66,15 @@ Per userland file, 19.07.10 (`unreach` = functions not reachable from the entry,
 
 ## 3. What the measurements show
 
-1. **The MIPS GOT is resolved.** Unresolved call sites are 3.4–3.5 % of all call sites. In the libraries, where PIC code calls through the GOT, most calls are GOT-resolved (libc 19.07.10: 3,901 of 7,978). Phase 4's plan made this the first thing to check, because otherwise almost every call would count as indirect.
+1. **The MIPS GOT is resolved.** Unresolved call sites are 3.4–3.5 % of all call sites. In the libraries, where PIC code calls through the GOT, most calls are GOT-resolved (libc 19.07.10: 3,901 of 7,978). Binary analysis's plan made this the first thing to check, because otherwise almost every call would count as indirect.
 2. **The independent import check agrees.** On 18 of 19 userland files, Ghidra's external functions are exactly the reader's function imports. The exception is `rp-pppoe.so`, a pppd plugin that imports pppd's own functions and variables. Ghidra makes no external for some of them, and the file carries that limit.
 3. **MIPS16e is the main obstacle.** Most of these files contain MIPS16e code (the "MIPS16e" column), and in an sstripped file nothing marks where it starts. The first corpus run made this visible. It had no MIPS16e handling and no data-pointer seeds, and almost every function in busybox, dnsmasq and wpad came out unreachable. That run's report was overwritten; the fixes and the reasons for them are in ADR 0007. With MIPS16e seeds in `ISA_MODE`, data and rodata pointers, and the start-code constant, most functions in those files are MIPS16e and reachable. The functions decoded as MIPS32 in a MIPS16e file are suspect: outside the start code they are usually misdecoded MIPS16e bytes, and each such file says how many it has.
 4. **The over-approximation does most of the work.** In busybox, dnsmasq and wpad, almost every reachable function is reached only through an indirect site or an import call (the last column). Their applet and handler tables are reached that way, so this is expected. It also shows how little a direct call graph alone would say about them.
-5. **Unreachable is not yet "proved dead" in MIPS16e code.** busybox keeps 632 unreachable functions (19.07.10). They may be dead code, misdecoded fragments, or code reached through a pointer FirmSift still misses; only ground truth can tell them apart. Phase 5 measures that on OpenWrt's fix history before any CVE is dropped as unreachable in MIPS16e code. In plain MIPS32 files (libc, libgcc_s, dropbear, mbedTLS) the analysis rests on the same rules the fixtures check.
+5. **Unreachable is not yet "proved dead" in MIPS16e code.** busybox keeps 632 unreachable functions (19.07.10). They may be dead code, misdecoded fragments, or code reached through a pointer FirmSift still misses; only ground truth can tell them apart. The reachability filter measures that on OpenWrt's fix history before any CVE is dropped as unreachable in MIPS16e code. In plain MIPS32 files (libc, libgcc_s, dropbear, mbedTLS) the analysis rests on the same rules the fixtures check.
 6. **Cost.** One Ghidra container analyses an image's selected files in 1.5–3 minutes, with a peak of about 1.4 GB, far inside the 6 GB budget. A second job on the same files is served from the cache (`tests/test_pipeline.py::test_analysis_stage_on_sample`).
 7. **Repeatability.** 24.10.8's two runs gave identical numbers. In 19.07.10's, everything matched except wpad: 11,862 vs 11,540 call sites and 1,394 vs 1,392 reachable functions. Ghidra's analysis of a large binary isn't strictly deterministic. The fixtures are, and the test checks that.
 
-## 4. Deviations from the Phase 4 plan
+## 4. Deviations from the binary analysis plan
 
 - **No `llvm-readelf`**: zig 0.17.1 doesn't ship it. FirmSift's own reader (`elfscan.py`) is the independent source for imports and exports instead, and is tested on its own.
 - **No separate `ksyms.py`**: kernel modules are read by the same reader.

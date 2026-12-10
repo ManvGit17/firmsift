@@ -1,7 +1,7 @@
-"""Gather a job's kept findings into one ordered list of ``TriageItem`` (Phase 8, ADR 0011).
+"""Gather a job's kept findings into one ordered list of ``TriageItem`` (ADR 0011).
 
-Pure assembly over already-stored pipeline data: the reachability verdicts (Phase 5), the
-config/hygiene findings (Phase 7) and the NVD descriptions of the matched CVEs. Nothing new is
+Pure assembly over already-stored pipeline data: the reachability verdicts, the
+config/hygiene findings and the NVD descriptions of the matched CVEs. Nothing new is
 computed about the firmware here, and no firmware is read; this only joins and scopes what the
 earlier stages produced, so the triage writer has a closed, grounded set to work from.
 
@@ -133,7 +133,7 @@ def _cve_item(m: CveMatch, v: Verdict | None, description: str | None) -> Triage
 
 def _hygiene_item(f: ConfigFinding) -> TriageItem:
     evidence = [
-        # Masked by the Phase 7 scanner, but still firmware-derived: mark it untrusted so the
+        # Masked by the hygiene checks scanner, but still firmware-derived: mark it untrusted so the
         # prompt renders it as data.
         TriageEvidence(
             label="file",

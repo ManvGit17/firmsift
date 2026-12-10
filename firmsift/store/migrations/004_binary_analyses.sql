@@ -1,4 +1,4 @@
--- Phase 4: per-file binary analyses, cached by content hash and analyser version (ADR 0007).
+-- per-file binary analyses, cached by content hash and analyser version (ADR 0007).
 -- Not tied to a job: the same libc.so in two images is analysed once. A job finds its
 -- analyses through job_files.sha256.
 

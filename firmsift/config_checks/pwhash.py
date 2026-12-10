@@ -1,4 +1,4 @@
-"""Pure-stdlib Unix password-hash verification, for the hygiene checks (Phase 7).
+"""Pure-stdlib Unix password-hash verification, for the hygiene checks.
 
 The scanner runs in the pinned unblob image, whose Python (3.14) has no ``crypt`` module,
 so the MD5-crypt and SHA-256/512-crypt algorithms are reimplemented here on top of

@@ -1,4 +1,4 @@
-# Console and release diff (Phase 9)
+# Console and release diff
 
 Method and decisions: [ADR 0012](adr/0012-console-and-diff.md). The console is a small React app
 (in `console/`) served by the API at `/ui`; the release diff is a FastAPI endpoint the console,
@@ -19,7 +19,7 @@ between the oldest and newest OpenWrt jobs it finds. It reuses the already-inges
 ## The three views
 - **Images** — every finished job, with the OpenWrt release parsed from the name. Click one for
   its findings.
-- **Findings** — the job's kept CVEs (Phase 5) and hygiene findings (Phase 7) in one list, each
+- **Findings** — the job's kept CVEs and hygiene findings in one list, each
   with **severity, confidence and the reachability verdict**. A kernel image keeps thousands of
   *undecided* high-CVSS CVEs, so the list has **filters** (severity, kind, reachable/present only)
   — that is what turns the raw kept set into something an analyst can read. Click a row to drill

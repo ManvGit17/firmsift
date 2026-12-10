@@ -1,4 +1,4 @@
-/* FirmSift Phase 4 fixture: a shared library with known exports.
+/* FirmSift binary analysis fixture: a shared library with known exports.
  *
  *   cg_entry -> helper        export calling an internal (static) function
  *   cg_entry -> strcpy, strlen imports from libc

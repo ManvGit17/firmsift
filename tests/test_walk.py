@@ -210,7 +210,7 @@ def test_empty_tree(tmp_path: Path) -> None:
     assert result["files"] == []
 
 
-# Shaped like unblob 26.11.26's --report output (see the Phase 1 probe in ADR 0004).
+# Shaped like unblob 26.11.26's --report output (see the intake probe in ADR 0004).
 REPORT = [
     {
         "task": {"path": "/data/input/image", "depth": 0},

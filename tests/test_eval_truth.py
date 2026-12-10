@@ -1,4 +1,4 @@
-"""Phase 6 truth labels (ADR 0009): build truth per file, version-diff truth, per-CVE labels."""
+"""evaluation truth labels (ADR 0009): build truth per file, version-diff truth, per-CVE labels."""
 
 from typing import Any
 

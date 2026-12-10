@@ -1,14 +1,14 @@
 # ADR 0010: Configuration and hygiene checks
 
 - Status: accepted
-- Date: 2026-12-07 (Phase 7)
+- Date: 2026-12-07
 - Code: `firmsift/config_checks/`, `firmsift/store/findings.py`, `eval/hygiene.py`
 - Results: [eval/reports/hygiene.md](../../eval/reports/hygiene.md) (`make eval`); hand-check: [docs/hygiene.md](../hygiene.md)
 
 ## Context
-Phases 3–6 are about CVEs in versioned components. But on real devices, the issues that get an attacker in are often not CVEs: a default or weak password, telnet on by default, a private key baked into every unit, UPnP opening ports, a world-writable init script. PLAN.md Phase 7 asks for rules over the extracted filesystem, each finding citing the exact file and line, and sets the bar: a vulnerable test image yields its planted hygiene issues with evidence, and a clean image yields few or none.
+Stages 3–6 are about CVEs in versioned components. But on real devices, the issues that get an attacker in are often not CVEs: a default or weak password, telnet on by default, a private key baked into every unit, UPnP opening ports, a world-writable init script. The design calls for rules over the extracted filesystem, each finding citing the exact file and line, and sets the bar: a vulnerable test image yields its planted hygiene issues with evidence, and a clean image yields few or none.
 
-IoTGoat v1.0 is the vulnerable image; the six OpenWrt Archer C7 v2 releases are the clean control (same corpus as Phase 6).
+IoTGoat v1.0 is the vulnerable image; the six OpenWrt Archer C7 v2 releases are the clean control (same corpus as evaluation).
 
 ## Decisions
 
@@ -20,10 +20,10 @@ IoTGoat v1.0 is the vulnerable image; the six OpenWrt Archer C7 v2 releases are 
 | **Findings have a fixed severity, a confidence, a subject and cited evidence** (`rules_version` 1). The rules: `cred.empty_password`, `cred.hardcoded_hash` (high on a wordlist hit; MD5/DES called weak), `cred.extra_uid0`, `cred.backup_file`; `svc.bind_shell`, `svc.telnet`, `svc.upnp`, `svc.ssh_root_password`, `svc.http_admin`; `crypto.wifi_open`, `crypto.pkg_signature_off`; `key.private_key`, `key.authorized_keys`; `secret.config_value`; `perm.world_writable`; `data.database`. | Each maps to a concrete, citable fact in a file. Severity is fixed so "high" means the same thing across images. |
 | **The enabled-service inventory is summary data, not findings.** Every `rc.d`-enabled service, its program and whether a package owns it, goes in `summary.config`. | A clean image has ~20 enabled services; turning each into an info finding would bury the real ones. |
 | **A new job status `checking`** runs after `filtering`; `config_findings` stores one row per (rule, subject). The worker never fails a job on a checks error (a warning, like the other post-unpack stages). `worker.recheck` re-runs on a kept volume; `firmsift hygiene` / `make hygiene` and `GET /jobs/{id}/findings` expose it. | Consistent with the filter stage (ADR 0008); the checks are advisory, never fatal. |
-| **Evaluation on the Phase 6 corpus.** `eval/hygiene.py` runs the checks on all seven images, writes `eval/reports/hygiene/<label>.json`, and renders `eval/reports/hygiene.md` deterministically. `eval/groundtruth/iotgoat-hygiene-planted.csv` maps each IoTGoat wiki statement (with page and date) to the rule that should fire. | Same standard as Phase 6: every number comes from a committed script that was run; planted truth is cited to the wiki. |
+| **Checked on the evaluation corpus.** `eval/hygiene.py` runs the checks on all seven images, writes `eval/reports/hygiene/<label>.json`, and renders `eval/reports/hygiene.md` deterministically. `eval/groundtruth/iotgoat-hygiene-planted.csv` maps each IoTGoat wiki statement (with page and date) to the rule that should fire. | Same standard as the evaluation: every number comes from a committed script that was run; planted truth is cited to the wiki. |
 
 ## What these checks cannot see
-- **A packaged, compiled backdoor.** IoTGoat's port-5515 backdoor is a binary, `/usr/bin/shellback`, shipped inside an opkg package (`shellback 0.1-1`). Static config rules see a normal enabled service whose program a package owns; nothing in the filesystem marks it malicious. Finding it needs binary analysis (does it `bind`/`listen` and `exec` a shell?), which is Phase 4/8 territory. It is recorded as a **known miss** in the planted truth, not hidden.
+- **A packaged, compiled backdoor.** IoTGoat's port-5515 backdoor is a binary, `/usr/bin/shellback`, shipped inside an opkg package (`shellback 0.1-1`). Static config rules see a normal enabled service whose program a package owns; nothing in the filesystem marks it malicious. Finding it needs binary analysis (does it `bind`/`listen` and `exec` a shell?), which is binary analysis/8 territory. It is recorded as a **known miss** in the planted truth, not hidden.
 - **Web-application flaws.** The LuCI command-injection page, stored XSS, and missing CSRF/anti-framing headers are in Lua controllers and views; judging them needs application analysis, not file rules. They are listed out of scope.
 - **Runtime-only issues.** "Logging not enabled" and the OTA update design are not visible in a static filesystem.
 - **`svc.unpackaged_boot` was dropped.** An earlier rule flagged a boot service whose program no package owns. opkg `.list` ownership is incomplete for base binaries (e.g. `logread`), so it fired on clean OpenWrt. Package ownership is kept as inventory metadata instead of a finding.
@@ -36,4 +36,4 @@ IoTGoat v1.0 is the vulnerable image; the six OpenWrt Archer C7 v2 releases are 
 ## Consequences
 - IoTGoat yields 11 findings covering 6 of its 6 statically detectable planted issues; the seventh (the backdoor) is a documented known miss.
 - The six OpenWrt releases yield 2–3 findings each — the empty-root-password first-boot default, root SSH password auth, and plain-HTTP admin — each hand-checked in docs/hygiene.md.
-- These checks are advisory and un-ranked against CVEs for now; Phase 8's triage writer will fold both into one report.
+- These checks are advisory and un-ranked against CVEs for now; the triage writer will fold both into one report.

@@ -1,4 +1,4 @@
-"""Build and render a job's ``TriageReport`` (Phase 8, ADR 0011).
+"""Build and render a job's ``TriageReport`` (ADR 0011).
 
 ``build`` writes one grounded note per item (via ``writer``) and tallies severities.
 ``render_markdown`` turns the report into deterministic Markdown — no timestamps, stable

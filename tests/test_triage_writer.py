@@ -1,7 +1,7 @@
 """The triage writer's grounding guard and the injection defence (firmsift/triage/writer.py),
 plus the deterministic template and the prompt's untrusted-data wrapping. These are the tests
-PLAN.md's Phase 8 "done when" turns on: a note never invents a CVE, and a firmware string can
-never act as an instruction."""
+that guard the "done when": a note never invents a CVE, and a firmware string can never act as
+an instruction."""
 
 from __future__ import annotations
 

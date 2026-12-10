@@ -1,4 +1,4 @@
-# Evaluation: results and hand-check (Phase 6)
+# Evaluation: results and hand-check
 
 Method, truth definitions and deviations: [ADR 0009](adr/0009-evaluation.md). The numbers are in [eval/reports/report.md](../eval/reports/report.md), which `make eval` regenerates; this page quotes it and adds what a script can't, the hand-check.
 

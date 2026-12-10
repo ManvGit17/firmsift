@@ -1,4 +1,4 @@
-"""Collect configuration and hygiene evidence from an extracted firmware tree (Phase 7).
+"""Collect configuration and hygiene evidence from an extracted firmware tree.
 
 Like ``firmsift/identify/scan.py`` and ``walk.py``, this runs **inside the sandbox**
 (``python3 -I``, read-only volume, no network), so it is standard-library only and must work

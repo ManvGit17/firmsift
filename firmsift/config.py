@@ -78,7 +78,7 @@ class Settings:
     identify_timeout_s: int = field(
         default_factory=lambda: _env_int("FIRMSIFT_IDENTIFY_TIMEOUT_S", 300)
     )
-    # Phase 4 (ADR 0007). Built locally by `make build-ghidra`; its image ID is part of the
+    # binary analysis (ADR 0007). Built locally by `make build-ghidra`; its image ID is part of the
     # analyser id, so a rebuilt image re-analyses instead of reusing old results.
     ghidra_image: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_IMAGE", GHIDRA_IMAGE))
     # matched: ELF files of components with exact/in_range CVEs; all: every ELF file; off.
@@ -92,17 +92,17 @@ class Settings:
     # Ghidra's JVM heap; the container gets this plus room for the JVM and native helpers.
     ghidra_heap: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_HEAP", "2560m"))
     ghidra_memory: str = field(default_factory=lambda: _env("FIRMSIFT_GHIDRA_MEMORY", "4g"))
-    # Phase 5 (ADR 0008): the reachability filter, and where its public reference data lives.
+    # The reachability filter (ADR 0008), and where its public reference data lives.
     filter_mode: str = field(default_factory=lambda: _env("FIRMSIFT_FILTER", "on"))
     refdata: str = field(default_factory=lambda: _env("FIRMSIFT_REFDATA", ""))
-    # Phase 7 (ADR 0010): config and hygiene checks, and the password wordlists they test
+    # The config and hygiene checks (ADR 0010), and the password wordlists they test
     # shadow hashes against (inside the sandbox). Comma-separated absolute paths, or empty.
     config_checks_mode: str = field(default_factory=lambda: _env("FIRMSIFT_CONFIG_CHECKS", "on"))
     config_wordlists: str = field(default_factory=lambda: _env("FIRMSIFT_WORDLISTS", ""))
     config_checks_timeout_s: int = field(
         default_factory=lambda: _env_int("FIRMSIFT_CONFIG_CHECKS_TIMEOUT_S", 300)
     )
-    # Phase 8 (ADR 0011): the evidence-grounded triage writer. "template" (default, no model,
+    # The evidence-grounded triage writer (ADR 0011). "template" (default, no model,
     # deterministic, CI/demo path), "llm" (LiteLLM: Ollama for dev, a hosted model for quality),
     # or "off". The LLM is never run from the worker (6 GB budget; never alongside Ghidra).
     triage_mode: str = field(default_factory=lambda: _env("FIRMSIFT_TRIAGE", "template"))
@@ -120,7 +120,7 @@ class Settings:
     triage_max_items: int = field(default_factory=lambda: _env_int("FIRMSIFT_TRIAGE_MAX_ITEMS", 50))
     # Optional; only eval/nvd_api_crosscheck.py uses it (the feeds need no key).
     nvd_api_key: str = field(default_factory=lambda: _env("NVD_API_KEY", ""), repr=False)
-    # Phase 9 (ADR 0012): the built React console. Served at /ui when the directory exists;
+    # The built React console (ADR 0012). Served at /ui when the directory exists;
     # the API runs normally without it (no build needed for tests or a headless deployment).
     console_dir: Path = field(default_factory=_console_dir)
 

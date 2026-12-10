@@ -1,4 +1,4 @@
-"""Phase 6 evaluation run (ADR 0009): truth, four baselines and metrics for every image.
+"""Evaluation run (ADR 0009): truth, four baselines and metrics for every image.
 
 For each image in ``eval/corpus/images.csv`` it takes the latest succeeded job (``make
 eval-data`` makes them), re-runs the reachability filter on the kept volume, labels every
@@ -50,10 +50,10 @@ from firmsift.schemas import Verdict
 from firmsift.store import jobs
 from firmsift.store.db import connect, migrate
 
-SNAPSHOT = "b369373970a317f5"  # the Phase 3 baselines' NVD snapshot; every image uses it
+SNAPSHOT = "b369373970a317f5"  # the CVE matching baselines' NVD snapshot; every image uses it
 REPO = Path(__file__).resolve().parent.parent
 GROUNDTRUTH = REPO / "eval" / "groundtruth"
-PHASE3 = {
+BASELINE_CVES = {
     "openwrt-19.07.10-archer-c7-v2": REPO
     / "eval/baselines/prefilter-openwrt-19.07.10-archer-c7-v2.csv",
     "openwrt-24.10.8-archer-c7-v2": REPO
@@ -352,13 +352,13 @@ def run_image(  # noqa: PLR0915 - one image's whole evaluation, step by step
                 }
             )
 
-    phase3: dict[str, Any] = {"status": "n/a"}
-    if e.label in PHASE3:
-        with PHASE3[e.label].open(newline="", encoding="utf-8") as fh:
+    baseline: dict[str, Any] = {"status": "n/a"}
+    if e.label in BASELINE_CVES:
+        with BASELINE_CVES[e.label].open(newline="", encoding="utf-8") as fh:
             p3 = {r["cve"] for r in csv.DictReader(fh) if r["match_kind"] in ("exact", "in_range")}
-        phase3 = {
+        baseline = {
             "status": "ok" if p3 == set(sets.universe) else "MISMATCH",
-            "phase3_unique": len(p3),
+            "baseline_unique": len(p3),
             "universe": len(sets.universe),
         }
 
@@ -386,7 +386,7 @@ def run_image(  # noqa: PLR0915 - one image's whole evaluation, step by step
         "build_truth_check": validate_build_truth(
             inp, ref, data.filtering.facts.get("kernel_symbols")
         ),
-        "phase3_check": phase3,
+        "baseline_check": baseline,
         "pairs": len(pairs),
         "universe": len(sets.universe),
         "userland_cves": len(sets.userland),

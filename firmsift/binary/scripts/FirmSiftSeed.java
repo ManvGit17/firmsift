@@ -1,4 +1,4 @@
-// FirmSift Phase 4: before auto-analysis, create functions at the code pointers FirmSift's
+// FirmSift before auto-analysis, create functions at the code pointers FirmSift's
 // own ELF reader found (ADR 0007).
 //
 // Without section headers (OpenWrt sstrips everything) Ghidra starts only from the ELF entry

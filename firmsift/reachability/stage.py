@@ -3,7 +3,7 @@
 :func:`decide` is pure: given the tiers' inputs it returns the verdicts. :func:`filter_job`
 gathers those inputs for one job: the reference data on disk (``make refdata``), the ELF
 reader's linkage facts for every userland ELF file, the name tables of the kernel image and
-BusyBox (``strscan.py``), Phase 4's analyses and the NVD descriptions. Both run in the
+BusyBox (``strscan.py``), binary analysis's analyses and the NVD descriptions. Both run in the
 sandbox, on the job's read-only volume.
 
 Nothing here fails a job: missing reference data or a failed reader leaves the affected
@@ -62,7 +62,7 @@ EVIDENCE = (MatchKind.EXACT, MatchKind.IN_RANGE)
 KERNEL = refdata.KERNEL_COMPONENTS
 ARCH = {"MIPS": "mips", "ARM": "arm", "AArch64": "arm64", "x86": "x86", "x86-64": "x86"}
 ARCH["PowerPC"] = "powerpc"
-# Phase 2's banner method: "<version>: 'Linux version <version> ' in <extracted path>".
+# identification's banner method: "<version>: 'Linux version <version> ' in <extracted path>".
 _KERNEL_BLOB = re.compile(r"^(?:[^':]*: )?'Linux version [^']*' in (.+)$")
 
 

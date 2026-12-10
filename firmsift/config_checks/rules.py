@@ -1,4 +1,4 @@
-"""Rules that turn hygiene evidence into findings (Phase 7, ADR 0010).
+"""Rules that turn hygiene evidence into findings (ADR 0010).
 
 Every function here is pure: it takes the sandbox scanner's validated output
 (:class:`firmsift.schemas.HygieneOutput`), the job's file inventory and the identified

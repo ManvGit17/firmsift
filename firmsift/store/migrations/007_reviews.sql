@@ -1,4 +1,4 @@
--- Phase 10: human review decisions on findings that need a human (ADR 0013).
+-- human review decisions on findings that need a human (ADR 0013).
 -- A separate, persisted human layer: approving or dismissing a finding here never changes the
 -- reachability filter's own verdict (cve_verdicts, ADR 0008). Keyed like the diff, by
 -- (kind, ref, subject): ref is the CVE id (cve) or the rule id (hygiene); subject is the

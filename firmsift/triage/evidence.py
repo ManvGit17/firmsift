@@ -1,5 +1,5 @@
 """Turn one ``TriageItem`` into a ``TriagePacket``: the closed set of facts the writer may use
-(Phase 8, ADR 0011).
+(ADR 0011).
 
 The packet is the whole world the triage writer sees for an item. In particular
 ``allowed_cve_ids`` is the *only* set of CVE ids a note for this item may name — a CVE item may

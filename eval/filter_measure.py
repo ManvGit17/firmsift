@@ -1,4 +1,4 @@
-"""Measure the Phase 5 reachability filter on a finished job (ADR 0008, docs/reachability.md).
+"""Measure the reachability filter on a finished job (ADR 0008, docs/reachability.md).
 
 Re-runs the filter on the job's kept volume (verdicts are stored, as ``firmsift filter``
 does), then writes a JSON report and the filtered CSV: pairs per verdict, tier, confidence,
@@ -6,7 +6,7 @@ fix-data source and component; the share of version-matched pairs downgraded, ov
 by severity; the kernel export check (the reconstructed build against the names the shipped
 kernel exports); and a fixed sample of verdicts per (component, verdict) for hand-checking.
 Every number in docs/reachability.md comes from a report this script wrote. No recall is
-claimed here: that needs fixed-later truth (Phase 6).
+claimed here: that needs fixed-later truth.
 
     uv run python eval/filter_measure.py <job id | image path | corpus name> --label NAME
         [--out eval/reports/filter-NAME.json] [--sample 3]

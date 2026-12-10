@@ -1,4 +1,4 @@
-"""Produce one grounded ``TriageNote`` per packet (Phase 8, ADR 0011).
+"""Produce one grounded ``TriageNote`` per packet (ADR 0011).
 
 The template writer is always the base and the fallback. In ``llm`` mode the client fills only
 the three free-text fields; severity, confidence and verdict always stay as the pipeline set

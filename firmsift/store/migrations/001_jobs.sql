@@ -1,4 +1,4 @@
--- Phase 1: firmware jobs and the inventory of their extracted files.
+-- Intake: firmware jobs and the inventory of their extracted files.
 
 CREATE TABLE jobs (
     id            uuid PRIMARY KEY,

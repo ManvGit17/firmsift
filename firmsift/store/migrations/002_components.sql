@@ -1,4 +1,4 @@
--- Phase 2: identified components and the CycloneDX SBOM of each job.
+-- Identification: identified components and the CycloneDX SBOM of each job.
 
 ALTER TABLE jobs DROP CONSTRAINT jobs_status_check;
 ALTER TABLE jobs ADD CONSTRAINT jobs_status_check

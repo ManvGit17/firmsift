@@ -1,4 +1,4 @@
-"""Human review decisions on a job's findings (Phase 10, ADR 0013).
+"""Human review decisions on a job's findings (ADR 0013).
 
 A separate, persisted human layer: recording a decision here never changes the reachability
 filter's own verdict (``store/verdicts.py``). Keyed by (kind, ref, subject) like the diff, so a

@@ -23,7 +23,7 @@
       "limits": [
         "no section headers: dynamic symbols only",
         "61 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 357 address-taken function(s)",
-        "MIPS16e file: 340 of 1848 function(s) decoded as MIPS32; outside the start code these are usually misdecoded bytes. Unreachable verdicts in MIPS16e code are not yet checked against ground truth (Phase 5)",
+        "MIPS16e file: 340 of 1848 function(s) decoded as MIPS32; outside the start code these are usually misdecoded bytes. Unreachable verdicts in MIPS16e code are not yet checked against ground truth",
         "56 code pointer(s) from the ELF reader did not become functions in Ghidra"
       ],
       "mips16_file": true,
@@ -1290,7 +1290,7 @@
       "limits": [
         "no section headers: dynamic symbols only",
         "3 indirect call site(s) unresolved: each, like every call to an import, is assumed to call any of the 13 address-taken function(s)",
-        "MIPS16e file: 77 of 163 function(s) decoded as MIPS32; outside the start code these are usually misdecoded bytes. Unreachable verdicts in MIPS16e code are not yet checked against ground truth (Phase 5)"
+        "MIPS16e file: 77 of 163 function(s) decoded as MIPS32; outside the start code these are usually misdecoded bytes. Unreachable verdicts in MIPS16e code are not yet checked against ground truth"
       ],
       "mips16_file": true,
       "mips16_functions": 86,

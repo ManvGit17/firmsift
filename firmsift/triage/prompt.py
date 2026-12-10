@@ -1,4 +1,4 @@
-"""Build the LLM messages for one ``TriagePacket`` (Phase 8, ADR 0011).
+"""Build the LLM messages for one ``TriagePacket`` (ADR 0011).
 
 Two things matter here. First, the model is told the closed set of CVE ids it may name. Second,
 every firmware-derived value (component/version, config excerpts, the NVD description) is wrapped

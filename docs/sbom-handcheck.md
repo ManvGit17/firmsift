@@ -1,6 +1,6 @@
 # SBOM hand-check: OpenWrt 19.07.10, TP-Link Archer C7 v2
 
-The Phase 2 "done when" says the SBOM for a known image lists its main components with versions, hand-checked against 10 components.
+The identification "done when" says the SBOM for a known image lists its main components with versions, hand-checked against 10 components.
 
 - **Image:** `openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin`, SHA-256 `2631b76f…2460`. Its source is in `eval/corpus/images.csv`.
 - **Truth file:** `eval/groundtruth/sbom-openwrt-19.07.10-archer-c7-v2.csv`.
@@ -20,7 +20,7 @@ Each row was checked by hand against what the image itself contains, using sandb
 | 9 | iptables | 1.8.3 | `a:netfilter:iptables` | opkg `iptables`, `ip6tables`, `libip4tc2`, `libip6tc2`, `libxtables12` all `1.8.3-1` |
 | 10 | Lua | 5.1.5 | `a:lua:lua` | opkg `lua`, `liblua 5.1.5-3`; `Lua 5.1.5` in `usr/bin/lua` and in the library |
 
-hostapd and wpa_supplicant come from a git snapshot. FirmSift reports their versions from the banner at confidence 0.5 and keeps the snapshot date and commit as properties (ADR 0005). The banner version is the hand-checked truth because it is what the binary says. Whether the snapshot carries fixes made after 2.9 is a Phase 3/5 question.
+hostapd and wpa_supplicant come from a git snapshot. FirmSift reports their versions from the banner at confidence 0.5 and keeps the snapshot date and commit as properties (ADR 0005). The banner version is the hand-checked truth because it is what the binary says. Whether the snapshot carries fixes made after 2.9 is a CVE matching/5 question.
 
 ## Scores
 
@@ -29,12 +29,12 @@ Reproduce:
 ```sh
 make sbom IMAGE=openwrt-19.07.10-ath79-generic-tplink_archer-c7-v2-squashfs-sysupgrade.bin
 uv run python eval/sbom_check.py ~/firmsift-data/sboms/2631b76f02d610607f9f37b4d005640280234c9f9bfea510c214da8d82cb2460.cdx.json
-uv run python eval/sbom_check.py ~/firmsift-data/prior-art/syft.cdx.json   # Syft's SBOM from the Phase 0 run
+uv run python eval/sbom_check.py ~/firmsift-data/prior-art/syft.cdx.json   # Syft's SBOM from the prior-art review run
 ```
 
 A row counts as **correct** only when some CPE in the SBOM has the expected part:vendor:product **and** the expected version. For Syft, the extra `syft:cpe23` CPEs in its properties are also counted, so Syft is not penalised for where it puts them.
 
-| Component | FirmSift | Syft v1.57.2 (Phase 0) |
+| Component | FirmSift | Syft v1.57.2 |
 |---|---|---|
 | openwrt 19.07.10 | correct | missing |
 | linux 4.14.275 | correct | missing |
@@ -48,6 +48,6 @@ A row counts as **correct** only when some CPE in the SBOM has the expected part
 | lua 5.1.5 | correct | wrong version (`5.1.5-3`) |
 | **correct** | **10/10** | **1/10** |
 
-Run on 2026-12-05 at the Phase 2 commit.
+Run on 2026-12-05 at the identification commit.
 
-This is one image and 10 components that were picked as the main ones. It shows that the mapping works. It is not a recall measurement over a corpus; that is Phase 6.
+This is one image and 10 components that were picked as the main ones. It shows that the mapping works. It is not a recall measurement over a corpus; that is evaluation.

@@ -1,4 +1,4 @@
-"""Render a ``ReleaseDiff`` as deterministic Markdown (Phase 9, ADR 0012).
+"""Render a ``ReleaseDiff`` as deterministic Markdown (ADR 0012).
 
 For the CLI and the docs. No timestamps; the entries are already severity/kind/id ordered, so
 two renders of the same diff are byte-identical. The console renders the same data from JSON.

@@ -1,6 +1,6 @@
 """FastAPI intake: submit an image, track its job, read its inventory, components, SBOM, CVEs.
 
-This is the API n8n calls (Phase 10). It binds to 127.0.0.1 and has no authentication
+This is the API n8n calls. It binds to 127.0.0.1 and has no authentication
 yet (ADR 0004). It never touches image content beyond streaming and hashing it; unpacking
 happens in the worker's sandbox.
 """
@@ -326,7 +326,7 @@ def get_binary(*, conn: DbConn, sha256: str) -> BinaryAnalysis:
 def get_triage(*, conn: DbConn, settings: AppSettings, job_id: UUID) -> TriageReport:
     """Evidence-grounded triage notes for the job's kept findings (ADR 0011).
 
-    Folds kept CVEs (Phase 5) and hygiene findings (Phase 7) into one severity-ordered report.
+    Folds kept CVEs and hygiene findings into one severity-ordered report.
     A note names only CVE ids and evidence the pipeline produced; firmware strings are data,
     never instructions. The default ``template`` writer needs no model; ``llm`` mode calls the
     configured model (set FIRMSIFT_TRIAGE and FIRMSIFT_TRIAGE_MODEL).
@@ -382,7 +382,7 @@ def get_diff(
 ) -> ReleaseDiff:
     """Release-to-release diff of two jobs' kept findings (ADR 0012).
 
-    Classifies each kept CVE (Phase 5) and hygiene finding (Phase 7) as fixed (gone in the
+    Classifies each kept CVE and hygiene finding as fixed (gone in the
     newer job), introduced (new in the newer job), or still open; hygiene as added/removed/
     unchanged. ``base`` and ``target`` are job ids.
     """

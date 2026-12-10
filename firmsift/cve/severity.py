@@ -1,7 +1,7 @@
 """Map an NVD CVE match to FirmSift's four-level severity.
 
 Prefer NVD's own qualitative rating; fall back to CVSS score bands when it is missing. Shared
-by the triage writer (Phase 8) and the release diff (Phase 9) so both rank CVEs the same way.
+by the triage writer and the release diff so both rank CVEs the same way.
 """
 
 from __future__ import annotations

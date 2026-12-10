@@ -1,4 +1,4 @@
-/* FirmSift Phase 4 fixture: a program whose call graph is known by construction.
+/* FirmSift binary analysis fixture: a program whose call graph is known by construction.
  *
  *   main -> a -> b            direct calls
  *   main -> table[i](..)      one indirect call site; table = {d, e}, so d and e are

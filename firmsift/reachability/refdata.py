@@ -986,7 +986,7 @@ _OPENWRT_VERSION = re.compile(r"\d{2}\.\d{2}\.\d{1,3}")
 
 
 def want_for_job(components: Iterable[Any], matches: Iterable[Any]) -> Want:
-    """What a job needs, from its components (Phase 2) and CVE matches (Phase 3)."""
+    """What a job needs, from its components and CVE matches."""
     by_name = {c.name: c for c in components}
     owrt = by_name.get("openwrt")
     linux = by_name.get("linux")

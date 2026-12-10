@@ -5,7 +5,7 @@
 - Evidence: [`docs/env-readiness.md`](../env-readiness.md)
 
 ## Context
-The development host is Windows 11 with WSL2 Ubuntu 24.04 and Docker Desktop. It has 15.6 GB of soldered RAM, of which ~6.2 GB is available with WSL and Docker stopped. The GPU is an Intel Arc iGPU sharing system RAM. C: has ~49 GB free after Phase 0.
+The development host is Windows 11 with WSL2 Ubuntu 24.04 and Docker Desktop. It has 15.6 GB of soldered RAM, of which ~6.2 GB is available with WSL and Docker stopped. The GPU is an Intel Arc iGPU sharing system RAM. C: has ~49 GB free after the prior-art review.
 
 Firmware contains symlinks, device nodes, case-sensitive names and Unix permissions. The tools (unblob, Ghidra, scanners) are Linux-first.
 
@@ -24,5 +24,5 @@ Firmware contains symlinks, device nodes, case-sensitive names and Unix permissi
 ## Consequences
 - `make` targets assume they run inside WSL.
 - Every scan command in the repo carries the sandbox flags.
-- Re-check pinned versions at the start of each phase.
-- Phase 0 tool databases (Trivy 1.8 GB, cve-bin-tool 1.7 GB) can be deleted once no longer needed. Grype's (3.5 GB) is kept as an evaluation baseline.
+- Re-check pinned versions at the start of each stage.
+- the prior-art review tool databases (Trivy 1.8 GB, cve-bin-tool 1.7 GB) can be deleted once no longer needed. Grype's (3.5 GB) is kept as an evaluation baseline.

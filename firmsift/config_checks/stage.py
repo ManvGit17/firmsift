@@ -1,4 +1,4 @@
-"""The config/hygiene stage (Phase 7, ADR 0010): run the sandboxed scanner, apply the rules.
+"""The config/hygiene stage (ADR 0010): run the sandboxed scanner, apply the rules.
 
 Like the identify stage, the scanner runs in the pinned unblob image with the job volume
 mounted read-only and the standard isolation flags. Its two files (``scan.py`` and

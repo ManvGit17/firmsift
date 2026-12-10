@@ -1,1 +1,1 @@
-"""Sandboxed unpacking with unblob (Phase 1). Firmware is untrusted input."""
+"""Sandboxed unpacking with unblob. Firmware is untrusted input."""

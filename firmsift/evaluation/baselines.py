@@ -1,9 +1,9 @@
-"""The four baselines of the Phase 6 report (ADR 0009, PLAN.md section 4, Phase 6).
+"""The four baselines of the evaluation report (ADR 0009).
 
 1. **Syft → Grype as shipped**: Syft's SBOM of the image's root filesystem, matched by
    Grype against its own database. Run in the pinned containers, offline.
 2. **FirmSift, no filter**: every CVE FirmSift's identification and NVD matching give with
-   version evidence (``exact`` + ``in_range``). This is the Phase 3 baseline.
+   version evidence (``exact`` + ``in_range``). This is the CVE matching baseline.
 3. **EMBA-style**: a reimplementation, from EMBA v2.0.5's source, of its two verifier
    modules, applied to baseline 2. It is *not* EMBA:
    - S26 (``modules/S26_kernel_vuln_verifier.sh``, lines 378-445 and 503-545): source

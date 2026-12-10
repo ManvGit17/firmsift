@@ -1,4 +1,4 @@
-"""Classify two jobs' kept findings onto a base -> target timeline (Phase 9, ADR 0012).
+"""Classify two jobs' kept findings onto a base -> target timeline (ADR 0012).
 
 Pure and deterministic. CVEs are keyed by ``(component, cve_id)``: fixed (in base, gone in
 target), introduced (new in target), or still_open (in both, both verdicts carried so a verdict

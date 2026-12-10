@@ -1,1 +1,1 @@
-"""Ranking by confidence and severity (Phases 5-6)."""
+"""Ranking by confidence and severity (stages 5-6)."""

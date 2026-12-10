@@ -1,7 +1,7 @@
 """The matching stage: components + the NVD snapshot -> CVE matches; and the baseline files.
 
 With no snapshot (``make nvd-sync`` never run) matching is skipped and said so: the job
-still succeeds, with a warning, as in earlier phases' "zero components is not a failure".
+still succeeds, with a warning, as in earlier stages' "zero components is not a failure".
 """
 
 from __future__ import annotations

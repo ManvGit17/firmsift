@@ -1,4 +1,4 @@
-# Configuration and hygiene checks: results (Phase 7)
+# Configuration and hygiene checks: results
 
 Method and rules: [ADR 0010](../../docs/adr/0010-config-checks.md). Hand-check and limits: [docs/hygiene.md](../../docs/hygiene.md). Regenerate with `make eval` (or `uv run python eval/hygiene.py`).
 

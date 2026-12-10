@@ -159,7 +159,7 @@ def test_nul_bytes_are_scrubbed(conn: Conn) -> None:
     assert done.summary == {"k\\x00": ["v\\x00"]}
 
 
-# --- Phase 2: components and the SBOM ---------------------------------------------------
+# --- Identification: components and the SBOM ---------------------------------------------------
 
 
 def _evidence(version: str = "2.80-16.3") -> IdentifyOutput:

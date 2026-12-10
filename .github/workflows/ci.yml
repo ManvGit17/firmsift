@@ -37,8 +37,16 @@ jobs:
       - run: uv sync --locked
       - name: Pull the pinned unblob image (by digest)
         run: make pull-unblob
+      - name: Cache the test corpus images (the OpenWrt mirror 503s for cloud IPs)
+        # Keyed on the corpus manifest. Once a run has fetched the two images, later runs reuse
+        # them and never touch the mirror; the fetch step below re-verifies their SHA-256 anyway.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/firmsift-data/images
+          key: test-corpus-${{ hashFiles('eval/corpus/images.csv') }}
       - name: Fetch the SHA-256-verified corpus images (OpenWrt 19.07.10 and 24.10.8, public releases)
-        # The OpenWrt mirror returns transient 503s; retry with backoff before giving up.
+        # On a cache hit this is a no-op (images present and hash-verified). On a miss, the OpenWrt
+        # mirror returns transient 503s, so retry with backoff before giving up.
         run: |
           n=0
           until make fetch-test-corpus; do

@@ -234,3 +234,25 @@
 3. The approve/dismiss links in the review card point at an n8n webhook, not directly at `POST /jobs/{id}/reviews`. Give the design reason, in terms of GET vs POST.
 4. The exported workflow JSON must contain no credentials. How is that enforced so it stays true as the workflows change, and where does the Slack/Telegram URL actually come from at runtime?
 5. The intake watcher submits an image by URL plus SHA-256 rather than downloading and uploading the bytes itself. Why does that choice keep the "only public firmware, ask before any new download" rule easy to honour?
+
+
+## Deployment and docs (2026-12-11)
+
+**Summary in plain English**
+1. The code all worked, but "how do I run the whole thing" lived only in scattered Make targets. This stage packages it: a containerised API + console, a one-command stack, a deployment runbook, a README with real screenshots, and a plain-English write-up.
+2. The API now has a Dockerfile (`infra/api/Dockerfile`). It's a two-stage build: a Node stage compiles the React console, then a uv/Python stage installs the app and serves both. `make stack` builds it and brings it up with Postgres behind the Compose `app` profile.
+3. The worker is deliberately left on the host. It starts the sandboxed unblob and Ghidra containers itself, which needs the host Docker socket; containerising it would mean handing a container that socket — more privilege for no gain. The API never touches Docker, so it containerises cleanly.
+4. The subtle part is the shared data directory. The API writes uploaded images to its store; the host worker reads them back. If the API is in a container, both have to point at the *same* directory, so `FIRMSIFT_DATA` must be an absolute path the container bind-mounts and the worker uses directly. Postgres is shared for free via the Compose service name.
+5. A required `${VAR:?}` in a profiled service would break the default `make up`, because Compose interpolates every service's variables regardless of profile. The one new required-ish value (the DB password) was already required by Postgres, so nothing new breaks the default path.
+6. The README now leads with two real console screenshots — the release diff, and the findings view filtered to the present/reachable CVEs — captured from the actually-running container, not mocked. Showing 3,917 kept narrowing to 416 present is the argument for the tool in one image.
+7. The deploy doc writes down the security posture plainly: everything binds to 127.0.0.1, the API has no auth and must sit behind loopback or your own proxy, firmware is only ever touched inside the sandboxes, and `.env` holds the secrets.
+8. De-phasing in the previous stage left a few awkward doubled headings and command descriptions ("intake as built: intake…", "the hygiene checks config/hygiene checks"). Polishing those is part of "keep it finished" — a reader shouldn't trip over the seams of an edit.
+9. CI kept going red on a transient OpenWrt mirror 503 during corpus fetch, which isn't a code fault. The single retry wasn't enough, so the fetch step now retries up to five times with increasing backoff before failing.
+10. Nothing here changes behaviour — it's packaging, documentation and presentation. The test of this stage isn't a new number; it's whether someone else could clone the repo and get a working console in front of them from the README alone.
+
+**Quiz for Manit**
+1. The worker isn't containerised but the API is. Explain the asymmetry in one sentence about the Docker socket.
+2. Running the API in a container exposed a requirement that doesn't exist when everything runs on the host. What is it, and what goes wrong if `FIRMSIFT_DATA` is left as the repo-local default?
+3. Why can't a profiled Compose service use `${SOMEVAR:?error}` for a brand-new required variable without care, and why did adding the `api` service not trip over this?
+4. The README screenshots were taken from the live container rather than drawn. Beyond honesty, what would have been the risk of committing a mocked-up screenshot of the console?
+5. The CI corpus-fetch 503 is a flake, not a bug — yet it's worth fixing. What's the difference between making CI robust to that flake and hiding a real failure, and how does the retry loop stay on the right side of that line?

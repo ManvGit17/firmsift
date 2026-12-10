@@ -63,7 +63,7 @@ flowchart LR
 | **Docker's disk image stays on C:** (user decision 2026-12-05). EMBA is not installed: it was covered from its source in the prior-art review. | the prior-art review used ~10 GB, leaving 49 GB free on C:. The rest of the project is estimated at ~20–25 GB steady, ~30 GB peak. Trivy and cve-bin-tool data (~3.5 GB) can be removed after the prior-art review. |
 
 
-## intake as built: intake and sandboxed unpacking
+## Intake and sandboxed unpacking (as built)
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ Job states: `queued → (fetching) → unpacking → walking → succeeded | fai
 Decisions and residual risks: [ADR 0004](adr/0004-intake-and-sandbox.md).
 
 
-## identification as built: component identification and the SBOM
+## Component identification and the SBOM (as built)
 
 ```mermaid
 flowchart LR
@@ -142,7 +142,7 @@ Finding zero components is not a failure: the job gets an empty SBOM and a cover
 
 Decisions, the confidence scale and limitations: [ADR 0005](adr/0005-identification-and-sbom.md). Hand-check: [sbom-handcheck.md](sbom-handcheck.md).
 
-## CVE matching as built: CVE matching, the pre-filter baseline
+## CVE matching and the pre-filter baseline (as built)
 
 ```mermaid
 flowchart LR
@@ -172,7 +172,7 @@ With no snapshot, matching is skipped (`summary.cve.status = "skipped"` plus a w
 
 Decisions, results and limitations: [ADR 0006](adr/0006-cve-matching.md). Hand-check and oracle: [cve-matching.md](cve-matching.md).
 
-## binary analysis as built: binary analysis (functions, call graphs, reachability)
+## Binary analysis: functions, call graphs, reachability (as built)
 
 ```mermaid
 flowchart LR
@@ -206,7 +206,7 @@ A failed or timed-out analysis never fails the job: it is stored with that statu
 
 Decisions and limitations: [ADR 0007](adr/0007-binary-analysis.md). Hand-check and corpus measurements: [binary-analysis.md](binary-analysis.md).
 
-## the reachability filter as built: the reachability filter
+## The reachability filter (as built)
 
 ```mermaid
 flowchart LR

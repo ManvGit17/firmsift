@@ -53,6 +53,32 @@ services:
     mem_limit: 512m
     restart: unless-stopped
 
+  # The intake API and the built console, served by uvicorn (docs/deploy.md). Behind the "app"
+  # profile; start it with `make stack`. The worker stays on the host: it spawns the sandboxed
+  # unblob/Ghidra containers and needs the host Docker socket, which the API never touches.
+  api:
+    build:
+      context: .
+      dockerfile: infra/api/Dockerfile
+    image: firmsift/api:0.0.1
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # In-container, reach Postgres by service name (not 127.0.0.1).
+      FIRMSIFT_DATABASE_URL: postgresql://${POSTGRES_USER:-firmsift}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-firmsift}
+      FIRMSIFT_DATA: /data
+      FIRMSIFT_MAX_IMAGE_BYTES: ${FIRMSIFT_MAX_IMAGE_BYTES:-536870912}
+    # Share the data dir with the host worker: set FIRMSIFT_DATA to the SAME absolute path in
+    # .env (e.g. /home/you/firmsift-data). Left unset, this is a repo-local ./firmsift-data.
+    volumes:
+      - ${FIRMSIFT_DATA:-./firmsift-data}:/data
+    ports:
+      - "127.0.0.1:${FIRMSIFT_API_PORT:-8000}:8000"
+    mem_limit: 512m
+    restart: unless-stopped
+
   # Future: prometheus, grafana -> profiles: ["ops"]
 
 volumes:

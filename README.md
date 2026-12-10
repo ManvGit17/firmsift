@@ -2,6 +2,10 @@
 
 **Firmware CVE triage that keeps only what is present and reachable.** FirmSift unpacks a router or IoT firmware image and builds a CycloneDX SBOM with correctly identified components. It matches CVEs from NVD, then checks the stripped binaries for whether each vulnerable function is actually there and reachable. The analyst gets a short, evidence-backed list instead of a long version-match dump.
 
+[![FirmSift release diff: upgrading OpenWrt 19.07.10 to 24.10.8 fixes 3,479 CVEs, introduces 491 and leaves 438 open](docs/assets/console-diff.jpg)](docs/assets/console-diff.jpg)
+
+<sub>The console's release diff: what a firmware upgrade actually fixed, introduced and left open.</sub>
+
 **What it does**, end to end:
 
 - sandboxed unpacking and inventory;
@@ -20,6 +24,19 @@
 [VPChecker](https://github.com/harshvp1621/VPChecker) (ACSAC 2025) showed that function-level reachability cuts CVE reports by about 30% for Debian x86-64 binaries. FirmSift asks whether that holds for **stripped, cross-architecture firmware**, and it measures the cost in **missed vulnerabilities**, using OpenWrt's own fix history as ground truth.
 
 The details are in [docs/prior-art.md](docs/prior-art.md), including hands-on results for unblob, Syft, Grype, Trivy and cve-bin-tool, and EMBA's verifier modules.
+
+## Quickstart
+
+```sh
+cp .env.example .env    # then set POSTGRES_PASSWORD
+make stack              # Postgres + API + console at http://127.0.0.1:8000/ui/
+make worker             # another shell: the sandboxed analysis worker
+```
+
+`make demo` runs a guided walk-through on the already-ingested OpenWrt corpus (console + release
+diff, no network needed). The full runbook — running every process on the host, sharing the data
+directory, n8n, the security posture — is in [docs/deploy.md](docs/deploy.md). The sections below
+build an image up one stage at a time.
 
 ## Development (WSL Ubuntu)
 
@@ -157,6 +174,10 @@ Grounding is the point, because a wrong auto-triage is worse than none. A note m
 
 A small React console, served by the API at `/ui`, lists the analysed images, shows a job's kept CVEs and hygiene findings with severity, confidence and the reachability verdict, and drills into the evidence behind each. Because a kernel image keeps thousands of undecided high-CVSS CVEs, the list has filters (severity, kind, reachable/present only) — that is what makes it readable.
 
+[![FirmSift findings view: OpenWrt 19.07.10 filtered to the 416 present/reachable CVEs out of 3,917 kept](docs/assets/console-findings.jpg)](docs/assets/console-findings.jpg)
+
+<sub>OpenWrt 19.07.10: the "reachable/present only" filter narrows 3,917 kept CVEs to the 416 shown present in the shipped binaries.</sub>
+
 The console's centre is the **release-to-release diff**: what a newer firmware version fixed, introduced, or left open. It is classified server-side over each job's full kept set, so the console, the CLI and the docs all render the same answer.
 
 ```sh
@@ -182,6 +203,8 @@ The exported workflows (`n8n/`) carry no credentials: every host comes from the 
 ## Docs
 
 - [Architecture](docs/architecture.md)
+- [Deployment runbook](docs/deploy.md)
+- [Why firmware CVE scanners cry wolf](docs/blog.md) — the write-up
 - [Architecture decision records](docs/adr/)
 - [n8n integration](docs/n8n.md)
 - [Learning log](docs/learning-log.md)

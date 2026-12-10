@@ -13,7 +13,7 @@ ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
 	fetch-corpus fetch-test-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
 	build-ghidra analyze binary refdata filter explain hygiene triage diff console demo \
-	n8n-up n8n-down eval-data eval
+	stack stack-down n8n-up n8n-down eval-data eval
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -127,6 +127,13 @@ console: ## Build the React console into console/dist (only if missing; use FORC
 demo: up migrate console ## Demo: print the console + release-diff links, then serve them
 	$(ENV) $(UV) run python eval/demo.py
 	$(ENV) $(UV) run firmsift api
+
+stack: ## Build + start the app stack (Postgres + API/console) on 127.0.0.1:8000
+	$(ENV) $(COMPOSE) --profile app up -d --build --wait
+	@echo "API + console: http://127.0.0.1:8000/ui/  (docs: /docs). Run the worker on the host: make worker"
+
+stack-down: ## Stop the app stack (volumes kept)
+	$(COMPOSE) --profile app down
 
 n8n-up: ## Start n8n (intake, review, release watch) behind its profile on 127.0.0.1:5678
 	$(ENV) $(COMPOSE) --profile n8n up -d --wait

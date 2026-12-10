@@ -1,5 +1,5 @@
-# FirmSift stack. Phase 0: Postgres only. Later services join behind profiles so the
-# default `make up` stays inside the 6 GB WSL memory budget (docs/adr/0001-environment-and-tooling.md).
+# FirmSift stack. `make up` starts Postgres only; heavier services join behind Compose
+# profiles so the default stays inside the 6 GB WSL memory budget (docs/adr/0001-environment-and-tooling.md).
 name: firmsift
 
 services:
@@ -21,9 +21,40 @@ services:
     mem_limit: 512m
     restart: unless-stopped
 
-  # Phase 1+: api, worker (unblob/Ghidra, network-isolated for firmware jobs)
-  # Phase 10: n8n            -> profiles: ["n8n"]
-  # Phase 11: prometheus, grafana -> profiles: ["ops"]
+  # n8n: intake, human review and release watch (docs/adr/0013-n8n-integration.md). Behind a
+  # profile and off by default; start it with `make n8n-up`. It idles cheaply and calls the
+  # intake API on the host; the heavy pipeline work stays in the worker (never n8n + Ghidra at once).
+  n8n:
+    image: n8nio/n8n:3.5.6@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03
+    profiles: ["n8n"]
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://127.0.0.1:5678/}
+      GENERIC_TIMEZONE: ${TZ:-UTC}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      # Optional: set a long random string in .env to pin it. Left empty, n8n generates one and
+      # persists it in the n8ndata volume. (Compose interpolates every service, profile or not,
+      # so this must not be a required `:?` variable or the default `make up` would fail.)
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-}
+      N8N_RUNNERS_ENABLED: "true"
+      # The intake API runs on the host (make api); reach it from the container.
+      FIRMSIFT_API_BASE: ${FIRMSIFT_API_BASE:-http://host.docker.internal:8000}
+      # A Slack/Telegram incoming-webhook URL for review cards and alerts (no credential node).
+      FIRMSIFT_NOTIFY_WEBHOOK: ${FIRMSIFT_NOTIFY_WEBHOOK:-}
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8ndata:/home/node/.n8n
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # Future: prometheus, grafana -> profiles: ["ops"]
 
 volumes:
   pgdata:
+  n8ndata:

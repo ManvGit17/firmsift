@@ -212,3 +212,25 @@
 3. The same CVE id appeared twice in one diff and broke a React key. What legitimate pipeline fact causes one CVE id to produce two separate diff entries?
 4. `make demo` does not run the pipeline on a fresh image. What does "runs an image end to end" mean here, and why was reusing stored jobs the right call for a 3-minute demo on this machine?
 5. The API serves the console only when `console/dist` exists, and the whole test suite runs without Node. Why was it worth keeping the Python side independent of the front-end build?
+
+
+## n8n integration: intake, review and release watch (2026-12-10)
+
+**Summary in plain English**
+1. The pipeline could already take an image and produce findings, but nothing *drove* it on a schedule or routed a finding to a person. n8n is that orchestration layer: three workflows that only call the API over HTTP, so none of the analysis logic is duplicated outside Python.
+2. The intake workflow does two things: a webhook anyone can POST an image to, and a scheduled watcher that reads the OpenWrt release index, finds the newest version's image and its published SHA-256, and submits it — unless that image is already a job, so it doesn't resubmit.
+3. "Triggers a run with no manual step" works because a worker is always polling the queue: n8n only has to create the job, and the worker picks it up. n8n never unpacks or runs Ghidra itself.
+4. The review workflow is the human-in-the-loop piece. The filter deliberately keeps every CVE it can't prove absent or unreachable, so the kept list is mostly high-CVSS *undecided* CVEs — exactly the ones a person must rule on.
+5. It builds a card from those undecided CVEs and the high-severity hygiene findings, each with an approve and a dismiss link. The links point back into n8n, not the API, because a link is a GET click and the API should change state only on a POST.
+6. Clicking a link hits an n8n callback webhook that POSTs the decision to a new endpoint, `/jobs/{id}/reviews`. The decision is stored in its own table — a human layer that sits beside the filter's automated verdict and never overwrites it.
+7. Keeping the human decision separate matters: the machine's reasoning (why it kept or downgraded a CVE, with evidence) stays intact for audit, and the analyst's call is a distinct fact with its own reviewer and timestamp.
+8. Notifications go through a single generic webhook URL (a Slack or Telegram incoming webhook), read from the environment. That is what lets the exported workflows carry no credentials at all — a test fails the build if any secret-shaped value or credential block sneaks in.
+9. The release-watch workflow diffs the two newest succeeded jobs and alerts if anything was fixed or introduced. Because the watcher's new job becomes the newest one, the loop composes end to end on its own — and diffing the newest pair is also what makes it demoable on the already-ingested chain.
+10. n8n runs self-hosted behind a Compose profile, off by default, capped at 512 MB, reaching the host API through `host.docker.internal`. The default stack stays Postgres-only, so the 6 GB budget holds and n8n never competes with Ghidra and the LLM.
+
+**Quiz for Manit**
+1. What does n8n add over a plain cron script that curls the API on a timer? Name two things a workflow engine gives you here that cron does not.
+2. A human clicks "dismiss" on a CVE the filter had marked *undecided*. Walk through where that decision is stored and why it is not written into the `cve_verdicts` row.
+3. The approve/dismiss links in the review card point at an n8n webhook, not directly at `POST /jobs/{id}/reviews`. Give the design reason, in terms of GET vs POST.
+4. The exported workflow JSON must contain no credentials. How is that enforced so it stays true as the workflows change, and where does the Slack/Telegram URL actually come from at runtime?
+5. The intake watcher submits an image by URL plus SHA-256 rather than downloading and uploading the bytes itself. Why does that choice keep the "only public firmware, ask before any new download" rule easy to honour?

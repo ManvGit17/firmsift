@@ -1,0 +1,179 @@
+{
+  "name": "FirmSift intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "firmsift-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Manual submit webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-400, -40],
+      "webhookId": "a1b2c3d4-0001-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.FIRMSIFT_API_BASE }}/jobs",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "url", "value": "={{ $json.body.url }}" },
+            { "name": "sha256", "value": "={{ $json.body.sha256 }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Create job (manual)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-180, -40]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Respond with job",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [40, -40]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 6 }] }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Every 6 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-620, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "t1", "name": "target", "value": "ath79/generic", "type": "string" },
+            { "id": "t2", "name": "profile", "value": "tplink_archer-c7-v2", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Watched target",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-400, 220]
+    },
+    {
+      "parameters": {
+        "url": "https://downloads.openwrt.org/releases/",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "List releases",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-180, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pick the newest stable OpenWrt release directory from the index HTML.\nconst html = String($input.first().json.data || $input.first().json.body || '');\nconst versions = [...html.matchAll(/href=\"(\\d+\\.\\d+\\.\\d+)\\//g)].map((m) => m[1]);\nif (versions.length === 0) { return []; }\nconst cmp = (a, b) => a.split('.').map(Number).reduce((acc, n, i) => acc || (n - b.split('.').map(Number)[i]), 0);\nconst latest = versions.sort(cmp).at(-1);\nconst { target, profile } = $('Watched target').first().json;\nreturn [{ json: { version: latest, target, profile, sumsUrl: `https://downloads.openwrt.org/releases/${latest}/targets/${target}/sha256sums` } }];"
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Newest version",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [40, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.sumsUrl }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Fetch sha256sums",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find the sysupgrade image for the watched profile and its sha256.\nconst sums = String($input.first().json.data || $input.first().json.body || '');\nconst meta = $('Newest version').first().json;\nconst re = new RegExp(`^([0-9a-f]{64})\\\\s+\\\\*?(\\\\S*${meta.profile}\\\\S*sysupgrade\\\\.bin)$`, 'm');\nconst m = sums.match(re);\nif (!m) { return []; }\nconst [, sha256, name] = m;\nconst url = `https://downloads.openwrt.org/releases/${meta.version}/targets/${meta.target}/${name}`;\nreturn [{ json: { version: meta.version, name, sha256, url } }];"
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Resolve image",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.FIRMSIFT_API_BASE }}/jobs",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "limit", "value": "200" }] },
+        "options": {}
+      },
+      "id": "a1b2c3d4-000a-4000-8000-00000000000a",
+      "name": "List jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Submit only if this image's sha256 is not already a job (idempotent watcher).\nconst image = $('Resolve image').first().json;\nconst jobs = $input.first().json;\nconst list = Array.isArray(jobs) ? jobs : (jobs.data || []);\nconst seen = list.some((j) => (j.sha256 || '').toLowerCase() === image.sha256.toLowerCase());\nreturn seen ? [] : [{ json: image }];"
+      },
+      "id": "a1b2c3d4-000b-4000-8000-00000000000b",
+      "name": "New release only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.FIRMSIFT_API_BASE }}/jobs",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "url", "value": "={{ $json.url }}" },
+            { "name": "sha256", "value": "={{ $json.sha256 }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-000c-4000-8000-00000000000c",
+      "name": "Create job (watched)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 220]
+    }
+  ],
+  "connections": {
+    "Manual submit webhook": { "main": [[{ "node": "Create job (manual)", "type": "main", "index": 0 }]] },
+    "Create job (manual)": { "main": [[{ "node": "Respond with job", "type": "main", "index": 0 }]] },
+    "Every 6 hours": { "main": [[{ "node": "Watched target", "type": "main", "index": 0 }]] },
+    "Watched target": { "main": [[{ "node": "List releases", "type": "main", "index": 0 }]] },
+    "List releases": { "main": [[{ "node": "Newest version", "type": "main", "index": 0 }]] },
+    "Newest version": { "main": [[{ "node": "Fetch sha256sums", "type": "main", "index": 0 }]] },
+    "Fetch sha256sums": { "main": [[{ "node": "Resolve image", "type": "main", "index": 0 }]] },
+    "Resolve image": { "main": [[{ "node": "List jobs", "type": "main", "index": 0 }]] },
+    "List jobs": { "main": [[{ "node": "New release only", "type": "main", "index": 0 }]] },
+    "New release only": { "main": [[{ "node": "Create job (watched)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "meta": { "description": "Manual-submit webhook and a scheduled OpenWrt release watcher; both call the intake API. The running worker picks up the queued job with no manual step." },
+  "tags": []
+}

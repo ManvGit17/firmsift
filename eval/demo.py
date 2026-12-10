@@ -1,4 +1,4 @@
-"""Phase 9 demo helper (ADR 0012): resolve the stored corpus jobs and print the console links.
+"""Demo helper (ADR 0012, ADR 0013): resolve the stored corpus jobs and print the console links.
 
 Reuses the already-ingested jobs (``make eval-data`` makes them) — no pipeline run, no Ghidra,
 deterministic and inside the 6 GB budget. It prints the console URL and a ready diff link between
@@ -65,6 +65,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  JSON:     {base_url}/diff?base={base_job.id}&target={target_job.id}")
     else:
         print("\n(need two OpenWrt jobs for a release diff; only one is present)")
+
+    newest = resolved[-1][2]
+    print()
+    print("n8n (make n8n-up, then import n8n/*.json): http://127.0.0.1:5678")
+    print("  intake:       POST http://127.0.0.1:5678/webhook/firmsift-intake  (url + sha256)")
+    print("  review card:  built from this job's undecided CVEs and high findings")
+    print("  record a decision (what the card's approve/dismiss link does):")
+    print(f"    curl -X POST {base_url}/jobs/{newest.id}/reviews \\")
+    print('      -H "content-type: application/json" \\')
+    print('      -d \'{"kind":"hygiene","ref":"demo.rule","decision":"dismiss","reviewer":"you"}\'')
+    print(f"    then: {base_url}/jobs/{newest.id}/reviews")
     return 0
 
 

@@ -590,3 +590,46 @@ class ReleaseDiff(_Strict):
     target_release: str | None = None
     counts: dict[str, int]  # by DiffState
     entries: list[DiffEntry]
+
+
+# --- Phase 10: human review decisions (ADR 0013) -------------------------------------------
+# A reviewer approves or dismisses a finding that needs a human (typically a kept CVE the filter
+# left ``undecided``, or a high-severity hygiene finding). This is a separate, persisted human
+# layer: it never changes the filter's own verdict (ADR 0008). n8n's review workflow records a
+# decision here when an analyst clicks approve/dismiss on a review card. Keyed like the diff, so
+# a decision binds to one (kind, ref, subject) and a re-click updates rather than duplicates.
+
+ReviewDecision = Literal["approve", "dismiss"]
+
+
+class ReviewCreate(_Strict):
+    """A decision to record. ``ref`` is the CVE id (cve) or the rule id (hygiene); ``subject`` is
+    the component (cve) or the finding subject such as a file+line (hygiene)."""
+
+    kind: TriageKind
+    ref: str = Field(min_length=1, max_length=256)
+    subject: str = Field(default="", max_length=512)
+    decision: ReviewDecision
+    note: str | None = Field(default=None, max_length=4000)
+    reviewer: str | None = Field(default=None, max_length=256)
+
+
+class Review(_Strict):
+    """A recorded human decision on one finding."""
+
+    job_id: UUID
+    kind: TriageKind
+    ref: str
+    subject: str
+    decision: ReviewDecision
+    note: str | None = None
+    reviewer: str | None = None
+    decided_at: datetime
+
+
+class ReviewPage(_Strict):
+    """A job's recorded review decisions, newest first."""
+
+    job_id: UUID
+    total: int
+    items: list[Review]

@@ -33,11 +33,14 @@ from firmsift.schemas import (
     JobStatus,
     MatchKind,
     ReleaseDiff,
+    Review,
+    ReviewCreate,
+    ReviewPage,
     Severity,
     TriageReport,
     VerdictKind,
 )
-from firmsift.store import binaries, findings, jobs
+from firmsift.store import binaries, findings, jobs, reviews
 from firmsift.store.db import Conn, connect
 from firmsift.streams import is_sha256
 
@@ -108,6 +111,8 @@ def create_app(
     app.get("/jobs/{job_id}/binaries")(list_binaries)
     app.get("/jobs/{job_id}/findings")(list_findings)
     app.get("/jobs/{job_id}/triage")(get_triage)
+    app.post("/jobs/{job_id}/reviews", status_code=201)(record_review)
+    app.get("/jobs/{job_id}/reviews")(list_reviews)
     app.get("/diff")(get_diff)
     app.get("/binaries/{sha256}")(get_binary)
     # The built console, when present, under /ui. The API runs normally without it.
@@ -344,6 +349,29 @@ def get_triage(*, conn: DbConn, settings: AppSettings, job_id: UUID) -> TriageRe
         "max_items": settings.triage_max_items,
     }
     return report.build(job.id, job.original_name, items, settings.triage_mode, client, provenance)
+
+
+def record_review(*, conn: DbConn, job_id: UUID, review: ReviewCreate) -> Review:
+    """Record a human approve/dismiss decision on a finding that needs review (ADR 0013).
+
+    A separate, persisted human layer: it never changes the reachability filter's own verdict
+    (ADR 0008). n8n's review workflow posts here when an analyst clicks a review card. Keyed by
+    (kind, ref, subject), so a second decision on the same finding updates the first.
+    """
+    if jobs.get_job(conn, job_id) is None:
+        raise HTTPException(404, "job not found")
+    with conn.transaction():
+        return reviews.record(conn, job_id, review)
+
+
+def list_reviews(
+    *, conn: DbConn, job_id: UUID, limit: Annotated[int, Query(ge=1, le=500)] = 500
+) -> ReviewPage:
+    """The job's recorded human review decisions (ADR 0013), newest first."""
+    if jobs.get_job(conn, job_id) is None:
+        raise HTTPException(404, "job not found")
+    total, items = reviews.for_job(conn, job_id, limit=limit)
+    return ReviewPage(job_id=job_id, total=total, items=items)
 
 
 def get_diff(

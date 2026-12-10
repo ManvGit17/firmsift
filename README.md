@@ -168,10 +168,22 @@ From a live run on 2026-12-10, OpenWrt **19.07.10 → 24.10.8** on the Archer C7
 
 Firmware is untrusted input and is never committed or redistributed: see [docs/legal.md](docs/legal.md).
 
+### n8n: intake, review and release watch
+
+Three self-hosted [n8n](https://n8n.io) workflows wire the pipeline into an event-driven loop, calling the intake API over HTTP — no analysis logic lives in n8n. A **watcher** polls the OpenWrt release index and submits a new version with no manual step; a **review** workflow hands an analyst the findings that need a human — the high-CVSS CVEs the filter left *undecided*, plus high-severity hygiene findings — as a card whose approve/dismiss links record a persisted decision (`POST /jobs/{id}/reviews`, a separate human layer that never overwrites the filter's verdict); a **release-watch** workflow diffs the two newest versions and alerts on what was fixed or introduced.
+
+```sh
+make up && make api        # the API n8n calls (worker in another shell)
+make n8n-up                # start n8n on 127.0.0.1:5678, then import n8n/*.json
+```
+
+The exported workflows (`n8n/`) carry no credentials: every host comes from the environment and notifications post to a generic Slack/Telegram incoming-webhook URL. n8n sits behind a Compose profile, off by default and inside the 6 GB budget. Method: [ADR 0013](docs/adr/0013-n8n-integration.md); setup and the review loop: [docs/n8n.md](docs/n8n.md).
+
 ## Docs
 
 - [Architecture](docs/architecture.md)
 - [Architecture decision records](docs/adr/)
+- [n8n integration](docs/n8n.md)
 - [Learning log](docs/learning-log.md)
 
 ## Licence

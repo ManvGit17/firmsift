@@ -12,7 +12,8 @@ ENV := set -a; [ ! -f .env ] || . ./.env; set +a;
 
 .PHONY: help sync lint format typecheck test test-unit check up down fetch-sample \
 	fetch-corpus fetch-test-corpus pull-unblob migrate api worker clean-jobs sbom identify nvd-sync match cves \
-	build-ghidra analyze binary refdata filter explain hygiene triage diff console demo eval-data eval
+	build-ghidra analyze binary refdata filter explain hygiene triage diff console demo \
+	n8n-up n8n-down eval-data eval
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -123,9 +124,15 @@ diff: ## Release diff of two jobs' kept findings: make diff BASE=<job id|image> 
 console: ## Build the React console into console/dist (only if missing; use FORCE=1 to rebuild)
 	@test -z "$(FORCE)" -a -d console/dist || (cd console && npm ci && npm run build)
 
-demo: up migrate console ## Phase 9 demo: print the console + release-diff links, then serve them
+demo: up migrate console ## Demo: print the console + release-diff links, then serve them
 	$(ENV) $(UV) run python eval/demo.py
 	$(ENV) $(UV) run firmsift api
+
+n8n-up: ## Start n8n (intake, review, release watch) behind its profile on 127.0.0.1:5678
+	$(ENV) $(COMPOSE) --profile n8n up -d --wait
+
+n8n-down: ## Stop n8n (its data volume is kept)
+	$(COMPOSE) --profile n8n stop n8n
 
 binary: ## One file's analysis: make binary SHA=<sha256> [DOT=1]
 	@test -n "$(SHA)" || { echo "usage: make binary SHA=<file sha256>"; exit 2; }
